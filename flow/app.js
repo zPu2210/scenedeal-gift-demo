@@ -1335,6 +1335,12 @@
 
   root.classList.toggle('is-embedded', window.parent !== window);
   applyDenomination();
-  showScreen(currentScreen, { push: false, moveFocus: false, initial: true });
-  renderCardPose();
+  // The show starts when the card and the cast are ready, or after a second and a half at most.
+  const ready = [el.cardArt, ...el.poseImages.slice(0, 3)].map((im) => (im.decode ? im.decode().catch(() => {}) : null));
+  if (document.fonts && document.fonts.load) ready.push(document.fonts.load('25px Jua', '이걸로').catch(() => {}));
+  Promise.race([Promise.all(ready), new Promise((r) => setTimeout(r, 1500))]).then(() => {
+    root.classList.remove('is-booting');
+    showScreen(currentScreen, { push: false, moveFocus: false, initial: true });
+    renderCardPose();
+  });
 })();

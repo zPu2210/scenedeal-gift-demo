@@ -4,6 +4,16 @@
   <meta charset="utf-8"><meta name="robots" content="noindex, nofollow">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>SceneDeal 기프트카드 · 시연</title>
+  <script>
+    // Before anything is painted: the right colour and an empty stage, so the ending never shows first.
+    (function (h, q) {
+      var s = q.get('screen'), usd = q.get('usd'), m = /^CG-26-H00-(\d{4})-/.exec(q.get('card') || '');
+      if (m) usd = String(+m[1]);
+      if (/^(10|30|50|100|500|1000)$/.test(usd || '')) h.dataset.usd = usd;
+      if (/^(tap|saved|tontv|open|wallet|used|invalid)$/.test(s || '')) h.dataset.screen = s;
+      h.classList.add('is-booting');
+    })(document.documentElement, new URLSearchParams(location.search));
+  </script>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -198,7 +208,7 @@
         <!-- 2. Recognised / Sign-in view (default — approved) -->
         <div class="panel panel-ready" id="panel-ready">
           <h1 class="spoken-sentence" id="spoken-sentence" tabindex="-1">
-            <span class="sentence-lead">10,000 크레딧으로</span> <span class="sentence-main">숏드라마 <em class="ep-highlight">33화</em>를 볼 수 있어요</span>
+            <span class="sentence-lead">10,000 크레딧으로</span> <span class="sentence-main">숏드라마 <em class="ep-highlight">33화 분량</em>을 볼 수 있어요</span>
           </h1>
 
           <div class="action-block" id="action-block">
@@ -244,7 +254,7 @@
         <!-- 3. Closing beat view (Saved — approved + primary watch on TonTV, quiet replay) -->
         <div class="panel panel-saved" id="panel-saved" aria-hidden="true">
           <h1 class="saved-headline" id="saved-headline" tabindex="-1">크레딧 지갑에 담겼어요</h1>
-          <p class="saved-subline" id="saved-subline">지금 바로 숏드라마 <em class="ep-highlight">33화</em>를 볼 수 있어요</p>
+          <p class="saved-subline" id="saved-subline">지금 바로 숏드라마 <em class="ep-highlight">33화 분량</em>을 볼 수 있어요</p>
           <div class="saved-actions">
             <button type="button" class="btn-primary" id="btn-watch-tontv">
               <svg viewBox="0 0 20 20" width="18" height="18" fill="currentColor" aria-hidden="true">
@@ -266,7 +276,7 @@
         <!-- 6. Wallet screen (?screen=wallet) -->
         <div class="panel panel-wallet" id="panel-wallet" aria-hidden="true">
           <h1 class="spoken-sentence" id="wallet-headline" tabindex="-1">
-            <span class="sentence-lead">9,700 크레딧으로</span> <span class="sentence-main"><em class="ep-highlight">32화</em>를 더 볼 수 있어요</span>
+            <span class="sentence-lead">9,700 크레딧으로</span> <span class="sentence-main"><em class="ep-highlight">32화 분량</em>을 더 볼 수 있어요</span>
           </h1>
 
           <div class="ledger-block">
@@ -416,7 +426,7 @@
           <h1 class="spoken-sentence player-headline" id="open-headline" tabindex="-1">
             2화가 열렸어요
           </h1>
-          <p class="player-subline" id="open-subline">남은 크레딧으로 <em class="ep-highlight">32화</em>를 더 볼 수 있어요</p>
+          <p class="player-subline" id="open-subline">남은 크레딧으로 <em class="ep-highlight">32화 분량</em>을 더 볼 수 있어요</p>
 
           <div class="player-actions">
             <button type="button" class="btn-primary" id="btn-see-wallet">

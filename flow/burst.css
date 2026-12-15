@@ -497,3 +497,7 @@ html:not([data-screen="recognised"]) .props { transition: none; }
   html:lang(ko) #wallet-headline .sentence-main { white-space: nowrap; }
 }
 @media (min-width: 960px) { .scan-phone b { bottom: 26%; } }
+
+/* Nothing on stage until the script has set it */
+html.is-booting .stage { visibility: hidden; }
+html.is-booting .stage * { visibility: inherit !important; transition: none !important; }

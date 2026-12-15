@@ -50,6 +50,9 @@
     $('lead').textContent = t.lead; $('behind').textContent = t.behind;
     // A card already in a wallet starts over as a new one; a card only switched on at the shop stays on.
     $('start').addEventListener('click', () => { if (['registered', 'spent'].includes(gift.journey(usd).state)) gift.resetCard(gift.heroSerial(usd)); });
+    // The next page is fetched while this one is being read.
+    const warm = () => { ['wait', 'wow'].forEach((m) => { new Image().src = `./assets/cast/${usd === 1000 && m === 'wow' ? 100 : usd}-${m}.webp`; }); if (document.fonts) document.fonts.load('25px Jua', '이걸로 보고 싶은 거 봐').catch(() => {}); fetch($('start').href, { priority: 'low' }).catch(() => {}); };
+    addEventListener('load', warm); $('values').addEventListener('change', () => setTimeout(warm, 0));
     // The card and the sheet step out of the way before the envelope falls on the next page.
     const leaving = [];
     $('start').addEventListener('click', (e) => {
