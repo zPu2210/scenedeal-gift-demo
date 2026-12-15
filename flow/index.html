@@ -18,8 +18,8 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=DM+Mono:wght@400;500&family=Montserrat:wght@600;700&family=Oswald:wght@700&family=Jua&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=DM+Mono:wght@400;500&family=Montserrat:wght@600;700&family=Oswald:wght@700&family=Jua&display=swap" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="./styles.css">
   <link rel="stylesheet" href="./burst.css">
   <meta name="theme-color" content="#141913">
@@ -29,11 +29,11 @@
 
   <div class="page">
     <header class="topbar">
-      <div class="topbar-brand">
+      <a class="topbar-brand" href="../index.html">
         <svg class="sd-mark" viewBox="0 0 64 64" aria-hidden="true"><path d="M23 14H14V23M41 14H50V23M14 41V50H23M50 41V50H41" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M27 22L43 32L27 42Z" fill="currentColor"/></svg><span class="brand-word">SceneDeal</span>
         <span class="topbar-sep" aria-hidden="true"></span>
         <span class="demo-label" id="demo-label">시연</span>
-      </div>
+      </a>
       <button type="button" class="lang-toggle" id="lang-toggle" aria-label="Switch language to English">
         English
       </button>
@@ -429,6 +429,7 @@
 
         <!-- 5. Episode open panel (?screen=open) -->
         <div class="player-panel player-panel-open" id="panel-open" aria-hidden="true">
+          <p class="open-caption" id="open-caption"></p>
           <div class="player-balance-row player-balance-confirm" aria-live="polite">
             <span class="wallet-brand"><svg class="sd-mark" viewBox="0 0 64 64" aria-hidden="true"><path d="M23 14H14V23M41 14H50V23M14 41V50H23M50 41V50H41" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path class="sd-play" d="M27 22L43 32L27 42Z" stroke-width="2" stroke-linejoin="round"/></svg><b class="js-wallet-name">크레딧 지갑</b></span>
             <div class="player-balance-nums">

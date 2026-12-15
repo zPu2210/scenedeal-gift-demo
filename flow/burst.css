@@ -33,7 +33,7 @@
 :root[data-usd="30"] { --burst-in: #e6f6c4; --burst-out: #74bd57; --burst-deep: #2c6e2c; --burst-ink: #101a0e; }
 :root[data-usd="50"] { --burst-in: #ffd9c9; --burst-out: #f06a5c; --burst-deep: #a3161f; --burst-ink: #1f0d0c; }
 :root[data-usd="500"] { --burst-in: #ecdcff; --burst-out: #a67bec; --burst-deep: #5a22a0; --burst-ink: #190f26; }
-:root[data-usd="1000"] { --burst-in: #b98a2e; --burst-out: #17120a; --burst-deep: #7a5410; --burst-ink: #fff3cf; }
+:root[data-usd="1000"] { --burst-in: #8a6420; --burst-out: #17120a; --burst-deep: #7a5410; --burst-ink: #fff3cf; }
 :root[data-screen="invalid"], :root[data-check="unknown"] { --burst-in: #f4f6ee; --burst-out: #b9c3ac; --burst-deep: #5f6c54; --burst-ink: #141913; }
 
 /* ---- the burst ---------------------------------------------------------- */
@@ -148,7 +148,7 @@ body { background: var(--burst-out); }
 .hero-check { display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 750; letter-spacing: -0.02em; }
 .hero-check svg { flex: none; }
 
-.hero .card-serial { margin-top: 4px; font-size: 15px; font-weight: 500; color: var(--burst-ink); opacity: 0.86; }
+.hero .card-serial { margin-top: 4px; font-size: 16px; font-weight: 500; color: var(--burst-ink); letter-spacing: -0.03em; }
 
 .hero-number {
   display: flex;
@@ -367,7 +367,7 @@ html[data-state="saved"] .wallet-back, html[data-state="saved"] .wallet-pocket {
   html[data-screen="wallet"] .object-stage { max-width: 270px; }
   html[data-screen="wallet"] .stage-stack { padding-top: 70px; }
   html[data-screen="wallet"] .wallet-brand { font-size: 16px; gap: 6px; }
-  html[data-screen="wallet"] .wallet-owner { font-size: 13px; }
+  html[data-screen="wallet"] .wallet-owner { font-size: 15px; }
   html[data-screen="wallet"] .sd-mark { width: 24px; height: 24px; }
   html[data-screen="wallet"] .peek-char-wrap { width: 100px; height: 112px; top: -14px; }
   .peek-char-wrap { width: 128px; height: 144px; margin-left: -64px; top: -80px; }
@@ -460,7 +460,7 @@ html[data-state="saved"] .wallet-back, html[data-state="saved"] .wallet-pocket {
   html:lang(en) .hero-gift { white-space: nowrap; }
   html:lang(en)[data-screen="tap"] .hero-gift { font-size: 30px; }
   html:lang(en) .wallet-owner { display: none; }
-  html:lang(en) .wallet-unit { font-size: 13px; }
+  html:lang(en) .wallet-unit { font-size: 15px; letter-spacing: -0.02em; }
   html[data-usd="500"] .wallet-count, html[data-usd="1000"] .wallet-count { font-size: 36px; }
 }
 @media (max-width: 959px) and (max-height: 760px) {
@@ -468,7 +468,7 @@ html[data-state="saved"] .wallet-back, html[data-state="saved"] .wallet-pocket {
 }
 @media (min-width: 960px) { html:lang(en) .env .env-message { font-size: 34px; white-space: nowrap; } }
 
-@media (max-width: 400px) { html:lang(en)[data-usd="500"] .wallet-unit, html:lang(en)[data-usd="1000"] .wallet-unit { font-size: 11px; } }
+@media (max-width: 400px) { html:lang(en)[data-usd="500"] .wallet-unit, html:lang(en)[data-usd="1000"] .wallet-unit { font-size: 14px; } html:lang(en)[data-usd="500"] .wallet-count, html:lang(en)[data-usd="1000"] .wallet-count { font-size: 30px !important; } }
 
 /* The guest's phone, held over the QR */
 .scan-phone { position: absolute; z-index: 9; aspect-ratio: 1 / 1.82; opacity: 0; border: 6px solid #0b0f0a; border-radius: 26px; overflow: hidden; pointer-events: none; }
@@ -490,7 +490,7 @@ html:not([data-screen="recognised"]) .props { transition: none; }
 .brand-word { font-size: 20px; font-weight: 800; letter-spacing: -0.03em; }
 .wallet-owner { color: var(--sd-paper); font-size: 16px; font-weight: 750; }
 #wallet-headline em { display: inline-block; }
-.ledger-serial { color: #c3ccbc; overflow: visible; text-overflow: clip; font-size: 13px; letter-spacing: -0.03em; }
+.ledger-serial { color: #c3ccbc; overflow: visible; text-overflow: clip; font-size: 15px !important; letter-spacing: -0.03em; }
 @media (min-width: 960px) {
   .spend-fly { right: 236px; }
   html:lang(ko) #wallet-headline { font-size: clamp(24px, 2.35vw, 36px); }
@@ -512,7 +512,7 @@ html[data-screen="check"] .hero-gift { font-size: 31px; }
 html[data-check="unknown"] .card-scene, html[data-check="unknown"] .card-shadow, html[data-check="unknown"] .hero-gift { display: none; }
 html[data-check="unknown"] .unknown-card { display: flex; }
 .panel-check .saved-subline { min-height: 1.5em; font-size: 18px; }
-html[data-check="running"] .panel-check .saved-subline { font-family: var(--font-mono, 'DM Mono', monospace); font-size: 15px; color: var(--ink-muted); }
+html[data-check="running"] .panel-check .saved-subline { font-family: var(--font-mono, 'DM Mono', monospace); font-size: 16px; letter-spacing: -0.03em; color: var(--ink-muted); }
 .check-bar { height: 5px; margin-bottom: 18px; border-radius: 5px; background: #343d31; overflow: hidden; }
 .check-bar i { display: block; height: 100%; border-radius: 5px; background: var(--sd-lime); transform: scaleX(0.06); transform-origin: left; transition: transform 620ms cubic-bezier(0.22, 1, 0.36, 1); }
 .check-rows { list-style: none; margin: 14px 0 0; padding: 0; }
@@ -536,7 +536,9 @@ html[data-check="running"] .check-rows li:not(.is-ok):not(.is-now) { opacity: 0.
 .panel-check [hidden] { display: none !important; }
 .check-stamp { position: absolute; z-index: 10; right: -6px; bottom: 34px; margin: 0; transform: rotate(-9deg); padding: 10px 22px; border: 5px solid currentColor; border-radius: 16px; background: var(--sd-lime); color: var(--sd-ink); font-size: 30px; font-weight: 900; letter-spacing: -0.03em; white-space: nowrap; opacity: 0; box-shadow: 0 16px 30px -8px rgb(20 25 19 / 0.5); }
 html[data-check="used"] .check-stamp { background: #e7ebe0; }
-#btn-check-restart { width: 100%; justify-content: center; text-align: center; }
+html[data-check="used"] #check-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+#check-actions .demo-note { grid-column: 1 / -1; }
+#btn-check-restart { width: 100%; min-height: 58px; margin: 0; padding: 8px 10px; justify-content: center; text-align: center; border: 2px solid var(--sec-border); border-radius: 18px; font-size: 17px; font-weight: 700; color: var(--ink); text-decoration: none; }
 html[data-check="inactive"] .check-stamp, html[data-check="hold"] .check-stamp { background: var(--bad); }
 html[data-check="unknown"] .check-stamp { background: var(--bad); }
 html[data-screen="check"][data-check]:not([data-check="running"]):not([data-check="unknown"]) .check-stamp { opacity: 1; }
@@ -569,7 +571,8 @@ html[data-check="used"] .card-scene, html[data-check="hold"] .card-scene, html[d
   .nfc-rings i { left: -300px; top: -300px; width: 600px; height: 600px; border-width: 10px; }
 }
 @media (max-height: 700px) and (max-width: 959px) {
-  html[data-screen="check"] .object-stage { max-width: clamp(150px, (100dvh - 480px) * 1.585, 290px); }
+  html[data-screen="check"] .stage-stack { max-width: clamp(170px, (100dvh - 440px) * 1.585, 290px); margin-inline: auto; }
+  html[data-screen="check"] .hero-gift { width: max-content; max-width: none; margin-inline: 50%; translate: -50% 0; white-space: nowrap; }
   #demo-note-check { display: none; }
   .check-stamp { font-size: 24px; padding: 7px 16px; border-width: 4px; bottom: 14px; }
   html[data-screen="check"] .hero-gift { font-size: 27px; }
@@ -577,3 +580,21 @@ html[data-check="used"] .card-scene, html[data-check="hold"] .card-scene, html[d
   .check-rows li { min-height: 41px; font-size: 16px; }
   .check-bar { margin-bottom: 12px; }
 }
+
+.player-delta, .player-balance-unit { font-size: 16px; }
+.ledger-sub, #ledger-open-sub { font-size: 16px !important; }
+@media (max-width: 400px) { html:lang(en)[data-usd="500"] .player-delta, html:lang(en)[data-usd="1000"] .player-delta { display: none; } }
+@media (max-height: 450px) { .paid-note, #paid-note { display: none; } }
+@media (max-height: 600px) and (max-width: 959px) { html[data-screen="check"] .check-stamp { font-size: 19px; padding: 5px 12px; right: -14px; bottom: 6px; } html[data-screen="check"] .hero-gift { font-size: 24px; } }
+
+.topbar-brand { color: inherit; text-decoration: none; }
+.open-caption { display: none; }
+@media (max-width: 959px) {
+  .open-caption { display: block; position: absolute; left: 24px; right: 130px; bottom: 100%; margin: 0 0 14px; font-size: 20px; font-weight: 700; color: #fff; text-shadow: 0 1px 2px #000, 0 2px 12px #000; }
+  #panel-open { position: relative; }
+  .open-caption { left: 0; right: 104px; }
+}
+
+#btn-check-next { min-height: 58px; height: 100%; }
+html[data-screen="tap"] .card-scene { touch-action: none; }
+@media (min-width: 960px) and (max-height: 820px) { .tv-pal { height: 102px; } }

@@ -5,6 +5,7 @@
   const params = new URLSearchParams(location.search);
   const lang = params.get('lang') === 'en' ? 'en' : 'ko';
   let usd = gift.USDS.includes(Number(params.get('usd'))) ? Number(params.get('usd')) : 100;
+  const isGuest = params.get('guest') === '1'; // came from a printed card: no partner screens
   const isLive = document.body.classList.contains('live');
 
   const COPY = {
@@ -24,7 +25,7 @@
   const t = COPY[lang];
   const links = () => {
     const q = `usd=${usd}&lang=${lang}`; const serial = gift.heroSerial(usd);
-    return { shop: `./shop/index.html?shop=H00-S1&${q}`, phone: `./flow/index.html?screen=tap&${q}`, tap: `./flow/index.html?screen=check&via=tap&${q}`, qr: `./flow/index.html?screen=check&via=qr&${q}`, hq: `./hq/index.html?menu=serials&serial=${serial}&lang=${lang}`, live: `./live.html?${q}`, home: `./index.html?${q}` };
+    return { shop: `./shop/index.html?shop=H00-S1&${q}`, phone: `./flow/index.html?screen=tap&${q}`, tap: `./flow/index.html?screen=check&via=tap&${q}`, qr: `./flow/index.html?screen=check&via=qr&${q}`, hq: `./hq/index.html?menu=serials&serial=${serial}&lang=${lang}`, live: `./live.html?${q}`, home: `./index.html?${q}${isGuest ? '&guest=1' : ''}` };
   };
   document.documentElement.lang = lang;
   document.title = t.doc;
@@ -42,7 +43,7 @@
     $('start').firstElementChild.textContent = used ? t.again : t.start;
     $('start').href = to.phone;
     ['tap', 'qr'].forEach((k) => { $('way-' + k).href = to[k]; $('way-' + k).lastElementChild.textContent = t[k]; });
-    $('state-list').innerHTML = Object.entries(t.status).map(([k, name]) => `<a href="${to.tap}&status=${k}">${name}</a>`).join('');
+    $('state-list').innerHTML = Object.entries(t.status).map(([k, name]) => `<a href="${to.tap}&status=${k}" data-status="${k}">${name}</a>`).join('');
     $('steps').innerHTML = ['shop', 'hq', 'live'].map((k) => `<li><a href="${to[k]}"><strong>${t[k][0]}</strong><span>${t[k][1]}</span></a></li>`).join('');
     history.replaceState(null, '', to.home);
   }
@@ -52,8 +53,16 @@
     $('lead').textContent = t.lead; $('behind').textContent = t.behind; $('ways').textContent = t.ways; $('states').textContent = t.states;
     // A card already in a wallet starts over as a new one; a card only switched on at the shop stays on.
     ['start', 'way-tap', 'way-qr'].forEach((id) => $(id).addEventListener('click', () => { if (['registered', 'spent'].includes(gift.journey(usd).state)) gift.resetCard(gift.heroSerial(usd)); }));
+    // The ledger agrees with the card status being shown.
+    $('state-list').addEventListener('click', (e) => {
+      const k = e.target.dataset.status; const card = gift.heroSerial(usd);
+      if (k !== 'ready' && k !== 'used') return;
+      gift.resetCard(card);
+      if (k === 'used') { gift.activate(card, 'shop'); gift.register(card); }
+    });
+    document.querySelector('.g-behind').hidden = isGuest;
     // The next page is fetched while this one is being read.
-    const warm = () => { ['wait', 'wow'].forEach((m) => { new Image().src = `./assets/cast/${usd === 1000 && m === 'wow' ? 100 : usd}-${m}.webp`; }); if (document.fonts) document.fonts.load('25px Jua', '이걸로 보고 싶은 거 봐').catch(() => {}); fetch($('start').href, { priority: 'low' }).catch(() => {}); };
+    const warm = () => { ['wait', 'wow'].forEach((m) => { new Image().src = `./assets/cast/${usd}-${usd === 1000 && m === 'wow' ? 'joy' : m}.webp`; }); if (document.fonts) document.fonts.load('25px Jua', '이걸로 보고 싶은 거 봐').catch(() => {}); fetch($('start').href, { priority: 'low' }).catch(() => {}); };
     addEventListener('load', warm); $('values').addEventListener('change', () => setTimeout(warm, 0));
     // The card and the sheet step out of the way before the envelope falls on the next page.
     const leaving = [];
@@ -71,7 +80,7 @@
     $('lang').lang = lang === 'ko' ? 'en' : 'ko';
     $('values').innerHTML = gift.USDS.map((v) => `<label><input type="radio" name="usd" value="${v}" ${v === usd ? 'checked' : ''}>$${v.toLocaleString('en-US')}</label>`).join('');
     $('values').addEventListener('change', (e) => { usd = Number(e.target.value); renderGuide(); ['art', 'cast'].forEach((id) => { const n = $(id); n.style.animation = 'none'; void n.offsetWidth; n.style.animation = ''; }); });
-    $('lang').addEventListener('click', () => { location.search = `?usd=${usd}&lang=${lang === 'ko' ? 'en' : 'ko'}`; });
+    $('lang').addEventListener('click', () => { location.search = `?usd=${usd}&lang=${lang === 'ko' ? 'en' : 'ko'}${isGuest ? '&guest=1' : ''}`; });
     $('reset').addEventListener('click', () => { gift.resetAll(); });
     gift.subscribe(renderGuide);
     renderGuide();
@@ -79,7 +88,7 @@
   }
 
   /* ---- side by side: shop or phone on the left, HQ on the right, one ledger ---- */
-  const to = links();
+  let to = links();
   const tabs = [...document.querySelectorAll('#tabs button')];
   const frames = { shop: $('shop'), phone: $('phone') };
   document.documentElement.dataset.usd = String(usd);
@@ -101,6 +110,8 @@
       if (!side || frame.id === side) return;
       e.preventDefault();
       if (side === 'hq') { $('hq').src = url.href; return; }
+      const value = Number(url.searchParams.get('usd'));
+      if (gift.USDS.includes(value) && value !== usd) { usd = value; document.documentElement.dataset.usd = String(usd); to = links(); last = null; frames.phone.src = to.phone; now(); }
       if (side === 'shop') frames.shop.src = url.href;
       show(side);
     }, true);

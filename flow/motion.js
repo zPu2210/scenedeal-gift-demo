@@ -112,7 +112,8 @@ window.createMotion = ({ el, root, reduced, schedule }) => {
     const open = () => {
       buzz(12);
       const wide = innerWidth >= 960; const rise = Math.round(el.cardScene.offsetHeight * (wide ? 0.54 : 0.5));
-      const aside = `translateY(${wide ? -88 : -56}px) scale(${wide ? 0.78 : 0.92})`;
+      const lift = wide ? 88 : Math.max(0, Math.min(56, el.heroGift.getBoundingClientRect().top - 60));
+      const aside = `translateY(${-lift}px) scale(${wide ? 0.78 : 0.92})`;
       // A squeeze, the seal flies off, the flap opens; the headline steps aside for it.
       envs.forEach((n) => play(n, [{ transform: 'none' }, { transform: 'scale(1.035, 0.95)', easing: OUT }, { transform: 'scale(0.99, 1.02)', offset: 0.75 }, { transform: 'none' }], { duration: 360, easing: 'ease-in-out' }));
       play(el.heroGift, [{ transform: 'none', easing: OUT }, { transform: aside, offset: 0.26 }, { transform: aside, offset: 0.64, easing: MOVE }, { transform: 'none' }], { duration: 1700, delay: 60 });

@@ -453,7 +453,7 @@
       return e;
     }
     load(); replay(); save();
-    if (root.addEventListener && storage === root.localStorage) {
+    if (root.addEventListener && storage && o.storage === undefined) {
       root.addEventListener('storage', (ev) => { if (ev.key === KEY || ev.key === null) { load(); replay(); notify(); } });
     }
 

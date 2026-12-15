@@ -9,5 +9,5 @@
   var code = location.hash.slice(1).toUpperCase().replace(/[^0-9A-Z]/g, '');
   var card = window.PILOT_CARDS[window.sha256(code).slice(0, 16)];
   var lang = /^ko/i.test(navigator.language) ? 'ko' : 'en';
-  location.replace('../flow/index.html?' + 'screen=check&via=qr&' + (card ? 'card=' + card : 'status=unknown') + '&lang=' + lang);
+  location.replace('../flow/index.html?' + 'screen=check&via=qr&from=card&' + (card ? 'card=' + card : 'status=unknown') + '&lang=' + lang);
 </script></head><body></body></html>

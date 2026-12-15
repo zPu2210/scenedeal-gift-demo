@@ -12,7 +12,7 @@ body.guide { min-height: 100dvh; margin: 0; display: flex; flex-direction: colum
 .g-values { margin: 0; padding: 0; border: 0; min-width: 0; }
 .g-values legend { padding: 0; font-size: 17px; font-weight: 700; }
 .g-values > div { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-top: 10px; }
-.g-values label { position: relative; display: grid; place-items: center; min-height: 50px; border-radius: 14px; background: rgb(255 255 255 / .82); font-size: 15px; font-weight: 750; letter-spacing: -.03em; cursor: pointer; color: #14161f; }
+.g-values label { position: relative; display: grid; place-items: center; min-height: 50px; border-radius: 14px; background: rgb(255 255 255 / .82); font-size: 16px; font-weight: 750; letter-spacing: -.03em; cursor: pointer; color: #14161f; }
 .g-values input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
 .g-values label:has(:checked) { background: var(--sd-ink); color: var(--sd-lime); }
 .g-values label:has(:focus-visible) { outline: 3px solid var(--sd-ink); outline-offset: 2px; }
@@ -50,6 +50,25 @@ body.guide { min-height: 100dvh; margin: 0; display: flex; flex-direction: colum
   .g-lead { margin-top: 6px; font-size: 17px; }
   .g-actions { margin-top: 14px; }
 }
+@media (max-height: 700px) and (max-width: 959px) {
+  .g-object { max-width: 172px; padding-top: 48px; }
+  .g-cast { height: 84px; }
+  .g-values > div { margin-top: 6px; }
+  .g-road { padding-top: 18px; }
+  .g-road h1 { font-size: 27px; }
+  .g-ways { margin-top: 12px; }
+  .g-ways a { min-height: 52px; padding: 6px 12px; font-size: 16px; }
+  .g-ways svg { width: 22px; }
+}
+@media (max-height: 600px) and (max-width: 959px) {
+  .g-cast, .g-object .prop, .g-values legend { display: none; }
+  .g-object { max-width: 128px; padding-top: 4px; }
+  .g-values label { min-height: 44px; }
+  .g-card { gap: 10px; padding-bottom: 12px; }
+  .g-lead { display: none; }
+  .g-actions .btn-primary { min-height: 54px; }
+}
+@media (max-width: 349px) { .g-values > div { grid-template-columns: repeat(3, 1fr); } }
 @media (min-width: 960px) {
   @keyframes g-rise { from { transform: translateX(100%); } }
   .guide { overflow-x: clip; }
@@ -98,3 +117,44 @@ body.live { margin: 0; height: 100dvh; display: grid; grid-template-rows: auto 1
   .l-stage { grid-template-columns: minmax(0, 1fr); }
   .l-phone, .l-hq { height: 844px; }
 }
+
+/* Meeting-room screens: everything the presenter needs is on the first screen */
+@media (min-width: 960px) and (max-height: 960px) {
+  .g-card { gap: 24px; padding-block: 72px 28px; }
+  .g-object { max-width: min(480px, 50vh); padding-top: 112px; }
+  .g-cast { height: 188px; }
+  .g-road { padding-block: 72px 20px; }
+  .g-road h1 { font-size: 40px; }
+  .g-lead { font-size: 18px; margin-top: 6px; }
+  .g-actions { margin-top: 14px; }
+  .g-ways { margin-block: 12px 10px; }
+  .g-ways a { min-height: 52px; }
+  .g-behind { margin-top: 12px; padding-top: 12px; }
+  #steps { margin: 2px 0 4px; }
+  #steps a { padding: 7px 0; }
+  .g-states { margin: 4px 0; }
+  .g-states a { min-height: 44px; padding: 0 13px; }
+}
+@media (min-width: 960px) and (max-height: 780px) {
+  .g-top { padding-top: 18px; }
+  .g-card { gap: 16px; padding-block: 56px 18px; }
+  .g-object { max-width: 330px; padding-top: 92px; }
+  .g-cast { height: 150px; }
+  .g-road { padding-block: 44px 10px; padding-inline: 56px; }
+  .g-road h1 { font-size: 32px; }
+  .g-lead, #steps span { display: none; }
+  #steps { display: flex; flex-wrap: wrap; gap: 0 22px; }
+  #steps a { min-height: 44px; align-items: center; }
+  .g-actions .btn-primary { min-height: 54px; }
+  .g-states > div { gap: 6px; margin-top: 6px; }
+  .g-road .demo-note { margin: 0; }
+}
+@media (min-width: 900px) and (max-width: 1100px) {
+  body.live { height: 100dvh; overflow: hidden; }
+  .l-top { flex-wrap: nowrap; }
+  .l-now { flex-basis: 0; order: 0; }
+  .l-stage { grid-template-columns: 375px minmax(0, 1fr); }
+  .l-phone, .l-hq { height: 100%; }
+}
+@media (min-width: 960px) { .g-object .prop-4 { left: -104px; bottom: 8px; } }
+@media (min-width: 960px) and (max-height: 780px) { .g-object .prop { --w: 84px; } .g-object .prop-4 { --w: 66px; left: -72px; } }

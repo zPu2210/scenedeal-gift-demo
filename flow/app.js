@@ -8,7 +8,7 @@
   const EPISODE_COST = 300;
 
   // Official TonTV cast (TIBI, Honey, Olive, Ruby, Plum): one lead per card value, three moods each.
-  const castSrc = (value, mood) => `../assets/cast/${value === 1000 && mood === 'wow' ? 100 : value}-${mood}.webp`;
+  const castSrc = (value, mood) => `../assets/cast/${value}-${value === 1000 && mood === 'wow' ? 'joy' : mood}.webp`;
   const CONFETTI = ['#d8f293', '#ffffff', '#ffc83d', '#ff6f91', '#4f7cff'];
 
   const COPY = {
@@ -87,6 +87,7 @@
       playerDemoNote: '시연 화면이에요. 실제 결제는 진행되지 않아요.',
 
       // 5. Episode open
+      openCaption: '당신… 대체 뭐야?',
       openHeadline: '결말은 톤티비에서',
       openSublineHtml: (epsAfter) =>
         `2화가 열렸어요. 남은 크레딧은 <em class="ep-highlight">${epsAfter}화 분량</em>이에요.`,
@@ -199,6 +200,7 @@
       playerDemoNote: 'Demo only. No real charge happens.',
 
       // 5. Episode open
+      openCaption: 'You… who are you?',
       openHeadline: 'Finish it on TonTV',
       openSublineHtml: (epsAfter) =>
         `Episode 2 is open. You have credits for <em class="ep-highlight">${epsAfter} more</em>.`,
@@ -260,7 +262,7 @@
   const shownSerial = scannedCard ? scannedCard[0] : serial;
   if (scannedCard) {
     // The demo ledger plays every real card as the sample card of its value: a different card starts fresh.
-    const KEY = 'scenedeal-gift-demo-scanned';
+    const KEY = `scenedeal-gift-demo-scanned-${usd}`; // one remembered card per value
     try {
       if (localStorage.getItem(KEY) !== shownSerial) gift.resetCard(serial);
       localStorage.setItem(KEY, shownSerial);
@@ -270,6 +272,8 @@
   const cardState = () => gift.card(serial).state;
   const isRegistered = () => ['registered', 'spent'].includes(cardState());
   const hasPaid = () => gift.card(serial).spent > 0;
+  const creditsNow = () => (hasPaid() ? balanceAfter : credits);
+  let tapLine = 'tapHeadlineHtml';
 
   function registerCard() {
     if (isRegistered()) return true;
@@ -295,7 +299,7 @@
   }
 
   // A registered card that has not bought the episode yet shows its full balance in the wallet.
-  const walletUnspent = () => isRegistered() && !hasPaid();
+  const walletUnspent = () => !hasPaid();
   const walletCredits = () => (walletUnspent() ? credits : balanceAfter);
 
   function parseScreenFromLocation() {
@@ -583,7 +587,7 @@
 
     // 1. Tap
     el.tapKicker.textContent = t.tapKicker(usd, creditsFmt);
-    el.tapHeadline.innerHTML = t.tapHeadlineHtml();
+    el.tapHeadline.innerHTML = t[root.classList.contains('is-found') ? tapLine : 'tapHeadlineHtml']();
     scratch.setLabel(t.scratchLabel);
     el.labelTapContinue.textContent = t.tapContinue;
     el.demoNoteTap.textContent = t.tapDemoNote;
@@ -607,7 +611,7 @@
     // 3. Saved
     el.walletUnit.textContent = t.unit;
     el.savedHeadline.textContent = t.savedHeadline;
-    el.savedSubline.innerHTML = t.savedSublineHtml(epsFmt);
+    el.savedSubline.innerHTML = t.savedSublineHtml(hasPaid() ? String(episodesAfter) : epsFmt);
     el.labelWatchTontv.textContent = t.watchTontv;
     el.labelReplay.textContent = t.replay;
     el.demoNoteSaved.textContent = t.demoNote;
@@ -615,7 +619,7 @@
     // 4. Episode locked
     el.playerChannel.textContent = t.playerChannel;
     el.playerEpStatus.textContent = currentScreen === 'open' ? t.hudOpen : t.hudLocked;
-    el.tontvBalance.textContent = t.tontvBalance(creditsFmt);
+    el.tontvBalance.textContent = t.tontvBalance(creditsNow().toLocaleString('en-US'));
     el.tontvHeadline.innerHTML = t.tontvHeadlineHtml();
     el.tontvSubline.textContent = t.tontvSubline;
     el.labelTontv.textContent = t.watchReal;
@@ -623,6 +627,7 @@
     el.demoNoteTontv.textContent = t.playerDemoNote;
 
     // 5. Episode open
+    document.getElementById('open-caption').textContent = t.openCaption;
     el.openBalanceUnit.textContent = t.unit;
     el.openHeadline.textContent = t.openHeadline;
     el.openSubline.innerHTML = t.openSublineHtml(epsAfterFmt);
@@ -951,8 +956,8 @@
     clearScheduled();
     holdCardFlat();
     el.btnTapContinue.disabled = true;
-    root.classList.add('is-found');
-    const say = (line) => { el.tapHeadline.innerHTML = COPY[lang][line](); motion.readIn(el.panelTap, 0, 0); };
+    tapLine = 'scanningHtml'; root.classList.add('is-found');
+    const say = (line) => { tapLine = line; el.tapHeadline.innerHTML = COPY[lang][line](); motion.readIn(el.panelTap, 0, 0); };
     el.scanPill.textContent = COPY[lang].scanned;
     const next = () => showScreen(isRegistered() ? 'used' : 'recognised', { push: true, moveFocus: true, flooded: true });
     if (prefersReducedMotion()) {
@@ -1007,7 +1012,7 @@
     for (let i = 1; i < steps; i += 1) schedule(() => { check.done = i; renderCheck(); motion.checkRow(el.checkRows.children[i - 1]); }, lead + i * step);
     schedule(finish, lead + steps * step);
   }
-  const goHome = () => { window.location.href = `../index.html?usd=${usd}&lang=${lang}`; };
+  const goHome = () => { const card = scannedCard || new URLSearchParams(window.location.search).get('from') === 'card'; window.location.href = `../index.html?usd=${usd}&lang=${lang}${card ? '&guest=1' : ''}`; };
   el.btnCheckNext.addEventListener('click', () => {
     if (check.status === 'ready') showScreen('tap', { push: true, moveFocus: true, opened: true });
     else if (check.status === 'used') showScreen('wallet', { push: true, moveFocus: true });
@@ -1106,7 +1111,8 @@
     root.classList.add('is-watching');
     el.playerProgressBar.style.transform = 'scaleX(0)';
     try { v.currentTime = 0; const pl = v.play(); if (pl && pl.catch) pl.catch(() => schedule(showPaywall, 900)); } catch (_) { schedule(showPaywall, 900); }
-    schedule(showPaywall, 8000); // a stalled network never traps the guest
+    schedule(() => { if (v.currentTime < 0.05) showPaywall(); }, 2200); // a stalled network never traps the guest
+    schedule(showPaywall, 8000);
   }
 
   function startOpenPlayer({ fromPay = false } = {}) {
@@ -1235,7 +1241,7 @@
     el.btnOpenEpisode.classList.remove('is-loading', 'is-pressed');
   }
 
-  function showScreen(screen, { push = false, moveFocus = false, fromSignIn = false, fromPay = false, initial = false, flooded = false, opened = false } = {}) {
+  function showScreen(screen, { push = false, replace = false, moveFocus = false, fromSignIn = false, fromPay = false, initial = false, flooded = false, opened = false } = {}) {
     clearScheduled();
     const sheetFrom = root.dataset.screen === 'tontv' || root.dataset.screen === 'open' || initial ? null : motion.sheetTop();
     motion.stop();
@@ -1257,6 +1263,7 @@
     setAriaPanels(currentScreen);
     applyLanguage();
 
+    if (replace) replaceCurrentUrl();
     if (push) {
       pushScreenUrl(currentScreen, { paid: currentScreen === 'open' || currentScreen === 'wallet' });
     }
@@ -1299,7 +1306,7 @@
         el.walletPocket.classList.remove('is-seated');
         motion.pose('joy');
         el.peekCharWrap.classList.add('is-peeking');
-        el.walletCount.textContent = credits.toLocaleString('en-US');
+        el.walletCount.textContent = creditsNow().toLocaleString('en-US');
       }
     } else if (currentScreen === 'tontv') {
       const hook = !initial && flooded;
@@ -1388,7 +1395,7 @@
         showScreen('invalid', { push: true, moveFocus: true });
         return;
       }
-      motion.sheetAway(() => showScreen('saved', { push: true, moveFocus: true, fromSignIn: true }));
+      motion.sheetAway(() => showScreen('saved', { replace: true, moveFocus: true, fromSignIn: true }));
     }, signDelay);
   }
 
@@ -1419,7 +1426,7 @@
         showScreen('invalid', { push: true, moveFocus: true });
         return;
       }
-      showScreen('open', { push: true, moveFocus: true, fromPay: true });
+      showScreen('open', { replace: true, moveFocus: true, fromPay: true });
     }, payDelay);
   }
 
@@ -1442,7 +1449,7 @@
   });
 
   el.btnWatchTontv.addEventListener('click', () => {
-    motion.dim(el.btnWatchTontv, () => showScreen('tontv', { push: true, moveFocus: true, flooded: true }));
+    motion.dim(el.btnWatchTontv, () => showScreen(hasPaid() ? 'open' : 'tontv', { push: true, moveFocus: true, flooded: !hasPaid() }));
   });
 
   el.btnReplay.addEventListener('click', replayFromSaved);
@@ -1455,6 +1462,7 @@
 
   el.btnWalletRestart.addEventListener('click', () => {
     gift.resetCard(serial);
+    if (root.classList.contains('is-embedded')) { showScreen('tap', { push: true, moveFocus: true }); return; }
     if (!scannedCard) { goHome(); return; } // the next guest starts at the first page
     showScreen('check', { push: true, moveFocus: true });
   });
@@ -1467,6 +1475,8 @@
     showScreen('tap', { push: true, moveFocus: true });
   });
 
+  document.querySelector('.topbar-brand').addEventListener('click', (e) => { e.preventDefault(); if (!root.classList.contains('is-embedded')) goHome(); });
+
   el.langToggle.addEventListener('click', () => {
     lang = lang === 'ko' ? 'en' : 'ko';
     applyLanguage();
@@ -1474,10 +1484,7 @@
   });
 
   window.addEventListener('popstate', () => {
-    const nextParams = new URLSearchParams(window.location.search);
-    lang = nextParams.get('lang') === 'en' ? 'en' : 'ko';
-    const nextScreen = parseScreenFromLocation();
-    showScreen(nextScreen, { push: false, moveFocus: true });
+    showScreen(parseScreenFromLocation(), { replace: true, moveFocus: true }); // the language stays as the guest last chose it
   });
 
   // Scanning a card that is already in a wallet.

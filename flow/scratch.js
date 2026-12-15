@@ -6,7 +6,7 @@ window.createScratchPanel = ({ panel, foil, flakes, onStart, onProgress, onRevea
   const fctx = flakes.getContext('2d');
   let w = 0; let h = 0; let label = '';
   let cells = new Uint8Array(GRID * GRID); let cleared = 0;
-  let last = null; let pointerId = null; let started = false; let done = false; let autoRaf = 0;
+  let last = null; let pointerId = null; let started = false; let done = false; let autoRaf = 0; let autoOn = false;
   let bits = []; let flakeRaf = 0; let lastTs = 0;
   // Every mark is kept in 0..1 units, so a resize can redraw the same scratches.
   let marks = [];
@@ -145,6 +145,7 @@ window.createScratchPanel = ({ panel, foil, flakes, onStart, onProgress, onRevea
   foil.addEventListener('pointerdown', (e) => {
     if (done || pointerId !== null || e.button > 0) return;
     e.stopPropagation(); e.preventDefault();
+    if (autoOn) return; // asked to scratch by itself: a stray finger does not stop it
     cancelAnimationFrame(autoRaf);
     pointerId = e.pointerId; last = point(e);
     try { foil.setPointerCapture(e.pointerId); } catch (_) { /* synthetic event */ }
@@ -156,6 +157,19 @@ window.createScratchPanel = ({ panel, foil, flakes, onStart, onProgress, onRevea
     e.stopPropagation();
     const p = point(e); scratch(last || p, p); last = p;
   });
+  // A finger that lands beside the panel and slides onto it scratches too.
+  const card = panel.closest('.card-scene') || panel.parentElement; let outside = null;
+  const inCard = (e) => { const r = foil.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height }; };
+  card.addEventListener('pointerdown', (e) => { if (!done && !autoOn && pointerId === null && e.target !== foil) outside = e.pointerId; });
+  addEventListener('pointermove', (e) => {
+    if (e.pointerId !== outside || done || autoOn) return;
+    const p = inCard(e); const was = last || p; last = p;
+    const on = (q) => q.x >= 0 && q.x <= 1 && q.y >= 0 && q.y <= 1; const edge = (q) => ({ x: Math.max(0, Math.min(1, q.x)), y: Math.max(0, Math.min(1, q.y)) });
+    if (!on(p) && !on(was) && (p.x < 0) === (was.x < 0) && (p.y < 0) === (was.y < 0)) return;
+    if (!started) { started = true; cancelAnimationFrame(autoRaf); onStart(); }
+    scratch(edge(was), edge(p));
+  });
+  ['pointerup', 'pointercancel'].forEach((n) => addEventListener(n, (e) => { if (e.pointerId === outside) { outside = null; last = null; } }));
   const lift = (e) => { if (e.pointerId === pointerId) { pointerId = null; last = null; } };
   foil.addEventListener('pointerup', lift);
   foil.addEventListener('pointercancel', lift);
@@ -164,7 +178,7 @@ window.createScratchPanel = ({ panel, foil, flakes, onStart, onProgress, onRevea
   return {
     reset() {
       cancelAnimationFrame(autoRaf); cancelAnimationFrame(flakeRaf); flakeRaf = 0; bits = [];
-      cells = new Uint8Array(GRID * GRID); cleared = 0; marks = []; last = null; pointerId = null; started = false; done = false;
+      cells = new Uint8Array(GRID * GRID); cleared = 0; marks = []; last = null; pointerId = null; started = false; done = false; autoOn = false;
       panel.classList.remove('is-revealed', 'is-scanning', 'is-matched');
       size();
     },
@@ -172,7 +186,7 @@ window.createScratchPanel = ({ panel, foil, flakes, onStart, onProgress, onRevea
     hint() { if (!started && !done) travel([{ x: 0.1, y: 0.86 }, { x: 0.46, y: 0.74 }, { x: 0.2, y: 0.95 }], 620); },
     hintStill() { scratch({ x: 0.1, y: 0.86 }, { x: 0.46, y: 0.74 }, { silent: true }); },
     auto() {
-      started = true;
+      started = true; autoOn = true;
       travel([{ x: 0.06, y: 0.12 }, { x: 0.94, y: 0.08 }, { x: 0.06, y: 0.34 }, { x: 0.94, y: 0.36 }, { x: 0.06, y: 0.58 }, { x: 0.94, y: 0.62 }, { x: 0.06, y: 0.84 }, { x: 0.94, y: 0.92 }], 1300);
     },
     finish,

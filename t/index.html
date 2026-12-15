@@ -4,9 +4,10 @@
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><title>SceneDeal</title>
 <style>html{background:#141913}</style>
+<script src="../core/pilot-cards.js"></script>
 <script>
   var card = location.hash.slice(1).toUpperCase();
-  var ok = /^CG-26-H00-(0010|0030|0050|0100|0500|1000)-01-\d{6}-\d$/.test(card);
+  var ok = Object.values(window.PILOT_CARDS).indexOf(card) >= 0; // a number that was never issued is not found
   var lang = /^ko/i.test(navigator.language) ? 'ko' : 'en';
-  location.replace('../flow/index.html?' + 'screen=check&via=tap&' + (ok ? 'card=' + card : 'status=unknown') + '&lang=' + lang);
+  location.replace('../flow/index.html?' + 'screen=check&via=tap&from=card&' + (ok ? 'card=' + card : 'status=unknown') + '&lang=' + lang);
 </script></head><body></body></html>
