@@ -2,7 +2,7 @@
   'use strict';
 
   const VALID_USDS = [10, 30, 50, 100, 500, 1000];
-  const VALID_SCREENS = ['tap', 'recognised', 'saved', 'tontv', 'open', 'wallet', 'used', 'invalid'];
+  const VALID_SCREENS = ['check', 'tap', 'recognised', 'saved', 'tontv', 'open', 'wallet', 'used', 'invalid'];
   const CREDITS_PER_USD = 100;
   const CREDITS_PER_EPISODE = 300;
   const EPISODE_COST = 300;
@@ -22,6 +22,21 @@
       serialAria: '카드 번호',
       valueAria: '카드 금액',
       unit: '크레딧',
+
+      // 0. Card check
+      checking: '카드를 확인하고 있어요',
+      checkRows: ['카드 번호', '개통 상태', '등록 여부'],
+      checkWait: '확인 중',
+      checkSkip: '확인하지 않음',
+      checkNote: '시연 화면이에요. 실제 장부와는 연결되지 않아요.',
+      checkAgain: '처음부터 다시 보기',
+      check: {
+        ready: { stamp: '확인 완료', rows: ['SceneDeal 발행', '개통됨', '등록 전'], h: '<em class="ep-highlight">받을 수 있는</em> 카드예요', sub: (v, c) => `${v} 카드, ${c} 크레딧이 들어 있어요.`, cta: '은박 긁고 크레딧 받기' },
+        inactive: { stamp: '개통 전', rows: ['SceneDeal 발행', '개통 전', ''], h: '아직 <em class="ep-highlight">개통되지 않은</em> 카드예요', sub: () => '구매한 매장에서 개통하면 바로 쓸 수 있어요.', cta: '다른 카드 확인하기' },
+        used: { stamp: '등록 완료', rows: ['SceneDeal 발행', '개통됨', '이미 등록됨'], h: '이미 <em class="ep-highlight">등록된</em> 카드예요', sub: () => '이 카드의 크레딧은 지갑에 들어 있어요.', cta: '내 지갑 열기' },
+        hold: { stamp: '사용 중지', rows: ['SceneDeal 발행', '사용 중지', ''], h: '<em class="ep-highlight">사용이 멈춘</em> 카드예요', sub: () => '분실 신고 등으로 막힌 카드예요. 구매한 곳에 문의해 주세요.', cta: '다른 카드 확인하기' },
+        unknown: { stamp: '확인 불가', rows: ['없는 번호', '', ''], h: '<em class="ep-highlight">SceneDeal 카드가</em> 아니에요', sub: () => '가짜 카드일 수 있어요. 로그인하거나 등록하지 마세요.', cta: '다른 카드 확인하기' },
+      },
 
       // 1. Tap
       tapKicker: (usd, credits) => `$${usd.toLocaleString('en-US')} 기프트카드 · ${credits} 크레딧`,
@@ -61,19 +76,21 @@
 
       // 4. Episode locked
       playerChannel: '톤티비',
-      hudLocked: '1화 끝',
-      hudOpen: '2화 재생 중',
+      hudLocked: '프린세스 메이커 1화',
+      hudOpen: '프린세스 메이커 2화',
       tontvBalance: (credits) => `보유 ${credits} 크레딧`,
       tontvHeadlineHtml: () =>
-        `다음 화는 <em class="ep-highlight">300 크레딧</em>이에요`,
-      openEpisode: '크레딧으로 결제',
+        `다음 화는 <em class="ep-highlight">잠겨 있어요</em>`,
+      tontvSubline: '300 크레딧이면 바로 이어서 볼 수 있어요.',
+      openEpisode: '300 크레딧으로 열기',
       paying: '결제하고 있어요…',
       playerDemoNote: '시연 화면이에요. 실제 결제는 진행되지 않아요.',
 
       // 5. Episode open
-      openHeadline: '2화가 열렸어요',
+      openHeadline: '결말은 톤티비에서',
       openSublineHtml: (epsAfter) =>
-        `남은 크레딧으로 <em class="ep-highlight">${epsAfter}화 분량</em>을 더 볼 수 있어요`,
+        `2화가 열렸어요. 남은 크레딧은 <em class="ep-highlight">${epsAfter}화 분량</em>이에요.`,
+      watchReal: '톤티비에서 이어 보기',
       seeWallet: '내 지갑 보기',
 
       // 6. Wallet
@@ -81,7 +98,7 @@
         `<span class="sentence-lead">${balAfter} 크레딧으로</span> ` +
         `<span class="sentence-main"><em class="ep-highlight">${epsAfter}화 분량</em>을 더 볼 수 있어요</span>`,
       ledgerKicker: '최근 내역',
-      ledgerOpenTitle: '톤티비 숏드라마 2화 이용',
+      ledgerOpenTitle: '톤티비 · 프린세스 메이커 2화',
       ledgerOpenSub: '방금 전',
       ledgerOpenAmount: '-300 크레딧',
       ledgerRegTitle: (usd) => `SceneDeal $${usd.toLocaleString('en-US')} 카드 등록`,
@@ -120,6 +137,21 @@
       valueAria: 'Card value',
       unit: 'CREDITS',
 
+      // 0. Card check
+      checking: 'Checking your card',
+      checkRows: ['Card number', 'Activation', 'Registration'],
+      checkWait: 'Checking',
+      checkSkip: 'Not checked',
+      checkNote: 'Demo only. Not connected to a real ledger.',
+      checkAgain: 'Start over',
+      check: {
+        ready: { stamp: 'VERIFIED', rows: ['Issued by SceneDeal', 'Active', 'Not registered yet'], h: 'This card is <em class="ep-highlight">ready to use</em>.', sub: (v, c) => `A ${v} card with ${c} credits inside.`, cta: 'Scratch to get the credits' },
+        inactive: { stamp: 'NOT ACTIVE', rows: ['Issued by SceneDeal', 'Not active yet', ''], h: 'This card is <em class="ep-highlight">not active yet</em>.', sub: () => 'The shop that sold it can switch it on.', cta: 'Check another card' },
+        used: { stamp: 'REGISTERED', rows: ['Issued by SceneDeal', 'Active', 'Already registered'], h: 'This card is <em class="ep-highlight">already registered</em>.', sub: () => 'Its credits are in a Credit Wallet.', cta: 'Open my wallet' },
+        hold: { stamp: 'STOPPED', rows: ['Issued by SceneDeal', 'Stopped', ''], h: 'This card has been <em class="ep-highlight">stopped</em>.', sub: () => 'It may have been reported lost. Please ask where you bought it.', cta: 'Check another card' },
+        unknown: { stamp: 'NOT FOUND', rows: ['No such number', '', ''], h: 'This is <em class="ep-highlight">not a SceneDeal card</em>.', sub: () => 'It may be a fake. Do not sign in or register it.', cta: 'Check another card' },
+      },
+
       // 1. Tap
       tapKicker: (usd, credits) => `$${usd.toLocaleString('en-US')} Gift Card · ${credits} credits`,
       tapHeadlineHtml: () =>
@@ -156,26 +188,28 @@
 
       // 4. Episode locked
       playerChannel: 'TonTV',
-      hudLocked: 'End of Ep. 1',
-      hudOpen: 'Playing Ep. 2',
+      hudLocked: 'Princess Maker, Ep. 1',
+      hudOpen: 'Princess Maker, Ep. 2',
       tontvBalance: (credits) => `Balance ${credits} credits`,
       tontvHeadlineHtml: () =>
-        `The next episode is <em class="ep-highlight">300 credits</em>.`,
-      openEpisode: 'Pay with credits',
+        `The next episode is <em class="ep-highlight">locked</em>.`,
+      tontvSubline: 'Use 300 credits to keep watching now.',
+      openEpisode: 'Unlock with 300 credits',
       paying: 'Paying with credits…',
       playerDemoNote: 'Demo only. No real charge happens.',
 
       // 5. Episode open
-      openHeadline: 'Episode 2 is open.',
+      openHeadline: 'Finish it on TonTV',
       openSublineHtml: (epsAfter) =>
-        `<em class="ep-highlight">${epsAfter} ${epsAfter === '1' ? 'episode' : 'episodes'}</em> left with your remaining credits.`,
+        `Episode 2 is open. You have credits for <em class="ep-highlight">${epsAfter} more</em>.`,
+      watchReal: 'Keep watching on TonTV',
       seeWallet: 'See my wallet',
 
       // 6. Wallet
       walletHeadlineHtml: (balAfter, epsAfter) =>
         `Watch <em class="ep-highlight">${epsAfter} more ${epsAfter === '1' ? 'episode' : 'episodes'}</em> with your ${balAfter} credits.`,
       ledgerKicker: 'Recent activity',
-      ledgerOpenTitle: 'TonTV Episode 2',
+      ledgerOpenTitle: 'TonTV · Princess Maker Ep. 2',
       ledgerOpenSub: 'Just now',
       ledgerOpenAmount: '-300 credits',
       ledgerRegTitle: (usd) => `$${usd.toLocaleString('en-US')} Gift Card registered`,
@@ -328,6 +362,22 @@
     panelTontv: document.getElementById('panel-tontv'),
     panelOpen: document.getElementById('panel-open'),
 
+    // Check
+    panelCheck: document.getElementById('panel-check'),
+    checkHeadline: document.getElementById('check-headline'),
+    checkSubline: document.getElementById('check-subline'),
+    checkRows: document.getElementById('check-rows'),
+    checkBar: document.getElementById('check-bar'),
+    checkActions: document.getElementById('check-actions'),
+    checkStamp: document.getElementById('check-stamp'),
+    btnCheckNext: document.getElementById('btn-check-next'),
+    labelCheckNext: document.getElementById('label-check-next'),
+    btnCheckRestart: document.getElementById('btn-check-restart'),
+    demoNoteCheck: document.getElementById('demo-note-check'),
+    tontvSubline: document.getElementById('tontv-subline'),
+    linkTontv: document.getElementById('link-tontv'),
+    labelTontv: document.getElementById('label-tontv'),
+
     // Tap
     tapKicker: document.getElementById('tap-kicker'),
     tapHeadline: document.getElementById('tap-headline'),
@@ -416,6 +466,7 @@
   const providerButtons = [el.btnGoogle, el.btnTelegram, el.btnEmail];
 
   const SCREEN_HEADINGS = {
+    check: el.checkHeadline,
     tap: el.tapHeadline,
     recognised: el.spokenSentence,
     saved: el.savedHeadline,
@@ -525,6 +576,11 @@
     el.heroUnit.textContent = t.unit;
     el.walletNames.forEach((n) => { n.textContent = t.walletName; });
 
+    // 0. Check
+    el.demoNoteCheck.textContent = t.checkNote;
+    el.btnCheckRestart.textContent = t.checkAgain;
+    if (currentScreen === 'check') renderCheck();
+
     // 1. Tap
     el.tapKicker.textContent = t.tapKicker(usd, creditsFmt);
     el.tapHeadline.innerHTML = t.tapHeadlineHtml();
@@ -561,6 +617,8 @@
     el.playerEpStatus.textContent = currentScreen === 'open' ? t.hudOpen : t.hudLocked;
     el.tontvBalance.textContent = t.tontvBalance(creditsFmt);
     el.tontvHeadline.innerHTML = t.tontvHeadlineHtml();
+    el.tontvSubline.textContent = t.tontvSubline;
+    el.labelTontv.textContent = t.watchReal;
     el.labelOpenEpisode.textContent = isPaying ? t.paying : t.openEpisode;
     el.demoNoteTontv.textContent = t.playerDemoNote;
 
@@ -904,7 +962,73 @@
     } else motion.found(say, next);
   }
 
+  /* Card check. A tap reads only the public number, so it can say what the ledger knows about that number;
+     the code under the silver panel is what proves the card itself. */
+  const check = { status: null, done: 0, finished: false };
+  function checkStatus() {
+    const forced = new URLSearchParams(window.location.search).get('status');
+    if (forced && COPY.ko.check[forced]) return forced;
+    const state = cardState();
+    if (['registered', 'spent'].includes(state)) return 'used';
+    return ['hold', 'void'].includes(state) ? 'hold' : 'ready'; // a card the shop has not sold yet plays as sold
+  }
+  const checkVia = () => (new URLSearchParams(window.location.search).get('via') === 'qr' ? 'qr' : 'tap');
+  function renderCheck() {
+    const t = COPY[lang]; const r = t.check[check.status]; if (!r) return;
+    const stopAt = r.rows.findIndex((v) => !v); const last = (stopAt < 0 ? 3 : stopAt) - 1;
+    el.checkRows.innerHTML = t.checkRows.map((name, i) => {
+      const seen = i < check.done; const bad = seen && i === last && check.status !== 'ready';
+      const state = seen ? (r.rows[i] ? (bad ? 'bad' : 'ok') : 'skip') : (i === check.done && !check.finished ? 'now' : 'wait');
+      return `<li class="is-${state}"><i aria-hidden="true"></i><span>${name}</span><b>${seen ? r.rows[i] || t.checkSkip : state === 'now' ? t.checkWait : ''}</b></li>`;
+    }).join('');
+    el.checkHeadline.innerHTML = check.finished ? r.h : t.checking;
+    el.checkSubline.textContent = check.finished ? r.sub(`$${usd.toLocaleString('en-US')}`, credits.toLocaleString('en-US')) : shownFor(check.status);
+    el.checkStamp.textContent = r.stamp;
+    el.labelCheckNext.textContent = r.cta;
+    el.checkActions.hidden = !check.finished || (check.status === 'ready' && checkVia() === 'qr');
+    el.btnCheckRestart.hidden = check.status !== 'used';
+    el.checkBar.style.transform = `scaleX(${check.finished ? 1 : 0.06 + check.done * 0.31})`;
+    root.dataset.check = check.status === 'unknown' ? 'unknown' : check.finished ? check.status : 'running';
+  }
+  const shownFor = (status) => (status === 'unknown' ? '' : shownSerial);
+  function startCheck() {
+    check.status = checkStatus(); check.done = 0; check.finished = false;
+    const finish = () => {
+      const from = motion.sheetTop(); const card = el.stageStack.getBoundingClientRect().top;
+      check.done = 3; check.finished = true; renderCheck();
+      motion.glideSheet(from); motion.settle(card);
+      motion.checked(check.status);
+      if (check.status === 'ready' && checkVia() === 'qr') schedule(() => motion.through(() => { showScreen('recognised', { moveFocus: true, flooded: true }); replaceCurrentUrl(); }), prefersReducedMotion() ? 900 : 1300);
+    };
+    renderCheck();
+    const r = COPY.ko.check[check.status]; const stopAt = r.rows.findIndex((v) => !v); const steps = stopAt < 0 ? 3 : stopAt;
+    const step = prefersReducedMotion() ? 420 : checkVia() === 'qr' ? 560 : 760;
+    const lead = motion.checking({ tap: checkVia() === 'tap', show: checkVia() === 'tap' && !scannedCard && check.status !== 'unknown' });
+    for (let i = 1; i < steps; i += 1) schedule(() => { check.done = i; renderCheck(); motion.checkRow(el.checkRows.children[i - 1]); }, lead + i * step);
+    schedule(finish, lead + steps * step);
+  }
+  const goHome = () => { window.location.href = `../index.html?usd=${usd}&lang=${lang}`; };
+  el.btnCheckNext.addEventListener('click', () => {
+    if (check.status === 'ready') showScreen('tap', { push: true, moveFocus: true, opened: true });
+    else if (check.status === 'used') showScreen('wallet', { push: true, moveFocus: true });
+    else goHome();
+  });
+  el.btnCheckRestart.addEventListener('click', () => {
+    gift.resetCard(serial);
+    const u = new URL(window.location.href); u.searchParams.delete('status'); window.history.replaceState(null, '', u);
+    showScreen('check', { moveFocus: true });
+  });
+
   let openEnvelope = null;
+  // The card is already in hand after a check: it only turns over.
+  function playTurnOver() {
+    scratch.reset(); motion.resetEnvelope(); motion.pose('wait');
+    el.scanPill.textContent = ''; el.btnTapContinue.disabled = false;
+    if (prefersReducedMotion()) { scratch.hintStill(); return; }
+    root.dataset.face = 'front'; root.classList.add('is-open');
+    turnCard(() => { delete root.dataset.face; scratch.reset(); motion.peekNervous(); }, () => scratch.hint());
+    motion.readIn(el.panelTap, 120);
+  }
   function playTapEntrance() {
     scratch.reset();
     motion.resetEnvelope();
@@ -939,8 +1063,9 @@
      Player Media Lifecycle
      ------------------------------------------------------------------------ */
 
-  // Both episodes use one drama clip: episode 1 ends and episode 2 starts here.
-  const EPISODE_CUT = 0.55;
+  // Princess Maker: episode 1 stops on the stranger's offer; the paid clip shows what she becomes.
+  const SERIES = '6abb21e2841625896d605686';
+  el.linkTontv.href = `https://app.tontv.app/play/${SERIES}?episode=2`;
 
   function stopPlayers() {
     [el.videoLocked, el.videoOpen].forEach((vid) => {
@@ -953,21 +1078,35 @@
     });
   }
 
-  function startLockedPlayer() {
-    try {
-      el.videoOpen.pause();
-    } catch (_) {
-      // Ignore
-    }
+  // The hook plays first; the paywall comes up when it stops. A tap goes straight to it.
+  function showPaywall() {
+    if (!root.classList.contains('is-watching')) return;
+    root.classList.remove('is-watching');
+    try { el.videoLocked.pause(); } catch (_) { /* poster stays */ }
     el.playerProgressBar.style.transform = 'scaleX(1)';
+    motion.paywall();
+    focusHeadingFor('tontv');
+  }
+  el.videoLocked.addEventListener('ended', showPaywall);
+  el.videoLocked.addEventListener('timeupdate', () => {
+    const v = el.videoLocked; if (root.classList.contains('is-watching') && v.duration > 0) el.playerProgressBar.style.transform = `scaleX(${(v.currentTime / v.duration).toFixed(3)})`;
+  });
+  el.playerStage.addEventListener('click', showPaywall);
 
-    // Episode 1 has ended: hold the exact frame episode 2 continues from.
-    try {
-      el.videoLocked.pause();
-      el.videoLocked.currentTime = EPISODE_CUT;
-    } catch (_) {
-      // Poster shows the same frame
+  function startLockedPlayer({ watch = false } = {}) {
+    const v = el.videoLocked;
+    try { el.videoOpen.pause(); el.videoOpen.currentTime = 0; } catch (_) { /* not loaded */ }
+    if (!watch || prefersReducedMotion()) {
+      // The hook has been seen: hold its last frame.
+      el.playerProgressBar.style.transform = 'scaleX(1)';
+      v.poster = '../assets/drama/princess-cut.jpg';
+      try { v.pause(); const end = () => { v.currentTime = Math.max(0, v.duration - 0.05); }; if (v.readyState) end(); else v.addEventListener('loadedmetadata', end, { once: true }); } catch (_) { /* poster */ }
+      return;
     }
+    root.classList.add('is-watching');
+    el.playerProgressBar.style.transform = 'scaleX(0)';
+    try { v.currentTime = 0; const pl = v.play(); if (pl && pl.catch) pl.catch(() => schedule(showPaywall, 900)); } catch (_) { schedule(showPaywall, 900); }
+    schedule(showPaywall, 8000); // a stalled network never traps the guest
   }
 
   function startOpenPlayer({ fromPay = false } = {}) {
@@ -1000,7 +1139,7 @@
 
       schedule(() => {
         try {
-          el.videoOpen.currentTime = EPISODE_CUT;
+          el.videoOpen.currentTime = 0;
           el.videoOpen.playbackRate = 0.5;
           const p = el.videoOpen.play();
           if (p && typeof p.catch === 'function') p.catch(() => {});
@@ -1015,7 +1154,7 @@
 
       if (!prefersReducedMotion()) {
         try {
-          el.videoOpen.currentTime = EPISODE_CUT;
+          el.videoOpen.currentTime = 0;
           el.videoOpen.playbackRate = 0.5;
           const p = el.videoOpen.play();
           if (p && typeof p.catch === 'function') p.catch(() => {});
@@ -1025,7 +1164,7 @@
       } else {
         try {
           el.videoOpen.pause();
-          el.videoOpen.currentTime = 1.8;
+          el.videoOpen.currentTime = 1.4;
         } catch (_) {
           // Ignore
         }
@@ -1036,7 +1175,7 @@
   el.videoOpen.addEventListener('timeupdate', () => {
     if (currentScreen !== 'open') return;
     if (el.videoOpen.duration > 0) {
-      const played = (el.videoOpen.currentTime - EPISODE_CUT) / (el.videoOpen.duration - EPISODE_CUT);
+      const played = el.videoOpen.currentTime / el.videoOpen.duration;
       const ratio = 0.03 + clamp(played, 0, 1) * 0.12;
       el.playerProgressBar.style.transform = `scaleX(${ratio.toFixed(3)})`;
     }
@@ -1054,6 +1193,7 @@
     el.playerStage.inert = !isPlayer;
 
     const panelMap = [
+      [el.panelCheck, 'check'],
       [el.panelTap, 'tap'],
       [el.panelReady, 'recognised'],
       [el.panelSaved, 'saved'],
@@ -1095,11 +1235,12 @@
     el.btnOpenEpisode.classList.remove('is-loading', 'is-pressed');
   }
 
-  function showScreen(screen, { push = false, moveFocus = false, fromSignIn = false, fromPay = false, initial = false, flooded = false } = {}) {
+  function showScreen(screen, { push = false, moveFocus = false, fromSignIn = false, fromPay = false, initial = false, flooded = false, opened = false } = {}) {
     clearScheduled();
     const sheetFrom = root.dataset.screen === 'tontv' || root.dataset.screen === 'open' || initial ? null : motion.sheetTop();
     motion.stop();
-    root.classList.remove('is-found');
+    root.classList.remove('is-found', 'is-watching');
+    delete root.dataset.check;
     if (!flooded) motion.clearFlood();
     el.cardScene.getAnimations().forEach((a) => a.cancel());
     el.peekCharWrap.style.translate = '';
@@ -1126,13 +1267,20 @@
     }
 
     // Configure physical card / pocket / player per screen
-    if (currentScreen === 'tap') {
+    if (currentScreen === 'check') {
+      el.peekCharWrap.classList.remove('is-peeking');
+      el.cardScene.style.transition = '';
+      el.cardScene.style.transform = '';
+      settleToRest();
+      motion.resetEnvelope();
+      startCheck();
+    } else if (currentScreen === 'tap') {
       el.walletPocket.classList.remove('is-seated');
       el.peekCharWrap.classList.add('is-peeking');
       el.cardScene.style.transition = '';
       el.cardScene.style.transform = '';
       settleToRest();
-      playTapEntrance();
+      if (opened) playTurnOver(); else playTapEntrance();
     } else if (currentScreen === 'recognised') {
       el.walletPocket.classList.remove('is-seated');
       el.peekCharWrap.classList.remove('is-peeking');
@@ -1154,9 +1302,10 @@
         el.walletCount.textContent = credits.toLocaleString('en-US');
       }
     } else if (currentScreen === 'tontv') {
-      startLockedPlayer();
+      const hook = !initial && flooded;
+      startLockedPlayer({ watch: hook });
       el.tvPal.src = '../assets/cast/tv-watch.webp';
-      if (!initial) motion.cinema();
+      if (!initial) motion.cinema(root.classList.contains('is-watching'));
     } else if (currentScreen === 'open') {
       startOpenPlayer({ fromPay });
       if (fromPay && !prefersReducedMotion()) motion.unlock(() => { el.tvPal.src = '../assets/cast/tv-love.webp'; });
@@ -1306,7 +1455,8 @@
 
   el.btnWalletRestart.addEventListener('click', () => {
     gift.resetCard(serial);
-    showScreen('tap', { push: true, moveFocus: true });
+    if (!scannedCard) { goHome(); return; } // the next guest starts at the first page
+    showScreen('check', { push: true, moveFocus: true });
   });
 
   el.btnUsedWallet.addEventListener('click', () => {

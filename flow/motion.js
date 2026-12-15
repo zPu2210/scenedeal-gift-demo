@@ -10,7 +10,7 @@ window.createMotion = ({ el, root, reduced, schedule }) => {
   const envs = [...document.querySelectorAll('.env')]; const flap = $('envelope-flap'); const seal = $('envelope-seal');
   const flood = $('flood'); const sheet = $('editorial-stage'); const stage = $('object-stage'); const rays = $('burst-rays');
   const props = [...document.querySelectorAll('#stage-stack .prop')];
-  const running = new Set();
+  const running = new Set(); const scanPhone = $('scan-phone');
 
   const play = (node, frames, options) => {
     if (!node || reduced()) return null;
@@ -25,7 +25,7 @@ window.createMotion = ({ el, root, reduced, schedule }) => {
 
   /* Children of a panel follow each other in reading order. */
   const readIn = (panel, delay = 0, step = 70, keep = null) => {
-    const parts = [...panel.querySelectorAll('h1, .screen-kicker, .saved-subline, .player-subline, .wallet-kicker, .ledger-kicker, .btn-primary, .secondary-row, .ledger-row, .player-balance-row, .flow-actions > :not(.btn-primary), .saved-actions > :not(.btn-primary), .demo-note')]
+    const parts = [...panel.querySelectorAll('h1, .screen-kicker, .saved-subline, .player-subline, .wallet-kicker, .ledger-kicker, .check-rows, .btn-primary, .secondary-row, .ledger-row, .player-balance-row, .flow-actions > :not(.btn-primary), .saved-actions > :not(.btn-primary), .demo-note')]
       .filter((n, i, all) => n !== keep && n.offsetParent && all.indexOf(n) === i);
     parts.forEach((n, i) => play(n, [{ opacity: 0, transform: 'translateY(18px)' }, { opacity: 1, transform: 'none' }], { duration: 460, delay: delay + i * step, easing: OUT }));
   };
@@ -142,6 +142,46 @@ window.createMotion = ({ el, root, reduced, schedule }) => {
   };
   const resetEnvelope = () => { root.classList.remove('is-open'); [...envs, flap, seal].forEach((n) => n.getAnimations().forEach((a) => a.cancel())); };
 
+  /* ---- 0. the card is checked ------------------------------------------------------ */
+  const rings = $('nfc-rings'); const stamp = $('check-stamp');
+  const checking = ({ tap, show }) => {
+    glideSheet(null); readIn(el.panelCheck, 120);
+    if (reduced()) return 200;
+    play(el.cardScene, [{ transform: 'translateY(-40px) scale(0.9)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 460, easing: OUT });
+    let lead = 260;
+    if (show) {
+      // No card in hand: a phone comes down and touches the card, as a guest would do it.
+      const c = el.cardScene.getBoundingClientRect(); const box = el.stageStack.getBoundingClientRect(); const pw = c.width * 0.42;
+      scanPhone.classList.add('is-tap');
+      scanPhone.style.cssText = `width:${pw}px;left:${c.left - box.left + (c.width - pw) / 2}px;top:${c.top - box.top + c.height * 0.2}px;--q:${pw / 1.42}px`;
+      play(scanPhone, [
+        { transform: 'translate(40%, 80vh) rotate(18deg)', opacity: 1, easing: OUT }, { transform: 'translate(0, 34px) rotate(-4deg) scale(1.04)', opacity: 1, offset: 0.4, easing: 'ease-in' },
+        { transform: 'scale(0.98)', opacity: 1, offset: 0.52 }, { transform: 'scale(1)', opacity: 1, offset: 0.72, easing: 'cubic-bezier(0.5, 0, 0.9, 0.6)' }, { transform: 'translate(30%, 90vh) rotate(16deg)', opacity: 1 },
+      ], { duration: 1500 });
+      play(el.cardScene, [{ transform: 'none' }, { transform: 'translateY(5px) scale(0.97)' }, { transform: 'none' }], { duration: 260, delay: 760 });
+      schedule(() => buzz(20), 780);
+      lead = 1150;
+    }
+    [...rings.children].forEach((n, i) => play(n, [{ transform: 'scale(0.25)', opacity: 0 }, { opacity: 0.9, offset: 0.2 }, { transform: 'scale(1.5)', opacity: 0 }], { duration: 1500, delay: (show ? 780 : 150) + i * 420, iterations: 4, easing: 'cubic-bezier(0.2, 0.6, 0.4, 1)' }));
+    play(el.cardSweep, [{ transform: 'translateX(-115%)', opacity: 1 }, { transform: 'translateX(125%)', opacity: 1 }], { duration: 900, delay: lead, iterations: tap ? 3 : 2, fill: 'none', easing: 'ease-in-out' });
+    return lead;
+  };
+  const checkRow = (row) => { buzz(8); play(row.querySelector('i'), [{ transform: 'scale(0.3)' }, { transform: 'none' }], { duration: 320, easing: POP }); play(row.querySelector('b'), [{ opacity: 0, transform: 'translateX(8px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: OUT }); };
+  /* The sheet grew: the stage rides up with it instead of jumping. */
+  const settle = (top) => { const by = top - el.stageStack.getBoundingClientRect().top; if (Math.abs(by) > 2) play(el.stageStack, [{ transform: `translateY(${by}px)` }, { transform: 'none' }], { duration: 560, easing: SHEET }); };
+  const checked = (status) => {
+    const good = status === 'ready'; buzz(good ? [14, 40, 24] : [60, 60, 60]);
+    [...rings.children].forEach((n) => n.getAnimations().forEach((a) => a.cancel()));
+    const unknown = document.querySelector('.unknown-card');
+    const card = status === 'unknown' ? unknown : el.cardScene;
+    play(stamp, [{ transform: 'rotate(-26deg) scale(2.6)', opacity: 0, easing: FALL }, { transform: 'rotate(-9deg) scale(0.92)', opacity: 1, offset: 0.55, easing: OUT }, { transform: 'rotate(-9deg)', opacity: 1 }], { duration: 420 });
+    play(card, good ? [{ transform: 'none' }, { transform: 'translateY(7px) scale(0.96)' }, { transform: 'translateY(-4px) scale(1.02)' }, { transform: 'none' }] : [{ transform: 'none' }, { transform: 'translateX(-9px)' }, { transform: 'translateX(8px)' }, { transform: 'translateX(-5px)' }, { transform: 'none' }], { duration: 420, delay: 220 });
+    [...$('check-rows').children].slice(-1).forEach(checkRow);
+    readIn(el.panelCheck, 60, 50, $('check-rows'));
+  };
+  /* A verified QR goes straight on: the lime opens from the card. */
+  const through = (then) => { const [x, y] = centre(el.cardScene); floodFrom(x, y, 'var(--sd-lime)', 420, then); };
+
   /* The friend climbs up behind the card, nervous. */
   const peekNervous = () => {
     pose('wait');
@@ -154,7 +194,6 @@ window.createMotion = ({ el, root, reduced, schedule }) => {
   };
 
   /* ---- 2. the QR is found ----------------------------------------------------------- */
-  const scanPhone = $('scan-phone');
   const found = (say, then) => {
     buzz(14);
     say('scanningHtml');
@@ -167,6 +206,7 @@ window.createMotion = ({ el, root, reduced, schedule }) => {
     if (r && r.left < 40) { const down = Math.max(0, r.height - 118); play(sheet, [{ transform: 'none' }, { transform: `translateY(${down}px)` }], { duration: 480, easing: SHEET, fill: 'both' }); }
     // A phone is held over the card; its camera window is the QR itself.
     const q = el.scratchPanel.getBoundingClientRect(); const box = el.stageStack.getBoundingClientRect();
+    scanPhone.classList.remove('is-tap');
     const pw = q.width * 1.42; scanPhone.style.cssText = `width:${pw}px;left:${q.left - box.left - (pw - q.width) / 2}px;top:${q.top - box.top - q.height * 0.3}px;--q:${q.width}px`;
     play(scanPhone, [{ transform: 'translate(60%, 90vh) rotate(24deg)', opacity: 1 }, { transform: 'translate(0, -6px) rotate(-2deg)', opacity: 1, offset: 0.8 }, { transform: 'none', opacity: 1 }], { duration: 620, delay: 120, easing: OUT, fill: 'both' });
     schedule(() => {
@@ -278,11 +318,19 @@ window.createMotion = ({ el, root, reduced, schedule }) => {
   const dim = (button, then) => { const [x, y] = centre(button); floodFrom(x, y, '#08090d', 460, then); };
   /* Home to the wallet: the colour of the card comes back from the button. */
   const home = (button, then) => { const [x, y] = centre(button); floodFrom(x, y, 'var(--burst-out)', 440, then); };
-  const cinema = () => {
+  const cinema = (watching) => {
     drain(520, 40);
-    playVideo([{ transform: 'scale(1.06)' }, { transform: 'none' }], { duration: 1300, easing: OUT });
-    play(el.tvPal, [{ transform: 'translateY(120%)' }, { transform: 'none' }], { duration: 700, delay: 720, easing: POP });
-    readIn(el.panelTontv, 360);
+    if (!watching) { paywall(); return; }
+    playVideo([{ transform: 'scale(1.14)' }, { transform: 'none' }], { duration: 1300, easing: OUT });
+  };
+  /* The episode stops; the lights dim and the sheet comes up over it. */
+  const paywall = () => {
+    const tv = document.querySelector('.player-editorial'); const wide = innerWidth >= 960;
+    buzz(16);
+    play($('player-dim'), [{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: 'ease-out' });
+    play(tv, [{ transform: wide ? 'translateX(60px)' : 'translateY(104%)', opacity: wide ? 0 : 1 }, { transform: 'none', opacity: 1 }], { duration: 560, easing: SHEET });
+    play(el.tvPal, [{ transform: 'translateY(120%)' }, { transform: 'none' }], { duration: 640, delay: 420, easing: POP });
+    readIn(el.panelTontv, 160);
   };
 
   /* ---- 6. 300 credits open the next episode -------------------------------------------------------------- */
@@ -331,5 +379,5 @@ window.createMotion = ({ el, root, reduced, schedule }) => {
 
   const drift = (nx, ny) => { if (!reduced()) props.forEach((p) => { const d = Number(p.dataset.depth); p.style.translate = `${(nx * d).toFixed(1)}px ${(ny * d).toFixed(1)}px`; }); };
 
-  return { stop, deliver, resetEnvelope, peekNervous, scratchProgress, found, land, tuck, dim, home, sheetAway, cinema, unlock, wallet, drift, pose, glideSheet, sheetTop, readIn, clearFlood };
+  return { stop, deliver, resetEnvelope, peekNervous, scratchProgress, found, land, tuck, dim, home, checking, checkRow, checked, settle, through, paywall, sheetAway, cinema, unlock, wallet, drift, pose, glideSheet, sheetTop, readIn, clearFlood };
 };

@@ -38,10 +38,16 @@
       <div class="g-actions">
         <a class="btn-primary" id="start"><span class="btn-label"></span></a>
       </div>
+      <div class="g-ways" role="group" aria-labelledby="ways">
+        <p id="ways"></p>
+        <a id="way-tap"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 9a6 6 0 0 1 0 6M10 6.5a11 11 0 0 1 0 11M14 4a16 16 0 0 1 0 16"/></svg><span></span></a>
+        <a id="way-qr"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2.5v2.5H14zM20 14v6h-3.5"/></svg><span></span></a>
+      </div>
       <p class="demo-note" id="note"></p>
       <nav class="g-behind" aria-labelledby="behind">
         <h2 id="behind"></h2>
         <ul id="steps"></ul>
+        <div class="g-states" role="group" aria-labelledby="states"><p id="states"></p><div id="state-list"></div></div>
         <button type="button" class="btn-replay btn-replay-quiet" id="reset"></button>
       </nav>
     </section>

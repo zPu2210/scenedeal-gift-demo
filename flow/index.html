@@ -10,7 +10,8 @@
       var s = q.get('screen'), usd = q.get('usd'), m = /^CG-26-H00-(\d{4})-/.exec(q.get('card') || '');
       if (m) usd = String(+m[1]);
       if (/^(10|30|50|100|500|1000)$/.test(usd || '')) h.dataset.usd = usd;
-      if (/^(tap|saved|tontv|open|wallet|used|invalid)$/.test(s || '')) h.dataset.screen = s;
+      if (/^(check|tap|saved|tontv|open|wallet|used|invalid)$/.test(s || '')) h.dataset.screen = s;
+      if (q.get('status') === 'unknown') h.dataset.check = 'unknown';
       h.classList.add('is-booting');
     })(document.documentElement, new URLSearchParams(location.search));
   </script>
@@ -78,6 +79,8 @@
           <!-- The gift arrives in an envelope from a friend (sample sender) -->
           <!-- Four layers that move as one, so the card can rise between the lining and the paper -->
           <!-- The guest's own phone comes in to read the QR -->
+          <div class="nfc-rings" id="nfc-rings" aria-hidden="true"><i></i><i></i><i></i></div>
+          <p class="check-stamp" id="check-stamp" aria-hidden="true"></p>
           <div class="scan-phone" id="scan-phone" aria-hidden="true"><i class="scan-lens"></i><b><svg class="sd-mark" viewBox="0 0 64 64" aria-hidden="true"><path d="M23 14H14V23M41 14H50V23M14 41V50H23M50 41V50H41" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M27 22L43 32L27 42Z" fill="currentColor"/></svg>SceneDeal</b></div>
 
           <div class="env env-l1"><i class="env-back"></i></div>
@@ -191,6 +194,19 @@
       </section>
 
       <section class="editorial-stage" id="editorial-stage">
+        <!-- 0. Card check (?screen=check): runs after an NFC tap or a QR scan -->
+        <div class="panel panel-check" id="panel-check" aria-hidden="true">
+          <div class="check-bar" aria-hidden="true"><i id="check-bar"></i></div>
+          <h1 class="spoken-sentence" id="check-headline" tabindex="-1" aria-live="polite"></h1>
+          <p class="saved-subline" id="check-subline"></p>
+          <ul class="check-rows" id="check-rows"></ul>
+          <div class="flow-actions" id="check-actions">
+            <button type="button" class="btn-primary" id="btn-check-next"><span class="btn-label" id="label-check-next"></span></button>
+            <button type="button" class="btn-replay btn-replay-quiet" id="btn-check-restart"></button>
+            <p class="demo-note" id="demo-note-check"></p>
+          </div>
+        </div>
+
         <!-- 1. Tap screen (?screen=tap) -->
         <div class="panel panel-tap" id="panel-tap" aria-hidden="true">
           <p class="screen-kicker" id="tap-kicker">$100 기프트카드 · 10,000 크레딧</p>
@@ -353,20 +369,20 @@
           <video
             class="player-video player-video-locked"
             id="player-video-locked"
-            src="../assets/mz/movie.mp4#t=0.55"
-            poster="../assets/mz/movie-ep1-end.jpg"
+            src="../assets/drama/princess-ep1-end.mp4"
+            poster="../assets/drama/princess-start.jpg"
             muted
             playsinline
-            preload="metadata"
+            preload="auto"
           ></video>
           <video
             class="player-video player-video-open"
             id="player-video-open"
-            src="../assets/mz/movie.mp4#t=0.55"
-            poster="../assets/mz/movie-ep1-end.jpg"
+            src="../assets/drama/princess-next.mp4"
+            poster="../assets/drama/princess-cut.jpg"
             muted
             playsinline
-            preload="metadata"
+            preload="auto"
           ></video>
 
           <div class="player-top-scrim" aria-hidden="true"></div>
@@ -399,9 +415,8 @@
             <span class="player-balance-text" id="tontv-balance">보유 10,000 크레딧</span>
           </div>
 
-          <h1 class="spoken-sentence player-headline" id="tontv-headline" tabindex="-1">
-            다음 화는 <em class="ep-highlight">300 크레딧</em>이에요
-          </h1>
+          <h1 class="spoken-sentence player-headline" id="tontv-headline" tabindex="-1"></h1>
+          <p class="player-subline" id="tontv-subline"></p>
 
           <div class="player-actions">
             <button type="button" class="btn-primary" id="btn-open-episode">
@@ -429,7 +444,8 @@
           <p class="player-subline" id="open-subline">남은 크레딧으로 <em class="ep-highlight">32화 분량</em>을 더 볼 수 있어요</p>
 
           <div class="player-actions">
-            <button type="button" class="btn-primary" id="btn-see-wallet">
+            <a class="btn-primary" id="link-tontv" target="_blank" rel="noopener"><svg class="btn-play" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M6 4.2 15.6 10 6 15.8Z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span class="btn-label" id="label-tontv"></span></a>
+            <button type="button" class="btn-secondary btn-wallet-quiet" id="btn-see-wallet">
               <span class="btn-label" id="label-see-wallet">내 지갑 보기</span>
             </button>
             <p class="demo-note player-demo-note" id="demo-note-open">시연 화면이에요. 실제 결제는 진행되지 않아요.</p>

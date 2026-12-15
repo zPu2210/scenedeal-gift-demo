@@ -34,7 +34,7 @@
 :root[data-usd="50"] { --burst-in: #ffd9c9; --burst-out: #f06a5c; --burst-deep: #a3161f; --burst-ink: #1f0d0c; }
 :root[data-usd="500"] { --burst-in: #ecdcff; --burst-out: #a67bec; --burst-deep: #5a22a0; --burst-ink: #190f26; }
 :root[data-usd="1000"] { --burst-in: #b98a2e; --burst-out: #17120a; --burst-deep: #7a5410; --burst-ink: #fff3cf; }
-:root[data-screen="invalid"] { --burst-in: #f4f6ee; --burst-out: #b9c3ac; --burst-deep: #5f6c54; --burst-ink: #141913; }
+:root[data-screen="invalid"], :root[data-check="unknown"] { --burst-in: #f4f6ee; --burst-out: #b9c3ac; --burst-deep: #5f6c54; --burst-ink: #141913; }
 
 /* ---- the burst ---------------------------------------------------------- */
 
@@ -174,8 +174,8 @@ html[lang="en"] .hero-number span { font-family: var(--font-display); font-weigh
 :root[data-usd="500"] .hero-number { font-size: 70px; }
 :root[data-usd="1000"] .hero-number { font-size: 60px; }
 
-html[data-screen="tap"] .hero-value { display: none; }
-html[data-screen="tap"] .hero-gift {
+html[data-screen="tap"] .hero-value, html[data-screen="check"] .hero-value { display: none; }
+html[data-screen="tap"] .hero-gift, html[data-screen="check"] .hero-gift {
   display: block;
   text-align: center;
   font-size: 37px;
@@ -185,7 +185,7 @@ html[data-screen="tap"] .hero-gift {
   --e: color-mix(in srgb, var(--burst-in) 60%, white);
   text-shadow: 0 1px 0 var(--e), 0 2px 0 var(--e), 0 3px 0 var(--e), 0 10px 20px color-mix(in srgb, var(--burst-deep) 40%, transparent);
 }
-:root[data-usd="1000"][data-screen="tap"] .hero-gift { --e: var(--burst-deep); }
+:root[data-usd="1000"][data-screen="tap"] .hero-gift, :root[data-usd="1000"][data-screen="check"] .hero-gift { --e: var(--burst-deep); }
 
 /* The value has landed in the wallet; its room stays so nothing jumps */
 html[data-state="saved"] .hero { opacity: 0; transition: opacity 180ms var(--ease-out); }
@@ -501,3 +501,79 @@ html:not([data-screen="recognised"]) .props { transition: none; }
 /* Nothing on stage until the script has set it */
 html.is-booting .stage { visibility: hidden; }
 html.is-booting .stage * { visibility: inherit !important; transition: none !important; }
+
+/* ---- card check --------------------------------------------------------------------------------------- */
+html[data-screen="check"] .panel-ready, html[data-screen="check"] .panel-saved { display: none; }
+html[data-screen="check"] .panel-check { display: block; position: relative; opacity: 1; visibility: visible; }
+html:not([data-screen="check"]) .panel-check { display: none; }
+html[data-screen="check"] .stage-stack { padding-top: 26px; }
+html[data-screen="check"] .props, html[data-screen="check"] .peek-char-wrap { visibility: hidden; }
+html[data-screen="check"] .hero-gift { font-size: 31px; }
+html[data-check="unknown"] .card-scene, html[data-check="unknown"] .card-shadow, html[data-check="unknown"] .hero-gift { display: none; }
+html[data-check="unknown"] .unknown-card { display: flex; }
+.panel-check .saved-subline { min-height: 1.5em; font-size: 18px; }
+html[data-check="running"] .panel-check .saved-subline { font-family: var(--font-mono, 'DM Mono', monospace); font-size: 15px; color: var(--ink-muted); }
+.check-bar { height: 5px; margin-bottom: 18px; border-radius: 5px; background: #343d31; overflow: hidden; }
+.check-bar i { display: block; height: 100%; border-radius: 5px; background: var(--sd-lime); transform: scaleX(0.06); transform-origin: left; transition: transform 620ms cubic-bezier(0.22, 1, 0.36, 1); }
+.check-rows { list-style: none; margin: 14px 0 0; padding: 0; }
+.check-rows li { display: flex; align-items: center; gap: 12px; min-height: 46px; border-top: 1px solid var(--hairline); font-size: 17px; color: var(--ink-muted); }
+.check-rows b { margin-left: auto; font-weight: 700; color: var(--ink); text-align: right; }
+.check-rows i { position: relative; flex: none; width: 24px; height: 24px; border: 2.5px solid #566150; border-radius: 50%; }
+.check-rows .is-now i { border-top-color: var(--sd-lime); animation: spin-check 700ms linear infinite; }
+.check-rows .is-now b, .check-rows .is-skip b { font-weight: 500; color: var(--ink-quiet); }
+.check-rows .is-ok i { border-color: var(--sd-lime); background: var(--sd-lime); }
+.check-rows .is-ok i::after { content: ''; position: absolute; left: 6px; top: 2px; width: 5px; height: 10px; border: solid var(--sd-ink); border-width: 0 2.8px 2.8px 0; transform: rotate(42deg); }
+.check-rows .is-bad i { border-color: var(--bad); background: var(--bad); }
+.check-rows .is-bad i::after { content: '!'; position: absolute; inset: 0; display: grid; place-items: center; font: 900 15px/1 var(--font-ui); color: var(--sd-ink); }
+.check-rows .is-bad b { color: var(--bad); }
+:root { --bad: #ff9a86; }
+:root[data-check="inactive"] { --bad: #ffc861; }
+:root[data-check]:not([data-check="ready"]):not([data-check="running"]) .check-bar i { background: var(--bad); }
+:root[data-check]:not([data-check="ready"]):not([data-check="running"]) #check-headline em { color: var(--bad); }
+@keyframes spin-check { to { transform: rotate(1turn); } }
+html[data-check="running"] .check-rows li:not(.is-ok):not(.is-now) { opacity: 0.6; }
+.panel-check .flow-actions { margin-top: 16px; }
+.panel-check [hidden] { display: none !important; }
+.check-stamp { position: absolute; z-index: 10; right: -6px; bottom: 34px; margin: 0; transform: rotate(-9deg); padding: 10px 22px; border: 5px solid currentColor; border-radius: 16px; background: var(--sd-lime); color: var(--sd-ink); font-size: 30px; font-weight: 900; letter-spacing: -0.03em; white-space: nowrap; opacity: 0; box-shadow: 0 16px 30px -8px rgb(20 25 19 / 0.5); }
+html[data-check="used"] .check-stamp { background: #e7ebe0; }
+#btn-check-restart { width: 100%; justify-content: center; text-align: center; }
+html[data-check="inactive"] .check-stamp, html[data-check="hold"] .check-stamp { background: var(--bad); }
+html[data-check="unknown"] .check-stamp { background: var(--bad); }
+html[data-screen="check"][data-check]:not([data-check="running"]):not([data-check="unknown"]) .check-stamp { opacity: 1; }
+html[data-check="unknown"]:has(#check-actions:not([hidden])) .check-stamp { opacity: 1; }
+html[data-check="used"] .card-scene, html[data-check="hold"] .card-scene, html[data-check="inactive"] .card-scene { filter: saturate(0.35) brightness(0.86); }
+.nfc-rings { position: absolute; left: 50%; top: 56%; z-index: 1; width: 0; height: 0; pointer-events: none; }
+.nfc-rings i { position: absolute; left: -170px; top: -170px; width: 340px; height: 340px; border: 7px solid color-mix(in srgb, var(--burst-in) 55%, white); border-radius: 50%; opacity: 0; }
+.scan-phone.is-tap .scan-lens { display: none; }
+.scan-phone.is-tap { background: #10150f; }
+.scan-phone.is-tap b { inset: 0; bottom: 0; flex-direction: column; gap: 8px; }
+.scan-phone.is-tap .sd-mark { width: 2.6em; height: 2.6em; }
+
+/* ---- the paywall is a sheet over the episode -------------------------------------------------------------- */
+.is-watching .player-editorial { visibility: hidden; }
+:root.is-watching[data-screen="tontv"] .player-dim { opacity: 0; }
+.btn-wallet-quiet { min-height: 54px; border-radius: 16px; width: 100%; }
+#link-tontv { gap: 10px; }
+@media (max-width: 959px) {
+  :root[data-screen="tontv"] .player-editorial { max-width: none; padding-top: 24px; border-radius: var(--sheet-r) var(--sheet-r) 0 0; background: var(--sd-ink); box-shadow: 0 -18px 44px -14px rgb(0 0 0 / 0.7); }
+  :root[data-screen="tontv"] .player-panel { max-width: 400px; margin-inline: auto; }
+  :root[data-screen="tontv"] .player-balance-row { background: #20271e; }
+  :root[data-screen="tontv"] .tv-pal-wrap { max-width: 400px; margin-inline: auto; }
+  .is-watching .player-bottom-scrim { opacity: 0.35; }
+}
+@media (min-width: 960px) {
+  html[data-screen="check"] .stage-stack { padding-top: 56px; }
+  html[data-screen="check"] .hero-gift { font-size: clamp(44px, 4.2vw, 60px); }
+  .check-stamp { font-size: 46px; padding: 14px 32px; border-width: 7px; border-radius: 22px; }
+  .check-rows li { min-height: 58px; font-size: 19px; }
+  .nfc-rings i { left: -300px; top: -300px; width: 600px; height: 600px; border-width: 10px; }
+}
+@media (max-height: 700px) and (max-width: 959px) {
+  html[data-screen="check"] .object-stage { max-width: clamp(150px, (100dvh - 480px) * 1.585, 290px); }
+  #demo-note-check { display: none; }
+  .check-stamp { font-size: 24px; padding: 7px 16px; border-width: 4px; bottom: 14px; }
+  html[data-screen="check"] .hero-gift { font-size: 27px; }
+  html[data-screen="check"] .stage-stack { padding: 14px 0 16px; }
+  .check-rows li { min-height: 41px; font-size: 16px; }
+  .check-bar { margin-bottom: 12px; }
+}
