@@ -1,0 +1,13 @@
+<!doctype html>
+<!-- Entry for a printed pilot card: the QR opens .../r#<26-character code>. The code stays after '#',
+     so no server sees it. Its SHA-256 is looked up in core/pilot-cards.js to find the public card number. -->
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><title>SceneDeal</title>
+<style>html{background:#141913}</style>
+<script src="../core/sha256.js"></script><script src="../core/pilot-cards.js"></script>
+<script>
+  var code = location.hash.slice(1).toUpperCase().replace(/[^0-9A-Z]/g, '');
+  var card = window.PILOT_CARDS[window.sha256(code).slice(0, 16)];
+  var lang = /^ko/i.test(navigator.language) ? 'ko' : 'en';
+  location.replace('../flow/index.html?' + (card ? 'card=' + card : 'screen=invalid') + '&lang=' + lang);
+</script></head><body></body></html>

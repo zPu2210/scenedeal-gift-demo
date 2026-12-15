@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ko" data-usd="100">
+<head>
+  <meta charset="utf-8"><meta name="robots" content="noindex, nofollow">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>SceneDeal 기프트카드 · 시연</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=DM+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="./flow/styles.css">
+  <link rel="stylesheet" href="./flow/burst.css">
+  <link rel="stylesheet" href="./guide.css">
+</head>
+<body class="guide">
+  <div class="burst" aria-hidden="true"><i class="burst-rays"></i><i class="burst-dots"></i></div>
+  <header class="g-top">
+    <p class="g-brand"><svg class="sd-mark" viewBox="0 0 64 64" aria-hidden="true"><path d="M23 14H14V23M41 14H50V23M14 41V50H23M50 41V50H41" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M27 22L43 32L27 42Z" fill="currentColor"/></svg>SceneDeal <span id="demo">시연</span></p>
+    <button type="button" class="lang-toggle" id="lang">English</button>
+  </header>
+  <main class="g-main">
+    <section class="g-card" aria-labelledby="pick-label">
+      <div class="g-object">
+        <img class="g-cast" id="cast" src="./assets/cast/100-joy.webp" alt="" width="494" height="640">
+        <img class="g-art" id="art" src="./assets/card-100.webp" alt="" width="1011" height="638">
+        <img class="prop prop-3" src="./assets/props/popcorn.webp" alt="">
+        <img class="prop prop-4" src="./assets/props/phone.webp" alt="">
+      </div>
+      <fieldset class="g-values">
+        <legend id="pick-label"></legend>
+        <div id="values"></div>
+      </fieldset>
+    </section>
+    <section class="g-road">
+      <h1 id="title"></h1>
+      <p class="g-lead" id="lead"></p>
+      <div class="g-actions">
+        <a class="btn-primary" id="start"><span class="btn-label"></span></a>
+      </div>
+      <p class="demo-note" id="note"></p>
+      <nav class="g-behind" aria-labelledby="behind">
+        <h2 id="behind"></h2>
+        <ul id="steps"></ul>
+        <button type="button" class="btn-replay btn-replay-quiet" id="reset"></button>
+      </nav>
+    </section>
+  </main>
+  <script src="./core/ledger.js"></script>
+  <script src="./guide.js"></script>
+</body>
+</html>

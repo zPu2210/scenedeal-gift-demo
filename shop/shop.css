@@ -1,0 +1,532 @@
+/* ==========================================================================
+   SceneDeal Credit Gift Card — Shop Counter (shop/)
+   Phone & counter-tablet first, composed for desktop too.
+   All interactive targets >= 56px, body >= 16px, secondary >= 15px.
+   ========================================================================== */
+
+.shop-shell {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---------- Top Bar ---------- */
+.shop-topbar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  position: relative;
+  z-index: 20;
+}
+
+@media (min-width: 768px) {
+  .shop-topbar {
+    position: sticky;
+    top: 0;
+  }
+}
+
+.shop-topbar-inner {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 10px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.shop-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+}
+
+.shop-brand-title {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  margin: 0;
+}
+
+.shop-demo-pill {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink-muted);
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 2px 10px;
+}
+
+.shop-topbar-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.shop-topbar-controls .select {
+  width: auto;
+  max-width: 100%;
+  min-height: 56px;
+  padding: 8px 14px;
+  font-weight: 600;
+}
+
+.shop-topbar-controls .btn {
+  min-height: 56px;
+}
+
+@media (max-width: 639px) {
+  .shop-topbar-controls {
+    width: 100%;
+  }
+  .shop-topbar-controls .select {
+    flex: 1 1 100%;
+  }
+  .shop-topbar-controls .btn {
+    flex: 1 1 calc(50% - 4px);
+  }
+}
+
+/* ---------- Main Container ---------- */
+.shop-main {
+  max-width: 1180px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 20px 16px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  flex: 1 1 auto;
+}
+
+.shop-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+@media (min-width: 960px) {
+  .shop-topbar-inner {
+    padding: 12px 24px;
+  }
+  .shop-main {
+    padding: 28px 24px 48px;
+    gap: 24px;
+  }
+  .shop-grid {
+    grid-template-columns: minmax(0, 1.15fr) minmax(340px, 0.85fr);
+    gap: 28px;
+  }
+}
+
+/* ---------- Panels ---------- */
+.shop-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  box-shadow: var(--shadow-sm);
+}
+
+@media (min-width: 640px) {
+  .shop-panel {
+    padding: 24px;
+  }
+}
+
+.panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.panel-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.panel-sub {
+  margin: 4px 0 0;
+  font-size: 15px;
+  color: var(--ink-muted);
+}
+
+/* ---------- Denomination Strip ---------- */
+.usd-strip {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+@media (min-width: 560px) {
+  .usd-strip {
+    grid-template-columns: repeat(6, 1fr);
+  }
+}
+
+.usd-btn {
+  min-height: 56px;
+  padding: 8px 6px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+}
+
+.usd-btn:hover {
+  background: var(--surface-hover);
+  border-color: var(--ink-muted);
+}
+
+.usd-btn[aria-pressed="true"] {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: #ffffff;
+}
+
+.usd-btn-sub {
+  font-size: 15px;
+  font-weight: 500;
+  opacity: 0.85;
+}
+
+/* ---------- Physical Card + Paper Band Stage ---------- */
+.card-band-stage {
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.card-band-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.card-band-label {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+
+.card-wrapper {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  margin: 0 auto;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #1a2133;
+  box-shadow: var(--shadow-card);
+}
+
+.card-wrapper-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1011 / 638;
+  object-fit: cover;
+}
+
+/* Paper band ("띠지") wrapped cleanly over the lower portion of the card */
+.card-paper-band {
+  background: #ffffff;
+  border-top: 2px dashed var(--border-strong);
+  padding: 12px 14px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.band-caption {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink-muted);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: 8px;
+}
+
+.band-barcode-wrap {
+  width: 100%;
+  position: relative;
+  overflow: hidden;
+  padding: 2px 0;
+}
+
+.band-barcode-wrap .barcode-svg {
+  max-height: 62px;
+}
+
+.band-serial {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--ink);
+  letter-spacing: 0.02em;
+  text-align: center;
+  word-break: break-all;
+}
+
+.card-ready-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.card-ready-actions .btn {
+  min-height: 56px;
+}
+
+/* ---------- Primary Scan Action & Secondary Manual ---------- */
+.scan-primary-btn {
+  width: 100%;
+  min-height: 60px;
+  font-size: 18px;
+  font-weight: 700;
+  border-radius: var(--radius-md);
+  padding: 0 20px;
+}
+
+.secondary-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.secondary-bar .btn {
+  min-height: 56px;
+  flex: 1 1 200px;
+}
+
+.manual-drawer {
+  margin-top: 14px;
+  padding: 18px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.manual-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.manual-row .input {
+  flex: 1 1 240px;
+  min-height: 56px;
+  font-family: var(--font-mono);
+  font-size: 16px;
+}
+
+.manual-row .btn {
+  min-height: 56px;
+  flex: 0 0 auto;
+}
+
+/* ---------- Result / Feedback Box ---------- */
+.scan-result {
+  margin-top: 16px;
+}
+
+.result-dl {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 12px 0 0;
+  border-top: 1px solid var(--ok-border);
+}
+
+@media (min-width: 520px) {
+  .result-dl {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px 16px;
+  }
+}
+
+.result-dl-item dt {
+  font-size: 15px;
+  color: var(--ink-muted);
+  margin: 0;
+}
+
+.result-dl-item dd {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ink);
+  margin: 2px 0 0;
+}
+
+.result-next-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.result-next-actions .btn {
+  min-height: 56px;
+  flex: 1 1 200px;
+}
+
+/* ---------- Deposit Strip & Today's List ---------- */
+.deposit-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.deposit-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.deposit-amount {
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  padding: 2px 6px;
+  margin: -2px -6px;
+}
+
+.deposit-meta {
+  font-size: 15px;
+  color: var(--ink-muted);
+  margin: 0;
+}
+
+.today-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.today-item {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  background: var(--surface-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.today-item-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.today-item-val {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.today-item-meta {
+  font-size: 15px;
+  color: var(--ink-muted);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.today-item-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.today-item-actions .btn {
+  min-height: 56px;
+}
+
+.empty-box {
+  padding: 24px 16px;
+  border: 1.5px dashed var(--border-strong);
+  border-radius: var(--radius-md);
+  text-align: center;
+  color: var(--ink-muted);
+  font-size: 16px;
+}
+
+/* ---------- Shop Footer Note ---------- */
+.shop-foot {
+  max-width: 1180px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 0 16px 28px;
+  font-size: 15px;
+  color: var(--ink-muted);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+@media (min-width: 960px) {
+  .shop-foot {
+    padding: 0 24px 32px;
+  }
+}
+
+/* The scan button stays on the first screen of a counter display. */
+.card-wrapper { max-width: 330px; }
+.card-ready-actions:not(:has(*)) { display: none; }
+#scan-live-region:has(*) { margin-bottom: 16px; }
+/* On a phone the scan button stays within reach while the card scrolls. */
+@media (max-width: 639px) { .scan-primary-btn.btn-primary { position: sticky; bottom: 12px; z-index: 2; box-shadow: 0 10px 24px -8px rgb(17 22 36 / .45); } }
+/* Side-by-side stage: the stage already names the shop and the card. */
+html.is-embedded .shop-topbar, html.is-embedded .usd-strip { display: none; }

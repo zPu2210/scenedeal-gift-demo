@@ -1,0 +1,335 @@
+/* Choreography of the redeem flow. app.js owns state and screens; this file only moves things.
+   Everything animates transform and opacity, and every call is safe to cut short with stop(). */
+window.createMotion = ({ el, root, reduced, schedule }) => {
+  const OUT = 'cubic-bezier(0.22, 1, 0.36, 1)';
+  const MOVE = 'cubic-bezier(0.77, 0, 0.175, 1)';
+  const SHEET = 'cubic-bezier(0.32, 0.72, 0, 1)';
+  const POP = 'cubic-bezier(0.34, 1.56, 0.64, 1)';
+  const FALL = 'cubic-bezier(0.5, 0, 0.9, 0.6)';
+  const $ = (id) => document.getElementById(id);
+  const envs = [...document.querySelectorAll('.env')]; const flap = $('envelope-flap'); const seal = $('envelope-seal');
+  const flood = $('flood'); const sheet = $('editorial-stage'); const stage = $('object-stage'); const rays = $('burst-rays');
+  const props = [...document.querySelectorAll('#stage-stack .prop')];
+  const running = new Set();
+
+  const play = (node, frames, options) => {
+    if (!node || reduced()) return null;
+    const a = node.animate(frames, { fill: 'backwards', ...options });
+    running.add(a);
+    // One that holds its last frame stays listed, so stop() can let go of it.
+    if (!['both', 'forwards'].includes(options.fill)) a.finished.then(() => running.delete(a), () => running.delete(a));
+    return a;
+  };
+  const stop = () => { running.forEach((a) => a.cancel()); running.clear(); document.querySelectorAll('.bits, .flying-count').forEach((n) => n.remove()); root.classList.remove('is-wrapped', 'is-delivering', 'is-tense', 'is-tucking'); };
+  const buzz = (p) => { try { if (navigator.vibrate) navigator.vibrate(p); } catch (_) { /* not allowed */ } };
+
+  /* Children of a panel follow each other in reading order. */
+  const readIn = (panel, delay = 0, step = 70, keep = null) => {
+    const parts = [...panel.querySelectorAll('h1, .screen-kicker, .saved-subline, .player-subline, .wallet-kicker, .ledger-kicker, .btn-primary, .secondary-row, .ledger-row, .player-balance-row, .flow-actions > :not(.btn-primary), .saved-actions > :not(.btn-primary), .demo-note')]
+      .filter((n, i, all) => n !== keep && n.offsetParent && all.indexOf(n) === i);
+    parts.forEach((n, i) => play(n, [{ opacity: 0, transform: 'translateY(18px)' }, { opacity: 1, transform: 'none' }], { duration: 460, delay: delay + i * step, easing: OUT }));
+  };
+
+  /* The sheet glides from where its top edge was to where it now belongs. */
+  const sheetTop = () => (sheet.offsetParent ? sheet.getBoundingClientRect() : null);
+  const glideSheet = (from, delay = 0) => {
+    const to = sheetTop(); if (!to) return;
+    const wide = to.left > 40;
+    const by = wide ? (from ? from.left - to.left : to.width) : (from ? from.top - to.top : to.height);
+    if (Math.abs(by) > 2) play(sheet, [{ transform: wide ? `translateX(${by}px)` : `translateY(${by}px)` }, { transform: 'none' }], { duration: 560, delay, easing: SHEET });
+  };
+  /* The sheet leaves with its old words, so the stage can act alone. */
+  const sheetAway = (then) => {
+    const r = sheetTop();
+    if (reduced() || !r) { then(); return; }
+    play(sheet, [{ transform: 'none' }, { transform: r.left > 40 ? 'translateX(102%)' : 'translateY(102%)' }], { duration: 280, easing: 'cubic-bezier(0.5, 0, 0.8, 0.5)', fill: 'both' });
+    schedule(then, 270);
+  };
+
+  /* A disc of one colour grows from a point until it fills the screen. */
+  const floodFrom = (x, y, colour, ms, then) => {
+    if (reduced()) { then(); return; }
+    const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) + 8;
+    flood.style.cssText = `--hx:${r}px;--hy:${r}px;left:${x - r}px;top:${y - r}px;width:${r * 2}px;height:${r * 2}px;background:${colour};visibility:visible`;
+    flood.getAnimations().forEach((a) => a.cancel());
+    flood.animate([{ transform: 'scale(0.03)' }, { transform: 'scale(1)' }], { duration: ms, easing: 'cubic-bezier(0.6, 0, 0.5, 1)', fill: 'both' });
+    schedule(then, ms);
+  };
+  const drain = (ms, delay = 0) => {
+    flood.getAnimations().forEach((a) => a.cancel());
+    const a = flood.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms, delay, easing: 'ease-out', fill: 'both' });
+    a.finished.then(() => { flood.style.visibility = 'hidden'; a.cancel(); }, () => {});
+  };
+  /* A hole opens in the colour and the card comes through it in full colour. */
+  const pierce = (x, y, ms) => {
+    const f = flood.getBoundingClientRect();
+    flood.style.setProperty('--hx', `${x - f.left}px`); flood.style.setProperty('--hy', `${y - f.top}px`);
+    flood.classList.add('is-hole');
+    const a = flood.animate([{ '--hole': '0px' }, { '--hole': `${Math.hypot(innerWidth, innerHeight)}px` }], { duration: ms, easing: 'cubic-bezier(0.4, 0, 0.4, 1)', fill: 'both' });
+    a.finished.then(() => { clearFlood(); }, () => {});
+  };
+  const clearFlood = () => { flood.getAnimations().forEach((a) => a.cancel()); flood.style.visibility = 'hidden'; flood.classList.remove('is-hole'); };
+
+  const centre = (node) => { const r = node.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+
+  /* Popcorn, stars of paper and hearts thrown from behind the card. */
+  const burstBits = (count, colours) => {
+    if (reduced()) return;
+    const layer = document.createElement('div'); layer.className = 'bits'; layer.setAttribute('aria-hidden', 'true');
+    const big = Math.min(innerWidth, 900) / 390;
+    for (let i = 0; i < count; i += 1) {
+      const corn = i % 5 < 3; const bit = document.createElement(corn ? 'img' : 'i');
+      const size = corn ? 18 + Math.random() * 22 : 8 + Math.random() * 7;
+      if (corn) { bit.src = `../assets/props/kernel-${1 + (i % 2)}.webp`; bit.alt = ''; bit.style.width = `${size * Math.min(1.5, big)}px`; } else bit.style.cssText = `background:${colours[i % colours.length]};width:${size}px;height:${size * 1.5}px`;
+      const side = 0.1 + Math.random() * 0.75; const ang = i % 2 ? -side : Math.PI + side; const far = (150 + Math.random() * 250) * Math.min(1.7, big);
+      const x = Math.cos(ang) * far; const y = Math.sin(ang) * far; const turn = Math.random() * 900 - 450;
+      layer.append(bit);
+      bit.animate([
+        { transform: 'translate(-50%, -50%) scale(0.3)', opacity: 1, easing: 'cubic-bezier(0.12, 0.8, 0.35, 1)' },
+        { transform: `translate(${x}px, ${y}px) rotate(${turn}deg) scale(1)`, opacity: 1, offset: 0.36, easing: 'cubic-bezier(0.45, 0, 0.85, 0.7)' },
+        { transform: `translate(${x * 1.3}px, ${y + 620}px) rotate(${turn * 2}deg) scale(1)`, opacity: 1 },
+      ], { duration: 1500 + Math.random() * 900, fill: 'both' });
+    }
+    el.stageStack.prepend(layer);
+    setTimeout(() => layer.remove(), 2500);
+  };
+
+  const pose = (name) => { const src = el.poses[name]; if (el.peekChar.getAttribute('src') !== src) el.peekChar.src = src; };
+
+  /* ---- 1. the gift is delivered ------------------------------------------------- */
+  const deliver = ({ turn, ready }) => {
+    root.classList.add('is-wrapped', 'is-delivering');
+    envs.forEach((n) => play(n, [
+      { transform: 'translateY(-78vh) rotate(-22deg)', easing: 'cubic-bezier(0.35, 0.1, 0.8, 0.75)' },
+      { transform: 'translateY(0) rotate(5deg) scale(1.07, 0.9)', offset: 0.56, easing: 'cubic-bezier(0.2, 0.7, 0.4, 1)' },
+      { transform: 'translateY(-20px) rotate(-3deg) scale(0.98, 1.04)', offset: 0.75, easing: 'cubic-bezier(0.5, 0, 0.6, 1)' },
+      { transform: 'none' },
+    ], { duration: 860 }));
+    play(el.cardShadow, [{ opacity: 0, transform: 'scale(0.5)' }, { opacity: 1, transform: 'none' }], { duration: 480, easing: FALL });
+    play(el.heroGift, [{ opacity: 0, transform: 'scale(0.7) translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 520, delay: 440, easing: POP });
+    play(stage, [{ transform: 'none' }, { transform: 'translateY(7px)' }, { transform: 'none' }], { duration: 240, delay: 470, easing: OUT });
+
+    const open = () => {
+      buzz(12);
+      const wide = innerWidth >= 960; const rise = Math.round(el.cardScene.offsetHeight * (wide ? 0.54 : 0.5));
+      const aside = `translateY(${wide ? -88 : -56}px) scale(${wide ? 0.78 : 0.92})`;
+      // A squeeze, the seal flies off, the flap opens; the headline steps aside for it.
+      envs.forEach((n) => play(n, [{ transform: 'none' }, { transform: 'scale(1.035, 0.95)', easing: OUT }, { transform: 'scale(0.99, 1.02)', offset: 0.75 }, { transform: 'none' }], { duration: 360, easing: 'ease-in-out' }));
+      play(el.heroGift, [{ transform: 'none', easing: OUT }, { transform: aside, offset: 0.26 }, { transform: aside, offset: 0.64, easing: MOVE }, { transform: 'none' }], { duration: 1700, delay: 60 });
+      seal.animate([{ transform: 'none', opacity: 1, easing: OUT }, { transform: 'translateY(-70px) rotate(120deg) scale(1.15)', opacity: 1, offset: 0.6, easing: 'ease-in' }, { transform: 'translateY(-118px) rotate(200deg) scale(0.6)', opacity: 0 }], { duration: 520, delay: 130, fill: 'both' });
+      flap.animate([{ transform: 'rotateX(0)' }, { transform: 'rotateX(180deg)' }], { duration: 560, delay: 200, easing: 'cubic-bezier(0.4, 0, 0.2, 1)', fill: 'both' });
+      schedule(() => {
+        root.classList.add('is-open');
+        root.classList.remove('is-wrapped');
+        play(el.cardScene, [
+          { transform: 'translateY(10px) scale(0.88)', easing: OUT },
+          { transform: `translateY(${-rise}px) scale(0.9)`, offset: 0.5, easing: MOVE },
+          { transform: 'none' },
+        ], { duration: 960 });
+      }, 520);
+      schedule(() => {
+        const gone = { duration: 460, easing: FALL, fill: 'both' };
+        envs.forEach((n) => n.animate([{ transform: 'none' }, { transform: 'translateY(92vh) rotate(16deg)' }], gone));
+      }, 1000);
+      schedule(turn, 1520);
+      schedule(() => { root.classList.remove('is-delivering'); glideSheet(null); readIn(el.panelTap, 90); }, 1520);
+      schedule(ready, 2340);
+    };
+    let opened = false;
+    const once = () => { if (!opened) { opened = true; open(); } };
+    schedule(once, 1500);
+    return once;
+  };
+  const resetEnvelope = () => { root.classList.remove('is-open'); [...envs, flap, seal].forEach((n) => n.getAnimations().forEach((a) => a.cancel())); };
+
+  /* The friend climbs up behind the card, nervous. */
+  const peekNervous = () => {
+    pose('wait');
+    el.peekCharWrap.style.translate = '0 26px';
+    play(el.peekCharWrap, [{ transform: 'translateY(90px) scale(0.9)' }, { transform: 'none' }], { duration: 560, easing: POP });
+  };
+  const scratchProgress = (ratio) => {
+    root.classList.add('is-tense');
+    el.peekCharWrap.style.translate = `0 ${(26 * (1 - ratio) + 4 * ratio).toFixed(1)}px`;
+  };
+
+  /* ---- 2. the QR is found ----------------------------------------------------------- */
+  const scanPhone = $('scan-phone');
+  const found = (say, then) => {
+    buzz(14);
+    say('scanningHtml');
+    root.classList.remove('is-tense');
+    el.peekCharWrap.style.translate = '0 2px';
+    pose('wow');
+    play(el.peekCharWrap, [{ transform: 'translateY(26px) scale(0.8)' }, { transform: 'translateY(-14px) scale(1.1, 1.14)', offset: 0.45 }, { transform: 'none' }], { duration: 520, easing: OUT });
+    // Only the headline of the sheet stays in view on a phone.
+    const r = sheetTop();
+    if (r && r.left < 40) { const down = Math.max(0, r.height - 118); play(sheet, [{ transform: 'none' }, { transform: `translateY(${down}px)` }], { duration: 480, easing: SHEET, fill: 'both' }); }
+    // A phone is held over the card; its camera window is the QR itself.
+    const q = el.scratchPanel.getBoundingClientRect(); const box = el.stageStack.getBoundingClientRect();
+    const pw = q.width * 1.42; scanPhone.style.cssText = `width:${pw}px;left:${q.left - box.left - (pw - q.width) / 2}px;top:${q.top - box.top - q.height * 0.3}px;--q:${q.width}px`;
+    play(scanPhone, [{ transform: 'translate(60%, 90vh) rotate(24deg)', opacity: 1 }, { transform: 'translate(0, -6px) rotate(-2deg)', opacity: 1, offset: 0.8 }, { transform: 'none', opacity: 1 }], { duration: 620, delay: 120, easing: OUT, fill: 'both' });
+    schedule(() => {
+      el.scratchPanel.classList.add('is-scanning');
+      play($('scan-beam'), [{ transform: 'translateY(-10%)', opacity: 1, easing: MOVE }, { transform: 'translateY(900%)', opacity: 1, offset: 0.5, easing: MOVE }, { transform: 'translateY(-10%)', opacity: 1, offset: 0.97 }, { transform: 'translateY(-10%)', opacity: 0 }], { duration: 900 });
+    }, 640);
+    schedule(() => {
+      buzz([14, 40, 24]);
+      el.scratchPanel.classList.add('is-matched');
+      play(document.querySelector('.scan-frame'), [{ transform: 'scale(1.18)' }, { transform: 'none' }], { duration: 240, easing: POP });
+      play(scanPhone, [{ transform: 'none', opacity: 1 }, { transform: 'scale(1.045)', opacity: 1 }, { transform: 'none', opacity: 1 }], { duration: 300, easing: OUT });
+      say('foundHtml');
+    }, 1500);
+    schedule(() => play(document.querySelector('.scan-play'), [{ transform: 'none' }, { transform: 'scale(1.12)' }, { transform: 'none' }], { duration: 640, easing: 'ease-in-out', iterations: 2 }), 1960);
+    schedule(() => {
+      // The SceneDeal play mark opens into the whole screen.
+      const [x, y] = centre(el.scratchPanel);
+      floodFrom(x, y, 'var(--sd-lime)', 400, then);
+    }, 3100);
+  };
+
+  /* ---- 3. the card lands ---------------------------------------------------------------- */
+  const land = ({ flooded, from, count, colours }) => {
+    if (reduced()) { clearFlood(); return; }
+    if (flooded) pierce(...centre(el.cardScene), 420); else clearFlood();
+    const hit = 300;
+    play(el.cardScene, [
+      { transform: 'translateY(-60px) rotate(15deg) scale(2.3)', opacity: flooded ? 1 : 0, easing: 'cubic-bezier(0.5, 0, 0.9, 0.7)' },
+      { transform: 'translateY(8px) rotate(-2deg) scale(0.93)', opacity: 1, offset: 0.4, easing: OUT },
+      { transform: 'translateY(-5px) rotate(1deg) scale(1.03)', opacity: 1, offset: 0.66, easing: 'ease-in-out' },
+      { transform: 'none', opacity: 1 },
+    ], { duration: 760 });
+    play(rays, [{ transform: 'rotate(-54deg) scale(1.3)' }, { transform: 'none' }], { duration: 1900, easing: OUT });
+    play(stage, [{ transform: 'none' }, { transform: 'translate(-5px, 8px)' }, { transform: 'translate(4px, -4px)' }, { transform: 'translate(-2px, 2px)' }, { transform: 'none' }], { duration: 300, delay: hit });
+    const roll = hit + 340; const full = roll + 1060;
+    // The impact, then the number, then the party, then the words.
+    schedule(() => { buzz(30); burstBits(8, colours); }, hit);
+    schedule(() => { buzz([20, 30, 40]); burstBits(innerWidth < 960 ? 34 : 54, colours); }, full);
+    const [cx, cy] = centre(el.cardScene);
+    props.forEach((p, i) => {
+      const [x, y] = centre(p);
+      play(p, [{ transform: `translate(${cx - x}px, ${cy - y}px) scale(0.2)`, opacity: 0 }, { opacity: 1, offset: 0.2 }, { transform: 'rotate(var(--r))', opacity: 1 }], { duration: 720, delay: hit + i * 60, easing: POP });
+    });
+    play(document.querySelector('.hero-check'), [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 360, delay: hit + 180, easing: OUT });
+    play(document.querySelector('.hero-check svg'), [{ transform: 'scale(0.2) rotate(-90deg)' }, { transform: 'none' }], { duration: 480, delay: hit + 220, easing: POP });
+    play(el.cardSerial, [{ opacity: 0 }, { opacity: 0.86 }], { duration: 300, delay: hit + 260, easing: 'ease' });
+    play(document.querySelector('.hero-number'), [{ transform: 'scale(0.72)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 200, delay: roll, easing: OUT });
+    schedule(() => play(document.querySelector('.hero-number'), [{ transform: 'none', easing: OUT }, { transform: 'scale(1.1)', offset: 0.35, easing: 'ease-in-out' }, { transform: 'none' }], { duration: 440 }), full);
+    el.heroCount.textContent = '0';
+    schedule(count, roll);
+    play(el.cardSweep, [{ transform: 'translateX(-115%)', opacity: 1 }, { transform: 'translateX(125%)', opacity: 1 }], { duration: 820, delay: full, easing: 'cubic-bezier(0.4, 0, 0.2, 1)', fill: 'none' });
+    glideSheet(null, full - 260);
+    readIn(el.panelReady, full - 120);
+  };
+
+  /* ---- 4. into the Credit Wallet ---------------------------------------------------------------- */
+  const tuck = ({ from }) => {
+    root.classList.add('is-tucking');
+    pose('joy');
+    el.peekCharWrap.style.translate = '';
+    // The number the guest has been looking at is the number that goes into the wallet.
+    const a = from.getBoundingClientRect(); const b = el.walletCount.getBoundingClientRect();
+    const fly = from.cloneNode(true); fly.removeAttribute('id'); fly.className = 'flying-count'; fly.setAttribute('aria-hidden', 'true');
+    fly.style.cssText = `left:${a.left}px;top:${a.top}px;font-size:${getComputedStyle(from).fontSize}`;
+    document.body.append(fly);
+    const k = b.width / fly.getBoundingClientRect().width;
+    const go = { duration: 620, delay: 300, fill: 'both' };
+    fly.animate([
+      { transform: 'none', easing: OUT }, { transform: 'translateY(-12px) scale(1.05)', offset: 0.24, easing: MOVE },
+      { transform: `translate(${b.left - a.left}px, ${b.top + b.height / 2 - a.top - (a.height * k) / 2}px) scale(${k})` },
+    ], go);
+    fly.animate([{ color: 'var(--burst-ink)' }, { color: 'var(--sd-paper)', offset: 0.24 }, { color: 'var(--sd-lime)', offset: 0.8 }, { color: 'var(--sd-lime)' }], go);
+    // The wallet shows nothing until its number is in.
+    [document.querySelector('.wallet-top'), el.walletUnit].forEach((n) => play(n, [{ opacity: 0 }, { opacity: 0 }], { duration: 940 }));
+    const hold = play(el.walletCount, [{ opacity: 0 }, { opacity: 0 }], { duration: 3000 });
+    schedule(() => {
+      // The real number is on screen for two frames before its flying copy goes.
+      if (hold) hold.cancel();
+      requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(() => fly.remove())));
+      play(el.walletCount, [{ transform: 'none' }, { transform: 'none', offset: 0.25 }, { transform: 'scale(1.1)', offset: 0.6 }, { transform: 'none' }], { duration: 380, easing: OUT });
+      play(document.querySelector('.wallet-top'), [{ opacity: 0 }, { opacity: 1 }], { duration: 220 });
+      play(el.walletUnit, [{ opacity: 0 }, { opacity: 1 }], { duration: 220 });
+      buzz(18);
+    }, 920);
+
+    [el.walletPocket, $('wallet-back')].forEach((n) => play(n, [{ transform: 'translateY(115%)', opacity: 1 }, { transform: 'none', opacity: 1 }], { duration: 520, easing: SHEET }));
+    play(el.cardScene, [
+      { transform: 'none', easing: OUT }, { transform: 'translateY(-88px) scale(0.95)', offset: 0.36, easing: 'ease' }, { transform: 'translateY(-88px) scale(0.95)', offset: 0.63, easing: MOVE }, { transform: 'translateY(var(--seat)) scale(0.91)' },
+    ], { duration: 1060, delay: 700 });
+    // The friend drops onto the card and pushes it down.
+    play(el.peekCharWrap, [
+      { transform: 'translateY(-60vh) rotate(-12deg)', opacity: 1, easing: 'cubic-bezier(0.5, 0, 0.9, 0.7)' },
+      { transform: 'translateY(-84px) scale(1.14, 0.84)', offset: 0.26, easing: 'ease-out' },
+      { transform: 'translateY(-96px) scale(0.97, 1.04)', offset: 0.36, easing: MOVE },
+      { transform: 'translateY(16px) scale(1.12, 0.86)', offset: 0.66, easing: OUT },
+      { transform: 'translateY(-22px) scale(0.96, 1.07) rotate(4deg)', offset: 0.82, easing: 'ease-in-out' },
+      { transform: 'rotate(3deg)' },
+    ], { duration: 1240, delay: 920 });
+    schedule(() => {
+      root.classList.remove('is-tucking');
+      [el.walletPocket, $('wallet-back')].forEach((n) => play(n, [{ transform: 'none' }, { transform: 'translateY(9px) scale(1.035, 0.955)', offset: 0.3 }, { transform: 'translateY(-4px) scale(0.99, 1.015)', offset: 0.65 }, { transform: 'none' }], { duration: 420, easing: 'ease-out' }));
+    }, 1740);
+    glideSheet(null, 1700);
+    readIn(el.panelSaved, 1800);
+  };
+
+  /* ---- 5. the lights go down, TonTV ------------------------------------------------------------------- */
+  const playVideo = (frames, options) => document.querySelectorAll('.player-video').forEach((v) => play(v, frames, options));
+  const dim = (button, then) => { const [x, y] = centre(button); floodFrom(x, y, '#08090d', 460, then); };
+  /* Home to the wallet: the colour of the card comes back from the button. */
+  const home = (button, then) => { const [x, y] = centre(button); floodFrom(x, y, 'var(--burst-out)', 440, then); };
+  const cinema = () => {
+    drain(520, 40);
+    playVideo([{ transform: 'scale(1.06)' }, { transform: 'none' }], { duration: 1300, easing: OUT });
+    play(el.tvPal, [{ transform: 'translateY(120%)' }, { transform: 'none' }], { duration: 700, delay: 720, easing: POP });
+    readIn(el.panelTontv, 360);
+  };
+
+  /* ---- 6. 300 credits open the next episode -------------------------------------------------------------- */
+  const unlock = (love) => {
+    const row = document.querySelector('#panel-open .player-balance-row'); const lit = 900;
+    play(row, [{ transform: 'none' }, { transform: 'scale(0.975)' }, { transform: 'scale(1.03)' }, { transform: 'none' }], { duration: 460, delay: 220, easing: 'ease-in-out' });
+    play($('spend-fly'), [{ transform: 'translateY(30px) scale(0.6)', opacity: 0, easing: OUT }, { transform: 'translateY(-12px) scale(1)', opacity: 1, offset: 0.3 }, { transform: 'translateY(-20px)', opacity: 1, offset: 0.7, easing: 'ease-in' }, { transform: 'translateY(-70px)', opacity: 0 }], { duration: 1050, delay: 330 });
+    schedule(() => buzz([10, 30, 30]), lit);
+    playVideo([{ transform: 'none', easing: 'ease-in' }, { transform: 'scale(1.07)', offset: 0.16, easing: OUT }, { transform: 'none' }], { duration: 1500, delay: lit });
+    play($('player-dim'), [{ opacity: 1 }, { opacity: 0 }], { duration: 800, delay: lit + 160, easing: 'ease-out' });
+    play($('player-mark'), [{ transform: 'scale(0.4)', opacity: 0, easing: POP }, { transform: 'scale(1)', opacity: 1, offset: 0.35 }, { transform: 'scale(1)', opacity: 1, offset: 0.55, easing: 'ease-in' }, { transform: 'scale(2.6)', opacity: 0 }], { duration: 900, delay: lit });
+    play(el.tvPal, [{ transform: 'none', easing: 'ease-in' }, { transform: 'scale(1.16, 0.78)', offset: 0.2, easing: OUT }, { transform: 'translateY(-20px) scale(0.94, 1.08)', offset: 0.55, easing: 'ease-in-out' }, { transform: 'none' }], { duration: 700, delay: lit + 240 });
+    schedule(love, lit + 380);
+    const layer = document.createElement('div'); layer.className = 'bits tv-hearts'; layer.setAttribute('aria-hidden', 'true');
+    if (!reduced()) {
+      for (let i = 0; i < 6; i += 1) {
+        const h = document.createElement('img'); h.src = '../assets/props/heart.webp'; h.alt = ''; h.style.width = `${26 + (i % 3) * 12}px`; layer.append(h);
+        h.animate([{ transform: 'translate(0, 0) scale(0.2)', opacity: 0 }, { opacity: 1, offset: 0.15 }, { opacity: 1, offset: 0.7 }, { transform: `translate(${-120 + i * 22}px, ${(-130 - (i % 3) * 46) * (innerWidth < 960 ? 1 : 0.6)}px) rotate(${i % 2 ? 18 : -18}deg) scale(1)`, opacity: 0 }], { duration: 1700, delay: 1500 + i * 150, easing: 'cubic-bezier(0.2, 0.6, 0.4, 1)', fill: 'both' });
+      }
+      el.tvPal.after(layer); setTimeout(() => layer.remove(), 4400);
+    }
+    readIn(el.panelOpen, 760, 90, row);
+    play($('paid-note'), [{ transform: 'translateY(-26px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 520, delay: 2000, easing: POP });
+  };
+
+  /* ---- 7. back to the wallet -------------------------------------------------------------------------------- */
+  const wallet = () => {
+    drain(360, 20);
+    pose('joy');
+    el.peekCharWrap.style.translate = '';
+    [el.walletPocket, $('wallet-back'), el.cardScene].forEach((n) => {
+      const end = n === el.cardScene ? 'translateY(var(--seat)) scale(0.91)' : 'none';
+      play(n, [{ transform: n === el.cardScene ? 'translateY(60%) scale(0.86)' : 'translateY(90px) scale(0.94)' }, { transform: end }], { duration: 620, easing: OUT });
+    });
+    play(el.peekCharWrap, [{ transform: 'translateY(120px) scale(0.85)' }, { transform: 'rotate(3deg)' }], { duration: 620, delay: 280, easing: POP });
+    play(rays, [{ transform: 'rotate(-18deg)' }, { transform: 'none' }], { duration: 1400, easing: OUT });
+    glideSheet(null, 0);
+    readIn(el.panelWallet, 110);
+    // One last cheer before the demo rests.
+    play(document.querySelector('#wallet-headline em'), [{ transform: 'none' }, { transform: 'scale(1.14)' }, { transform: 'none' }], { duration: 460, delay: 1250, easing: OUT });
+    schedule(() => {
+      play(el.peekCharWrap, [{ transform: 'rotate(3deg)', easing: 'ease-in' }, { transform: 'scale(1.12, 0.86)', offset: 0.2, easing: OUT }, { transform: 'translateY(-30px) scale(0.95, 1.07) rotate(-4deg)', offset: 0.55, easing: 'ease-in-out' }, { transform: 'rotate(3deg)' }], { duration: 620 });
+      burstBits(16, ['#d8f293', '#ffffff']);
+    }, 1150);
+  };
+
+  const drift = (nx, ny) => { if (!reduced()) props.forEach((p) => { const d = Number(p.dataset.depth); p.style.translate = `${(nx * d).toFixed(1)}px ${(ny * d).toFixed(1)}px`; }); };
+
+  return { stop, deliver, resetEnvelope, peekNervous, scratchProgress, found, land, tuck, dim, home, sheetAway, cinema, unlock, wallet, drift, pose, glideSheet, sheetTop, readIn, clearFlood };
+};

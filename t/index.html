@@ -1,0 +1,12 @@
+<!doctype html>
+<!-- Entry for a tap on the card's NFC chip: .../t#<card no.>. The chip carries only the public number,
+     so the phone shows the card and asks for the silver panel to be scratched. -->
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><title>SceneDeal</title>
+<style>html{background:#141913}</style>
+<script>
+  var card = location.hash.slice(1).toUpperCase();
+  var ok = /^CG-26-H00-(0010|0030|0050|0100|0500|1000)-01-\d{6}-\d$/.test(card);
+  var lang = /^ko/i.test(navigator.language) ? 'ko' : 'en';
+  location.replace('../flow/index.html?' + (ok ? 'screen=tap&card=' + card : 'screen=invalid') + '&lang=' + lang);
+</script></head><body></body></html>
