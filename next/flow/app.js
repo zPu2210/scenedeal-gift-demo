@@ -47,7 +47,7 @@
       tapContinue: '자동으로 긁기',
       tapDemoNote: '손가락이나 마우스로 은박을 문질러 주세요. 시연용 QR이에요.',
       scanned: 'QR 인식 완료',
-      gift: '선물이 도착했어요',
+      gift: '크레딧 기프트카드',
       giftFrom: '지민이가 보낸 선물',
       envMessage: '이걸로 보고 싶은 거 봐!',
       giftMe: '나에게 주는 선물',
@@ -164,7 +164,7 @@
       tapContinue: 'Scratch it for me',
       tapDemoNote: 'Rub the silver with a finger or the mouse. The QR is a sample.',
       scanned: 'QR found',
-      gift: 'A gift for you',
+      gift: 'Credit gift card',
       giftFrom: 'A gift from Jimin',
       envMessage: 'Watch whatever you like!',
       giftMe: 'A treat for myself',
@@ -281,6 +281,7 @@
   const hasPaid = () => gift.card(serial).spent > 0;
   const creditsNow = () => (hasPaid() ? balanceAfter : credits);
   const isMine = initialParams.get('for') === 'me'; // bought for oneself, not received
+  const cameByCard = !!scannedCard || initialParams.has('via') || initialParams.get('screen') === 'check';
   const isCold = initialParams.get('cold') === '1'; // the episode was already seen on cold.html
   const parseNext = () => { const n = new URLSearchParams(window.location.search).get('next'); return n === 'gift' || n === 'me' ? n : null; };
   let nextCard = parseNext();
@@ -588,8 +589,8 @@
     );
     updateSerialPlate();
 
-    // A printed card carries no sender, so it arrives unsigned.
-    el.heroGift.textContent = isMine ? t.giftMe : scannedCard ? t.gift : t.giftFrom;
+    // A card that was tapped or scanned may be a gift or bought for oneself, so it only says what it is.
+    el.heroGift.textContent = isMine ? t.giftMe : cameByCard ? t.gift : t.giftFrom;
     el.envMessage.textContent = isMine && nextCard !== 'gift' ? t.envMe : t.envMessage;
     el.paidNote.textContent = t.paidNote;
     el.heroCheck.textContent = t.genuine;
