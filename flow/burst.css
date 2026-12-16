@@ -507,7 +507,7 @@ html:not([data-screen="recognised"]) .props { transition: none; }
 html.is-booting .stage { visibility: hidden; }
 html.is-booting .player-stage * { visibility: hidden !important; } /* black until its words are the right ones */
 .player-frame.is-held { background: #08090d url('../assets/drama/princess-cut.jpg') center 22% / cover; }
-.player-stage { overflow: clip !important; }
+@media (max-width: 959px) { .player-stage { overflow: clip !important; } } /* on a desktop the friend stands above the stage */
 html.is-booting .stage * { visibility: inherit !important; transition: none !important; }
 
 /* ---- card check --------------------------------------------------------------------------------------- */
@@ -609,3 +609,5 @@ html[data-check="used"] .card-scene, html[data-check="hold"] .card-scene, html[d
 #btn-check-next { min-height: 58px; height: 100%; }
 html[data-screen="tap"] .card-scene { touch-action: none; }
 @media (min-width: 960px) and (max-height: 820px) { .tv-pal { height: 102px; } }
+/* Short desktop windows: the friend is smaller and keeps clear of the language button */
+@media (min-width: 960px) and (max-height: 710px) { .tv-pal { height: 78px; right: 96px; } .spend-fly { right: 206px; } }
