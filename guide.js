@@ -75,6 +75,16 @@
       out('.g-values', { transform: 'translateY(16px)', opacity: 0 }, 'ease-out');
       setTimeout(() => { location.href = $('start').href; }, 330);
     });
+    // A printed card stays in sight: only what surrounds it leaves before the next page opens.
+    ['way-tap', 'way-qr'].forEach((id) => $(id).addEventListener('click', (e) => {
+      if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || matchMedia('(prefers-reduced-motion: reduce)').matches || leaving.length) return;
+      e.preventDefault(); const href = $(id).href;
+      const out = (q, to, ease) => { const n = document.querySelector(q); if (n) leaving.push(n.animate([{ transform: 'none', opacity: 1 }, to], { duration: 300, easing: ease, fill: 'forwards' })); };
+      out('.g-road', { transform: innerWidth >= 960 ? 'translateX(105%)' : 'translateY(105%)', opacity: 1 }, 'cubic-bezier(.5,0,.8,.5)');
+      out('.g-values', { transform: 'translateY(16px)', opacity: 0 }, 'ease-out');
+      out('.g-object', { transform: 'translateY(-12px) scale(.94)', opacity: 0 }, 'cubic-bezier(.5,0,.9,.6)');
+      setTimeout(() => { location.href = href; }, 300);
+    }));
     addEventListener('pageshow', () => { leaving.splice(0).forEach((a) => a.cancel()); });
     $('lang').textContent = t.other;
     $('lang').lang = lang === 'ko' ? 'en' : 'ko';
@@ -96,9 +106,13 @@
   tabs.forEach((b) => { b.textContent = t[b.dataset.view][0]; b.addEventListener('click', () => show(b.dataset.view)); });
   Object.entries(frames).forEach(([k, f]) => { f.title = t[k][0]; });
   $('hq').title = t.hq[0];
+  // The phone starts when it is on screen: its envelope must never open behind the other tab.
+  let waiting = null;
+  function phone(url) { if (frames.phone.hidden) { waiting = url; frames.phone.src = 'about:blank'; } else frames.phone.src = url; }
   function show(view) {
     tabs.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === view)));
     Object.entries(frames).forEach(([k, f]) => { f.hidden = k !== view; });
+    if (view === 'phone' && waiting) { frames.phone.src = waiting; waiting = null; }
   }
   // Links between the three screens stay on this stage instead of opening inside the wrong frame.
   function route(frame) {
@@ -111,13 +125,13 @@
       e.preventDefault();
       if (side === 'hq') { $('hq').src = url.href; return; }
       const value = Number(url.searchParams.get('usd'));
-      if (gift.USDS.includes(value) && value !== usd) { usd = value; document.documentElement.dataset.usd = String(usd); to = links(); last = null; frames.phone.src = to.phone; now(); }
+      if (gift.USDS.includes(value) && value !== usd) { usd = value; document.documentElement.dataset.usd = String(usd); to = links(); last = null; phone(to.phone); now(); }
       if (side === 'shop') frames.shop.src = url.href;
       show(side);
     }, true);
   }
   ['shop', 'phone', 'hq'].forEach((id) => $(id).addEventListener('load', () => route($(id))));
-  function load() { frames.shop.src = to.shop; frames.phone.src = to.phone; $('hq').src = to.hq; }
+  function load() { frames.shop.src = to.shop; phone(to.phone); $('hq').src = to.hq; }
   let last = null;
   function now() {
     const j = gift.journey(usd);
@@ -126,7 +140,7 @@
     if (last === 'dealer' && j.state === 'active') setTimeout(() => show('phone'), 1600);
     last = j.state;
   }
-  $('reset').addEventListener('click', () => { gift.resetAll(); load(); show('shop'); });
+  $('reset').addEventListener('click', () => { gift.resetAll(); show('shop'); load(); });
   gift.subscribe(now);
-  load(); show(gift.journey(usd).state === 'dealer' ? 'shop' : 'phone'); now();
+  show(gift.journey(usd).state === 'dealer' ? 'shop' : 'phone'); load(); now();
 })();

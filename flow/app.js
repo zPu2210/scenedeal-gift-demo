@@ -618,7 +618,7 @@
 
     // 4. Episode locked
     el.playerChannel.textContent = t.playerChannel;
-    el.playerEpStatus.textContent = currentScreen === 'open' ? t.hudOpen : t.hudLocked;
+    el.playerEpStatus.textContent = currentScreen === 'open' && !isUnlocking ? t.hudOpen : t.hudLocked;
     el.tontvBalance.textContent = t.tontvBalance(creditsNow().toLocaleString('en-US'));
     el.tontvHeadline.innerHTML = t.tontvHeadlineHtml();
     el.tontvSubline.textContent = t.tontvSubline;
@@ -1019,9 +1019,11 @@
     else goHome();
   });
   el.btnCheckRestart.addEventListener('click', () => {
-    gift.resetCard(serial);
-    const u = new URL(window.location.href); u.searchParams.delete('status'); window.history.replaceState(null, '', u);
-    showScreen('check', { moveFocus: true });
+    motion.again(el.btnCheckRestart, () => {
+      gift.resetCard(serial);
+      const u = new URL(window.location.href); u.searchParams.delete('status'); window.history.replaceState(null, '', u);
+      showScreen('check', { moveFocus: true, flooded: true });
+    });
   });
 
   let openEnvelope = null;
@@ -1106,9 +1108,10 @@
       // The hook has been seen: hold its last frame.
       el.playerProgressBar.style.transform = 'scaleX(1)';
       v.poster = '../assets/drama/princess-cut.jpg';
-      try { v.pause(); const end = () => { v.currentTime = Math.max(0, v.duration - 0.05); }; if (v.readyState) end(); else v.addEventListener('loadedmetadata', end, { once: true }); } catch (_) { /* poster */ }
+      try { v.pause(); const end = () => { v.currentTime = Math.max(0, v.duration - 0.05); }; v.parentElement.classList.add('is-held'); v.style.visibility = 'hidden'; v.addEventListener('seeked', () => { v.style.visibility = ''; }, { once: true }); if (v.readyState) end(); else v.addEventListener('loadedmetadata', end, { once: true }); } catch (_) { /* poster */ }
       return;
     }
+    v.style.visibility = ''; v.parentElement.classList.remove('is-held');
     root.classList.add('is-watching');
     el.playerProgressBar.style.transform = 'scaleX(0)';
     try { v.currentTime = 0; const pl = v.play(); if (pl && pl.catch) pl.catch(() => schedule(showPaywall, 900)); } catch (_) { schedule(showPaywall, 900); }
@@ -1116,6 +1119,7 @@
     schedule(showPaywall, 8000);
   }
 
+  let isUnlocking = false; // the 300 credits are still leaving
   function startOpenPlayer({ fromPay = false } = {}) {
     try {
       el.videoLocked.pause();
@@ -1135,14 +1139,15 @@
       el.openBalanceCount.textContent = credits.toLocaleString('en-US');
 
       // The balance stays where it was, then 300 leaves it.
+      isUnlocking = true;
       el.playerEpStatus.textContent = COPY[lang].hudLocked;
-      schedule(() => animateNumber(el.openBalanceCount, credits, balanceAfter, 900), 350);
-      schedule(() => { el.playerEpStatus.textContent = COPY[lang].hudOpen; }, 900);
+      schedule(() => animateNumber(el.openBalanceCount, credits, balanceAfter, 740), 320);
+      schedule(() => { isUnlocking = false; el.playerEpStatus.textContent = COPY[lang].hudOpen; }, 1060);
       schedule(() => {
         el.openDelta.style.transition = '';
         el.openDelta.style.opacity = '1';
         el.openDelta.style.transform = 'translate3d(0, 0, 0)';
-      }, 1300);
+      }, 1400); // after the flying -300 has gone
 
       schedule(() => {
         try {
@@ -1153,7 +1158,7 @@
         } catch (_) {
           // Poster fallback
         }
-      }, 900);
+      }, 1060);
     } else {
       el.openDelta.style.opacity = '1';
       el.openDelta.style.transform = 'none';
@@ -1246,6 +1251,7 @@
     clearScheduled();
     const sheetFrom = root.dataset.screen === 'tontv' || root.dataset.screen === 'open' || initial ? null : motion.sheetTop();
     const tops = motion.stageTops(); const tvFrom = fromPay ? motion.tvTop() : 0;
+    const pocketFrom = !flooded && ['used', 'saved'].includes(root.dataset.screen) ? el.walletPocket.getBoundingClientRect() : null;
     motion.stop();
     root.classList.remove('is-found', 'is-watching');
     delete root.dataset.check;
@@ -1255,6 +1261,7 @@
     if (fromSignIn) root.classList.add('is-tucking');
     if (!fromSignIn) resetInteractiveButtons(); // the spinner leaves with its panel
 
+    isUnlocking = false;
     currentScreen = VALID_SCREENS.includes(screen) ? screen : 'recognised';
     uiState = currentScreen === 'saved' ? 'saved' : 'ready';
 
@@ -1282,6 +1289,7 @@
       el.cardScene.style.transform = '';
       settleToRest();
       motion.resetEnvelope();
+      if (flooded) motion.drain(360, 20);
       startCheck();
     } else if (currentScreen === 'tap') {
       el.walletPocket.classList.remove('is-seated');
@@ -1289,6 +1297,7 @@
       el.cardScene.style.transition = '';
       el.cardScene.style.transform = '';
       settleToRest();
+      if (flooded) motion.drain(360, 20);
       if (opened) playTurnOver(sheetFrom, tops); else playTapEntrance();
     } else if (currentScreen === 'recognised') {
       el.walletPocket.classList.remove('is-seated');
@@ -1322,6 +1331,7 @@
       else el.tvPal.src = '../assets/cast/tv-love.webp';
       if (fromPay) { /* unlock() moves it */ }
       else if (!initial) playPanelEntrance(el.panelOpen);
+      if (flooded) motion.drain(520, 40);
     } else if (currentScreen === 'wallet') {
       snapFlatForPocket();
       el.cardScene.style.transition = '';
@@ -1330,7 +1340,7 @@
       el.peekCharWrap.classList.add('is-peeking');
       el.walletCount.textContent = walletCredits().toLocaleString('en-US');
       motion.pose('joy');
-      if (!initial) motion.wallet();
+      if (!initial) motion.wallet(flooded ? {} : { from: sheetFrom, seated: pocketFrom });
     } else if (currentScreen === 'used') {
       snapFlatForPocket();
       el.cardScene.style.transition = '';
@@ -1403,8 +1413,7 @@
   }
 
   function replayFromSaved() {
-    gift.resetCard(serial);
-    showScreen('recognised', { push: true, moveFocus: true });
+    motion.again(el.btnReplay, () => { gift.resetCard(serial); showScreen('recognised', { push: true, moveFocus: true, flooded: true }); });
   }
 
   /* ------------------------------------------------------------------------
@@ -1452,7 +1461,7 @@
   });
 
   el.btnWatchTontv.addEventListener('click', () => {
-    motion.dim(el.btnWatchTontv, () => showScreen(hasPaid() ? 'open' : 'tontv', { push: true, moveFocus: true, flooded: !hasPaid() }));
+    motion.dim(el.btnWatchTontv, () => showScreen(hasPaid() ? 'open' : 'tontv', { push: true, moveFocus: true, flooded: true }));
   });
 
   el.btnReplay.addEventListener('click', replayFromSaved);
@@ -1464,10 +1473,9 @@
   });
 
   el.btnWalletRestart.addEventListener('click', () => {
-    gift.resetCard(serial);
-    if (root.classList.contains('is-embedded')) { showScreen('tap', { push: true, moveFocus: true }); return; }
-    if (!scannedCard) { goHome(); return; } // the next guest starts at the first page
-    showScreen('check', { push: true, moveFocus: true });
+    const embedded = root.classList.contains('is-embedded');
+    if (!embedded && !scannedCard) { gift.resetCard(serial); goHome(); return; } // the next guest starts at the first page
+    motion.again(el.btnWalletRestart, () => { gift.resetCard(serial); showScreen(embedded ? 'tap' : 'check', { push: true, moveFocus: true, flooded: true }); });
   });
 
   el.btnUsedWallet.addEventListener('click', () => {
@@ -1475,7 +1483,7 @@
   });
 
   el.btnInvalidRescan.addEventListener('click', () => {
-    showScreen('tap', { push: true, moveFocus: true });
+    motion.again(el.btnInvalidRescan, () => showScreen('tap', { push: true, moveFocus: true, flooded: true }));
   });
 
   document.querySelector('.topbar-brand').addEventListener('click', (e) => { e.preventDefault(); if (!root.classList.contains('is-embedded')) goHome(); });
@@ -1495,10 +1503,14 @@
 
   root.classList.toggle('is-embedded', window.parent !== window);
   applyDenomination();
-  // The show starts when the card and the cast are ready, or after a second and a half at most.
-  const ready = [el.cardArt, ...el.poseImages.slice(0, 3)].map((im) => (im.decode ? im.decode().catch(() => {}) : null));
-  if (document.fonts && document.fonts.load) ready.push(document.fonts.load('25px Jua', '이걸로').catch(() => {}));
-  Promise.race([Promise.all(ready), new Promise((r) => setTimeout(r, 1500))]).then(() => {
+  // The show starts when what this screen shows first is ready, or after a third of a second:
+  // a late card fades into its place instead of holding the whole stage back.
+  const onPlayer = currentScreen === 'tontv' || currentScreen === 'open';
+  const ready = (onPlayer || currentScreen === 'tap' ? [] : [el.cardArt, ...el.poseImages.slice(0, 3)]).map((im) => (im.decode ? im.decode().catch(() => {}) : null));
+  if (!onPlayer && document.fonts && document.fonts.load) ready.push(document.fonts.load('25px Jua', '이걸로').catch(() => {}));
+  if (document.fonts && document.fonts.load) document.fonts.load('40px "Archivo Black"', '10,000').catch(() => {}); // the wallet number never changes its face in view
+  Promise.race([Promise.all(ready), new Promise((r) => setTimeout(r, 340))]).then(() => {
+    if (!el.cardArt.complete) { el.cardArt.style.opacity = '0'; el.cardArt.decode().catch(() => {}).then(() => { el.cardArt.style.opacity = ''; el.cardArt.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: 'ease-out' }); }); }
     root.classList.remove('is-booting');
     showScreen(currentScreen, { push: false, moveFocus: false, initial: true });
     renderCardPose();

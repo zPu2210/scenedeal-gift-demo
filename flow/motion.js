@@ -20,7 +20,10 @@ window.createMotion = ({ el, root, reduced, schedule }) => {
     if (!['both', 'forwards'].includes(options.fill)) a.finished.then(() => running.delete(a), () => running.delete(a));
     return a;
   };
-  const stop = () => { running.forEach((a) => a.cancel()); running.clear(); document.querySelectorAll('.bits, .flying-count').forEach((n) => n.remove()); root.classList.remove('is-wrapped', 'is-delivering', 'is-tense', 'is-tucking', 'is-turning'); };
+  let busyUntil = 0; // a second tap never restarts a move that is already leaving the screen
+  const busy = (ms) => { const now = performance.now(); if (now < busyUntil) return true; busyUntil = now + ms; return false; };
+  let landCount = null;
+  const stop = () => { busyUntil = 0; landCount = null; running.forEach((a) => a.cancel()); running.clear(); document.querySelectorAll('.bits, .flying-count').forEach((n) => n.remove()); root.classList.remove('is-wrapped', 'is-delivering', 'is-tense', 'is-tucking', 'is-turning'); };
   const buzz = (p) => { try { if (navigator.vibrate) navigator.vibrate(p); } catch (_) { /* not allowed */ } };
 
   /* Children of a panel follow each other in reading order. */
@@ -42,13 +45,22 @@ window.createMotion = ({ el, root, reduced, schedule }) => {
   const sheetAway = (then) => {
     const r = sheetTop();
     if (reduced() || !r) { then(); return; }
+    if (busy(300)) return;
     play(sheet, [{ transform: 'none' }, { transform: r.left > 40 ? 'translateX(102%)' : 'translateY(102%)' }], { duration: 280, easing: 'cubic-bezier(0.5, 0, 0.8, 0.5)', fill: 'both' });
-    schedule(then, 270);
+    schedule(then, 300); // all of it is off screen first
   };
 
   /* A disc of one colour grows from a point until it fills the screen. */
   const floodFrom = (x, y, colour, ms, then) => {
-    if (reduced()) { then(); return; }
+    if (reduced()) {
+      // Nothing travels: the colour fades over the old screen, and the new one fades out of it.
+      if (busy(180)) return;
+      flood.getAnimations().forEach((n) => n.cancel());
+      flood.style.cssText = `left:-15vw;top:-15vh;width:130vw;height:130vh;border-radius:0;background:${colour};visibility:visible`;
+      flood.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180, easing: 'ease', fill: 'both' });
+      schedule(then, 180); return;
+    }
+    if (busy(ms)) return;
     const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) + 8;
     flood.style.cssText = `--hx:${r}px;--hy:${r}px;left:${x - r}px;top:${y - r}px;width:${r * 2}px;height:${r * 2}px;background:${colour};visibility:visible`;
     flood.getAnimations().forEach((a) => a.cancel());
@@ -112,7 +124,7 @@ window.createMotion = ({ el, root, reduced, schedule }) => {
     const open = () => {
       buzz(12);
       const wide = innerWidth >= 960; const rise = Math.round(el.cardScene.offsetHeight * (wide ? 0.54 : 0.5));
-      const lift = wide ? 88 : Math.max(0, Math.min(56, el.heroGift.getBoundingClientRect().top - 60));
+      const top = el.heroGift.getBoundingClientRect().top; const lift = Math.max(0, wide ? Math.min(88, top - 76) : Math.min(56, top - 60)); // never up into the SceneDeal name
       const aside = `translateY(${-lift}px) scale(${wide ? 0.78 : 0.92})`;
       // A squeeze, the seal flies off, the flap opens; the headline steps aside for it.
       envs.forEach((n) => play(n, [{ transform: 'none' }, { transform: 'scale(1.035, 0.95)', easing: OUT }, { transform: 'scale(0.99, 1.02)', offset: 0.75 }, { transform: 'none' }], { duration: 360, easing: 'ease-in-out' }));
@@ -171,9 +183,11 @@ window.createMotion = ({ el, root, reduced, schedule }) => {
   const checkRow = (row) => { buzz(8); play(row.querySelector('i'), [{ transform: 'scale(0.3)' }, { transform: 'none' }], { duration: 320, easing: POP }); play(row.querySelector('b'), [{ opacity: 0, transform: 'translateX(8px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: OUT }); };
   /* The sheet changed height: the card and its headline ride with it instead of jumping. */
   const topOf = (n) => n.getBoundingClientRect().top + (n === el.stageStack ? parseFloat(getComputedStyle(n).paddingTop) : 0); // the padding differs per screen
-  const stageTops = () => [el.stageStack, el.heroGift].map((n) => (n.offsetParent ? topOf(n) : null));
-  const settle = (tops) => [el.stageStack, el.heroGift].forEach((n, i) => {
-    if (tops[i] === null || !n.offsetParent) return;
+  // Beside the card, on a wide screen, the words are centred: they shift when they grow.
+  const riders = () => (innerWidth < 960 ? [el.stageStack, el.heroGift] : [el.stageStack, el.heroGift, el.panelCheck]);
+  const stageTops = () => riders().map((n) => (n.offsetParent ? topOf(n) : null));
+  const settle = (tops) => riders().forEach((n, i) => {
+    if (tops[i] == null || !n.offsetParent) return;
     const by = tops[i] - topOf(n); if (Math.abs(by) > 2) play(n, [{ transform: `translateY(${by}px)` }, { transform: 'none' }], { duration: 560, easing: SHEET });
   });
   const checked = (status) => {
@@ -200,21 +214,32 @@ window.createMotion = ({ el, root, reduced, schedule }) => {
     el.peekCharWrap.style.translate = `0 ${(26 * (1 - ratio) + 4 * ratio).toFixed(1)}px`;
   };
 
+  const placeScan = () => {
+    const q = el.scratchPanel.getBoundingClientRect(); const box = el.stageStack.getBoundingClientRect();
+    const pw = q.width * 1.42; scanPhone.style.cssText = `width:${pw}px;left:${q.left - box.left - (pw - q.width) / 2}px;top:${q.top - box.top - q.height * 0.3}px;--q:${q.width}px`;
+  };
+  /* The phone was turned: what was aimed at the old places lands now or is aimed again. */
+  let lastWidth = innerWidth;
+  addEventListener('resize', () => {
+    if (innerWidth === lastWidth) return; // only the address bar moved
+    lastWidth = innerWidth;
+    if (landCount) landCount(true);
+    if (root.dataset.screen === 'tap' && scanPhone.style.width && !scanPhone.classList.contains('is-tap')) placeScan();
+  });
+
   /* ---- 2. the QR is found ----------------------------------------------------------- */
   const found = (say, then) => {
     buzz(14);
-    say('scanningHtml');
+    const tops = stageTops(); say('scanningHtml'); settle(tops); // shorter words, shorter sheet
     root.classList.remove('is-tense');
     el.peekCharWrap.style.translate = '0 2px';
     pose('wow');
-    play(el.peekCharWrap, [{ transform: 'translateY(26px) scale(0.8)' }, { transform: 'translateY(-14px) scale(1.1, 1.14)', offset: 0.45 }, { transform: 'none' }], { duration: 520, easing: OUT });
+    play(el.peekCharWrap, [{ transform: 'translateY(7px) scale(0.95)' }, { transform: 'translateY(-14px) scale(1.1, 1.14)', offset: 0.45 }, { transform: 'none' }], { duration: 520, easing: OUT });
     // Only the headline of the sheet stays in view on a phone.
     const r = sheetTop();
     if (r && r.left < 40) { const down = Math.max(0, r.height - 118); play(sheet, [{ transform: 'none' }, { transform: `translateY(${down}px)` }], { duration: 480, easing: SHEET, fill: 'both' }); }
     // A phone is held over the card; its camera window is the QR itself.
-    const q = el.scratchPanel.getBoundingClientRect(); const box = el.stageStack.getBoundingClientRect();
-    scanPhone.classList.remove('is-tap');
-    const pw = q.width * 1.42; scanPhone.style.cssText = `width:${pw}px;left:${q.left - box.left - (pw - q.width) / 2}px;top:${q.top - box.top - q.height * 0.3}px;--q:${q.width}px`;
+    scanPhone.classList.remove('is-tap'); placeScan();
     play(scanPhone, [{ transform: 'translate(60%, 90vh) rotate(24deg)', opacity: 1 }, { transform: 'translate(0, -6px) rotate(-2deg)', opacity: 1, offset: 0.8 }, { transform: 'none', opacity: 1 }], { duration: 620, delay: 120, easing: OUT, fill: 'both' });
     schedule(() => {
       el.scratchPanel.classList.add('is-scanning');
@@ -237,7 +262,7 @@ window.createMotion = ({ el, root, reduced, schedule }) => {
 
   /* ---- 3. the card lands ---------------------------------------------------------------- */
   const land = ({ flooded, from, count, colours }) => {
-    if (reduced()) { clearFlood(); return; }
+    if (reduced()) { if (flooded) drain(260); else clearFlood(); return; }
     if (flooded) pierce(...centre(el.cardScene), 420); else clearFlood();
     const hit = 300;
     play(el.cardScene, [
@@ -287,19 +312,27 @@ window.createMotion = ({ el, root, reduced, schedule }) => {
     ], go);
     fly.animate([{ color: 'var(--burst-ink)' }, { color: 'var(--sd-paper)', offset: 0.24 }, { color: 'var(--sd-lime)', offset: 0.8 }, { color: 'var(--sd-lime)' }], go);
     // The wallet shows nothing until its number is in.
-    [document.querySelector('.wallet-top'), el.walletUnit].forEach((n) => play(n, [{ opacity: 0 }, { opacity: 0 }], { duration: 940 }));
+    const hush = [document.querySelector('.wallet-top'), el.walletUnit].map((n) => play(n, [{ opacity: 0 }, { opacity: 0 }], { duration: 940 }));
     const hold = play(el.walletCount, [{ opacity: 0 }, { opacity: 0 }], { duration: 3000 });
-    schedule(() => {
+    const land = (now) => {
+      if (landCount !== land) return;
+      if (now === true) fly.remove();
+      landCount = null;
       // The real number is on screen for two frames before its flying copy goes.
-      if (hold) hold.cancel();
+      [hold, ...hush].forEach((n) => { if (n) n.cancel(); });
       requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(() => fly.remove())));
       play(el.walletCount, [{ transform: 'none' }, { transform: 'none', offset: 0.25 }, { transform: 'scale(1.1)', offset: 0.6 }, { transform: 'none' }], { duration: 380, easing: OUT });
       play(document.querySelector('.wallet-top'), [{ opacity: 0 }, { opacity: 1 }], { duration: 220 });
       play(el.walletUnit, [{ opacity: 0 }, { opacity: 1 }], { duration: 220 });
       buzz(18);
-    }, 920);
+    };
+    landCount = land;
+    schedule(land, 920);
 
-    [el.walletPocket, $('wallet-back')].forEach((n) => play(n, [{ transform: 'translateY(115%)', opacity: 1 }, { transform: 'none', opacity: 1 }], { duration: 520, easing: SHEET }));
+    // The wallet comes up from below the screen, and the treats leave as it comes.
+    const below = innerHeight - el.walletPocket.getBoundingClientRect().top + 60;
+    [el.walletPocket, $('wallet-back')].forEach((n) => play(n, [{ transform: `translateY(${below}px)`, opacity: 1 }, { transform: 'none', opacity: 1 }], { duration: 600, easing: SHEET }));
+    if (props[0]) play(props[0].parentElement, [{ opacity: 1 }, { opacity: 0 }], { duration: 260, easing: 'ease-out' });
     play(el.cardScene, [
       { transform: 'none', easing: OUT }, { transform: 'translateY(-88px) scale(0.95)', offset: 0.36, easing: 'ease' }, { transform: 'translateY(-88px) scale(0.95)', offset: 0.63, easing: MOVE }, { transform: 'translateY(var(--seat)) scale(0.91)' },
     ], { duration: 1060, delay: 700 });
@@ -324,6 +357,8 @@ window.createMotion = ({ el, root, reduced, schedule }) => {
   const playVideo = (frames, options) => document.querySelectorAll('.player-video').forEach((v) => play(v, frames, options));
   const dim = (button, then) => { const [x, y] = centre(button); floodFrom(x, y, '#08090d', 460, then); };
   /* Home to the wallet: the colour of the card comes back from the button. */
+  /* Once more from the start: the lime of the first landing covers the old scene. */
+  const again = (button, then) => { const [x, y] = centre(button); floodFrom(x, y, 'var(--sd-lime)', 420, then); };
   const home = (button, then) => { const [x, y] = centre(button); floodFrom(x, y, 'var(--burst-out)', 440, then); };
   const cinema = (watching) => {
     drain(520, 40);
@@ -341,14 +376,14 @@ window.createMotion = ({ el, root, reduced, schedule }) => {
   };
 
   /* ---- 6. 300 credits open the next episode -------------------------------------------------------------- */
-  const tvTop = () => document.querySelector('.player-editorial').getBoundingClientRect().top;
+  const tvTop = () => document.querySelector('.tv-pal-wrap').getBoundingClientRect().top;
   const unlock = (love, from) => {
-    if (innerWidth < 960) { const by = from - tvTop(); if (Math.abs(by) > 2) play(document.querySelector('.player-editorial'), [{ transform: `translateY(${by}px)` }, { transform: 'none' }], { duration: 560, easing: SHEET }); }
+    const by = from - tvTop(); if (Math.abs(by) > 2) play(document.querySelector('.player-editorial'), [{ transform: `translateY(${by}px)` }, { transform: 'none' }], { duration: 560, easing: SHEET });
     // The next episode stays hidden until the 300 credits have left, and its subtitle waits for the flying number.
-    play(el.videoLocked, [{ opacity: 1 }, { opacity: 1 }], { duration: 1280 });
-    play(el.videoOpen, [{ opacity: 0 }, { opacity: 0, offset: 0.7, easing: 'ease-out' }, { opacity: 1 }], { duration: 1280 });
+    play(el.videoLocked, [{ opacity: 1 }, { opacity: 1 }], { duration: 1440 });
+    play(el.videoOpen, [{ opacity: 0 }, { opacity: 0, offset: 0.736, easing: 'ease-out' }, { opacity: 1 }], { duration: 1440 });
     play($('open-caption'), [{ opacity: 0 }, { opacity: 1 }], { duration: 360, delay: 1420, easing: OUT });
-    const row = document.querySelector('#panel-open .player-balance-row'); const lit = 900;
+    const row = document.querySelector('#panel-open .player-balance-row'); const lit = 1060; // the count has ended
     play(row, [{ transform: 'none' }, { transform: 'scale(0.975)' }, { transform: 'scale(1.03)' }, { transform: 'none' }], { duration: 460, delay: 220, easing: 'ease-in-out' });
     play($('spend-fly'), [{ transform: 'translateY(30px) scale(0.6)', opacity: 0, easing: OUT }, { transform: 'translateY(-12px) scale(1)', opacity: 1, offset: 0.3 }, { transform: 'translateY(-20px)', opacity: 1, offset: 0.7, easing: 'ease-in' }, { transform: 'translateY(-70px)', opacity: 0 }], { duration: 1050, delay: 330 });
     schedule(() => buzz([10, 30, 30]), lit);
@@ -365,22 +400,29 @@ window.createMotion = ({ el, root, reduced, schedule }) => {
       }
       el.tvPal.after(layer); setTimeout(() => layer.remove(), 4400);
     }
-    readIn(el.panelOpen, 760, 90, row);
+    readIn(el.panelOpen, 1000, 80, row);
     play($('paid-note'), [{ transform: 'translateY(-26px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 520, delay: 2000, easing: POP });
   };
 
   /* ---- 7. back to the wallet -------------------------------------------------------------------------------- */
-  const wallet = () => {
-    drain(360, 20);
+  const wallet = ({ from = null, seated = null } = {}) => {
+    if (!from) drain(360, 20);
     pose('joy');
     el.peekCharWrap.style.translate = '';
-    [el.walletPocket, $('wallet-back'), el.cardScene].forEach((n) => {
+    // Coming from a card that already sits in its wallet, the wallet stays; only the words change.
+    if (seated) {
+      // It may also change size with the screen, so it grows or shrinks from where it was.
+      const p = el.walletPocket.getBoundingClientRect(); const [sx, sy] = centre(el.stageStack); const k = seated.width / p.width;
+      const dx = seated.left + seated.width / 2 - sx - k * (p.left + p.width / 2 - sx); const dy = seated.top + seated.height / 2 - sy - k * (p.top + p.height / 2 - sy);
+      play(el.stageStack, [{ transform: `translate(${dx}px, ${dy}px) scale(${k})` }, { transform: 'none' }], { duration: 560, easing: SHEET });
+    }
+    else [el.walletPocket, $('wallet-back'), el.cardScene].forEach((n) => {
       const end = n === el.cardScene ? 'translateY(var(--seat)) scale(0.91)' : 'none';
       play(n, [{ transform: n === el.cardScene ? 'translateY(60%) scale(0.86)' : 'translateY(90px) scale(0.94)' }, { transform: end }], { duration: 620, easing: OUT });
     });
     play(el.peekCharWrap, [{ transform: 'translateY(120px) scale(0.85)' }, { transform: 'rotate(3deg)' }], { duration: 620, delay: 280, easing: POP });
     play(rays, [{ transform: 'rotate(-18deg)' }, { transform: 'none' }], { duration: 1400, easing: OUT });
-    glideSheet(null, 0);
+    glideSheet(from, 0);
     readIn(el.panelWallet, 110);
     // One last cheer before the demo rests.
     play(document.querySelector('#wallet-headline em'), [{ transform: 'none' }, { transform: 'scale(1.14)' }, { transform: 'none' }], { duration: 460, delay: 1250, easing: OUT });
@@ -392,5 +434,5 @@ window.createMotion = ({ el, root, reduced, schedule }) => {
 
   const drift = (nx, ny) => { if (!reduced()) props.forEach((p) => { const d = Number(p.dataset.depth); p.style.translate = `${(nx * d).toFixed(1)}px ${(ny * d).toFixed(1)}px`; }); };
 
-  return { stop, deliver, resetEnvelope, peekNervous, scratchProgress, found, land, tuck, dim, home, checking, checkRow, checked, settle, stageTops, tvTop, through, paywall, sheetAway, cinema, unlock, wallet, drift, pose, glideSheet, sheetTop, readIn, clearFlood };
+  return { stop, deliver, resetEnvelope, peekNervous, scratchProgress, found, land, tuck, dim, home, again, drain, checking, checkRow, checked, settle, stageTops, tvTop, through, paywall, sheetAway, cinema, unlock, wallet, drift, pose, glideSheet, sheetTop, readIn, clearFlood };
 };
