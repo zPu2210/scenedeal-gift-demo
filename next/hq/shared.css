@@ -1,0 +1,482 @@
+/* ==========================================================================
+   SceneDeal Credit Gift Card — Shared Design Tokens & Primitives (HQ + Shop)
+   Visual sibling of flow/styles.css: Pretendard, calm light surfaces,
+   royal blue #1b47db, high legibility (>= 16px body, >= 15px secondary,
+   >= 4.5:1 contrast), crisp architectural borders, no gradients or clutter.
+   ========================================================================== */
+
+:root {
+  --font-ui: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  --font-mono: 'DM Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --ease-out: cubic-bezier(0.19, 1, 0.22, 1);
+  --ease-press: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+
+  /* Surfaces */
+  --bg: #f4f6fa;
+  --surface: #ffffff;
+  --surface-subtle: #f8f9fc;
+  --surface-hover: #f1f4f9;
+
+  /* Ink — all >= 4.5:1 on white and --bg */
+  --ink: #111624;
+  --ink-secondary: #384359;
+  --ink-muted: #4e5a73;
+
+  /* Brand blue (from flow/styles.css) */
+  --brand: #1b47db;
+  --brand-hover: #1438b2;
+  --brand-soft: #eef3ff;
+  --brand-border: #c3d4fb;
+  --brand-ink: #1538b0;
+
+  /* Semantic tokens — always paired with label/symbol, never colour alone */
+  --ok-ink: #0f633c;
+  --ok-bg: #edf9f2;
+  --ok-border: #b4e2ca;
+
+  --warn-ink: #804400;
+  --warn-bg: #fff8e8;
+  --warn-border: #edd095;
+
+  --danger-ink: #a61d14;
+  --danger-bg: #fef2f2;
+  --danger-border: #f3bdbc;
+  --danger-solid: #b42318;
+  --danger-solid-hover: #911b12;
+
+  --neutral-ink: #344054;
+  --neutral-bg: #f0f2f6;
+  --neutral-border: #d5dce6;
+
+  /* Borders & focus */
+  --border: #dde2ec;
+  --border-strong: #c5cddc;
+  --focus-ring: #1b47db;
+
+  /* Radii */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+
+  /* Shadows — restrained, structural */
+  --shadow-sm: 0 1px 2px rgba(17, 22, 36, 0.05);
+  --shadow-card: 0 1px 3px rgba(17, 22, 36, 0.06), 0 6px 18px -10px rgba(17, 22, 36, 0.14);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+}
+
+html {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+html[lang="ko"] {
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  min-height: 100svh;
+  overflow-x: hidden;
+}
+
+a {
+  color: var(--brand-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1.5px;
+}
+
+a:hover {
+  color: var(--brand-hover);
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+  font-size: 16px;
+  color: var(--ink);
+}
+
+button {
+  cursor: pointer;
+  background: none;
+  border: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:focus-visible {
+  outline: 2.5px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Buttons ---------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: var(--radius-sm);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+  text-decoration: none;
+  white-space: normal;
+  max-width: 100%;
+  border: 1.5px solid transparent;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, transform 120ms var(--ease-press);
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.btn:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: var(--brand);
+  color: #ffffff;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--brand-hover);
+  color: #ffffff;
+}
+
+.btn-secondary {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--border-strong);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: var(--surface-hover);
+  border-color: var(--ink-muted);
+  color: var(--ink);
+}
+
+.btn-subtle {
+  background: var(--brand-soft);
+  color: var(--brand-ink);
+  border-color: var(--brand-border);
+}
+
+.btn-subtle:hover:not(:disabled) {
+  background: #e1ebff;
+  color: var(--brand-hover);
+}
+
+.btn-danger {
+  background: var(--danger-solid);
+  color: #ffffff;
+}
+
+.btn-danger:hover:not(:disabled) {
+  background: var(--danger-solid-hover);
+  color: #ffffff;
+}
+
+.btn-danger-outline {
+  background: var(--surface);
+  color: var(--danger-ink);
+  border-color: var(--danger-border);
+}
+
+.btn-danger-outline:hover:not(:disabled) {
+  background: var(--danger-bg);
+}
+
+.btn-ok {
+  background: var(--ok-ink);
+  color: #ffffff;
+}
+
+.btn-ok:hover:not(:disabled) {
+  background: #0b4f2f;
+  color: #ffffff;
+}
+
+.btn-sm {
+  min-height: 44px;
+  padding: 0 14px;
+  font-size: 15px;
+}
+
+/* ---------- Form Controls ---------- */
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field label {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+
+.field-hint {
+  font-size: 15px;
+  color: var(--ink-muted);
+  margin: 0;
+}
+
+.input,
+.select {
+  width: 100%;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 8px 14px;
+  background: var(--surface);
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  font-size: 16px;
+  color: var(--ink);
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.input:hover,
+.select:hover {
+  border-color: var(--ink-muted);
+}
+
+.input:focus,
+.select:focus {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px rgba(27, 71, 219, 0.16);
+  outline: none;
+}
+
+/* ---------- Semantic Status Tags (colour + symbol + text) ---------- */
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+
+.tag-ok {
+  color: var(--ok-ink);
+  background: var(--ok-bg);
+  border-color: var(--ok-border);
+}
+
+.tag-warn {
+  color: var(--warn-ink);
+  background: var(--warn-bg);
+  border-color: var(--warn-border);
+}
+
+.tag-danger {
+  color: var(--danger-ink);
+  background: var(--danger-bg);
+  border-color: var(--danger-border);
+}
+
+.tag-brand {
+  color: var(--brand-ink);
+  background: var(--brand-soft);
+  border-color: var(--brand-border);
+}
+
+.tag-neutral {
+  color: var(--neutral-ink);
+  background: var(--neutral-bg);
+  border-color: var(--neutral-border);
+}
+
+/* ---------- Feedback / Notice Boxes ---------- */
+
+.notice {
+  padding: 16px 18px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--border);
+  background: var(--surface-subtle);
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+.notice-ok {
+  background: var(--ok-bg);
+  border-color: var(--ok-border);
+  color: var(--ink);
+}
+
+.notice-warn {
+  background: var(--warn-bg);
+  border-color: var(--warn-border);
+  color: var(--ink);
+}
+
+.notice-danger {
+  background: var(--danger-bg);
+  border-color: var(--danger-border);
+  color: var(--ink);
+}
+
+.notice-brand {
+  background: var(--brand-soft);
+  border-color: var(--brand-border);
+  color: var(--ink);
+}
+
+.notice-title {
+  margin: 0 0 4px;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.notice-danger .notice-title { color: var(--danger-ink); }
+.notice-ok .notice-title { color: var(--ok-ink); }
+.notice-warn .notice-title { color: var(--warn-ink); }
+.notice-brand .notice-title { color: var(--brand-ink); }
+
+.notice p {
+  margin: 0;
+}
+
+.notice p + p {
+  margin-top: 6px;
+}
+
+/* ---------- Serial Link ---------- */
+
+.serial-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--brand-ink);
+  text-decoration: none;
+  border-bottom: 1.5px solid rgba(27, 71, 219, 0.32);
+  padding: 2px 0;
+  transition: border-color 120ms ease, color 120ms ease;
+}
+
+.serial-link:hover {
+  color: var(--brand-hover);
+  border-bottom-color: var(--brand-hover);
+}
+
+/* ---------- Barcode Frame ---------- */
+
+.barcode-box {
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.barcode-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+}
+
+.barcode-text {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--ink);
+  letter-spacing: 0.02em;
+  text-align: center;
+  word-break: break-all;
+}
+
+/* ---------- Change-only Motion ---------- */
+
+@keyframes value-changed {
+  0% { background-color: #dbe7ff; }
+  100% { background-color: transparent; }
+}
+
+@keyframes row-arrived {
+  0% { background-color: #e6effe; }
+  100% { background-color: transparent; }
+}
+
+.changed-flash {
+  animation: value-changed 1.4s var(--ease-out);
+  border-radius: 6px;
+}
+
+.row-new {
+  animation: row-arrived 1.6s var(--ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

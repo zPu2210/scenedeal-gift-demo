@@ -1,0 +1,2373 @@
+/* ==========================================================================
+   SceneDeal Credit Gift Card — Direction A: "One card, one sentence"
+   Bright, quiet space lit by the card's own colour.
+   Extended into the full 8-screen partner demo flow.
+   ========================================================================== */
+
+:root {
+  --font-ui: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  --font-display: 'Archivo Black', 'Pretendard Variable', system-ui, sans-serif;
+  --font-mono: 'DM Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Motion physics — one curve family throughout */
+  --ease-out: cubic-bezier(0.19, 1, 0.22, 1);
+  --ease-press: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+
+  /* Default theme ($100 — Royal Cobalt Tibi) */
+  --bg: #f1f5fd;
+  --bg-top: #f9fbff;
+  --light-core: oklch(0.68 0.16 262 / 0.34);
+  --light-halo: oklch(0.82 0.09 262 / 0.22);
+  --ink: #111624;
+  --ink-muted: #49536b;
+  --ink-quiet: #56617a;
+  --accent-ink: #173bb8;
+
+  --btn-bg: #1b47db;
+  --btn-bg-hover: color-mix(in oklch, var(--btn-bg) 88%, black);
+  --btn-fg: #ffffff;
+  --btn-shadow: 0 1px 2px rgba(17, 22, 36, 0.08), 0 8px 20px -8px rgba(27, 71, 219, 0.42);
+
+  --sec-bg: rgba(17, 22, 36, 0.025);
+  --sec-bg-hover: rgba(17, 22, 36, 0.06);
+  --sec-border: rgba(17, 22, 36, 0.12);
+  --sec-fg: #1d2538;
+
+  --hairline: rgba(17, 22, 36, 0.14);
+  --focus-ring: #1b47db;
+
+  /* Card physical materials */
+  --card-radius: 4.3% / 6.8%;
+  --card-edge-front: #d9e3fc;
+  --card-edge-core: #2447c4;
+  --card-edge-back: #142878;
+  --card-shadow-rgb: 22 44 132;
+
+  /* Card back face materials (Tap screen) */
+  --card-back-top: #1c3fb5;
+  --card-back-bottom: #112573;
+  --card-back-fg: rgba(255, 255, 255, 0.92);
+  --card-back-muted: rgba(255, 255, 255, 0.66);
+
+  /* Credit Wallet pocket */
+  --pocket-top: #1a1e24;
+  --pocket-bottom: #0d1014;
+  --pocket-edge: rgba(255, 255, 255, 0.16);
+  --pocket-back: #080a0d;
+  --pocket-accent: #6894ff;
+}
+
+/* $10 — Honey Yellow (dark text on yellow primary, warm sunlit room) */
+:root[data-usd="10"] {
+  --bg: #fbf6e8;
+  --bg-top: #fffdf6;
+  --light-core: oklch(0.82 0.16 84 / 0.42);
+  --light-halo: oklch(0.90 0.10 86 / 0.26);
+  --ink: #1c160b;
+  --ink-muted: #584c33;
+  --ink-quiet: #64563b;
+  --accent-ink: #8c5400;
+
+  --btn-bg: #f4b71a;
+  --btn-bg-hover: color-mix(in oklch, var(--btn-bg) 90%, #8a5600);
+  --btn-fg: #1a1407;
+  --btn-shadow: 0 1px 2px rgba(28, 22, 11, 0.08), 0 8px 20px -8px rgba(196, 134, 8, 0.42);
+
+  --sec-bg: rgba(28, 22, 11, 0.03);
+  --sec-bg-hover: rgba(28, 22, 11, 0.07);
+  --sec-border: rgba(28, 22, 11, 0.14);
+  --sec-fg: #261e10;
+
+  --hairline: rgba(28, 22, 11, 0.16);
+  --focus-ring: #9c6100;
+
+  --card-edge-front: #fde7a6;
+  --card-edge-core: #d4920f;
+  --card-edge-back: #8f5c04;
+  --card-shadow-rgb: 128 80 8;
+
+  --card-back-top: #f7c234;
+  --card-back-bottom: #dda010;
+  --card-back-fg: #1c160b;
+  --card-back-muted: rgba(28, 22, 11, 0.68);
+
+  --pocket-accent: #f7c744;
+}
+
+/* $30 — Olive Forest Green */
+:root[data-usd="30"] {
+  --bg: #f1f8f0;
+  --bg-top: #f9fdf8;
+  --light-core: oklch(0.72 0.14 142 / 0.32);
+  --light-halo: oklch(0.85 0.09 142 / 0.20);
+  --ink: #121c14;
+  --ink-muted: #455948;
+  --ink-quiet: #526755;
+  --accent-ink: #1c6126;
+
+  --btn-bg: #1e6628;
+  --btn-bg-hover: color-mix(in oklch, var(--btn-bg) 88%, black);
+  --btn-fg: #ffffff;
+  --btn-shadow: 0 1px 2px rgba(18, 28, 20, 0.08), 0 8px 20px -8px rgba(30, 102, 40, 0.40);
+
+  --sec-bg: rgba(18, 28, 20, 0.025);
+  --sec-bg-hover: rgba(18, 28, 20, 0.06);
+  --sec-border: rgba(18, 28, 20, 0.13);
+  --sec-fg: #1b291d;
+
+  --hairline: rgba(18, 28, 20, 0.15);
+  --focus-ring: #1e6628;
+
+  --card-edge-front: #d1e7cf;
+  --card-edge-core: #2c6e32;
+  --card-edge-back: #17441c;
+  --card-shadow-rgb: 22 72 28;
+
+  --card-back-top: #266b2d;
+  --card-back-bottom: #16441b;
+  --card-back-fg: rgba(255, 255, 255, 0.92);
+  --card-back-muted: rgba(255, 255, 255, 0.66);
+
+  --pocket-accent: #6cd677;
+}
+
+/* $50 — Ruby Crimson */
+:root[data-usd="50"] {
+  --bg: #faf1f2;
+  --bg-top: #fff9fa;
+  --light-core: oklch(0.68 0.16 20 / 0.32);
+  --light-halo: oklch(0.84 0.09 18 / 0.20);
+  --ink: #1f1113;
+  --ink-muted: #60454a;
+  --ink-quiet: #6d5056;
+  --accent-ink: #a21624;
+
+  --btn-bg: #ae1726;
+  --btn-bg-hover: color-mix(in oklch, var(--btn-bg) 88%, black);
+  --btn-fg: #ffffff;
+  --btn-shadow: 0 1px 2px rgba(31, 17, 19, 0.08), 0 8px 20px -8px rgba(174, 23, 38, 0.40);
+
+  --sec-bg: rgba(31, 17, 19, 0.025);
+  --sec-bg-hover: rgba(31, 17, 19, 0.06);
+  --sec-border: rgba(31, 17, 19, 0.13);
+  --sec-fg: #2c181b;
+
+  --hairline: rgba(31, 17, 19, 0.15);
+  --focus-ring: #ae1726;
+
+  --card-edge-front: #f6ced3;
+  --card-edge-core: #a01724;
+  --card-edge-back: #680b14;
+  --card-shadow-rgb: 118 16 26;
+
+  --card-back-top: #a61624;
+  --card-back-bottom: #690c15;
+  --card-back-fg: rgba(255, 255, 255, 0.92);
+  --card-back-muted: rgba(255, 255, 255, 0.66);
+
+  --pocket-accent: #ff7a85;
+}
+
+/* $500 — Velvet Plum */
+:root[data-usd="500"] {
+  --bg: #f6f1fa;
+  --bg-top: #fcf9ff;
+  --light-core: oklch(0.68 0.15 306 / 0.32);
+  --light-halo: oklch(0.84 0.09 306 / 0.20);
+  --ink: #1a1222;
+  --ink-muted: #564664;
+  --ink-quiet: #635373;
+  --accent-ink: #60209a;
+
+  --btn-bg: #63229e;
+  --btn-bg-hover: color-mix(in oklch, var(--btn-bg) 88%, black);
+  --btn-fg: #ffffff;
+  --btn-shadow: 0 1px 2px rgba(26, 18, 34, 0.08), 0 8px 20px -8px rgba(99, 34, 158, 0.40);
+
+  --sec-bg: rgba(26, 18, 34, 0.025);
+  --sec-bg-hover: rgba(26, 18, 34, 0.06);
+  --sec-border: rgba(26, 18, 34, 0.13);
+  --sec-fg: #261b32;
+
+  --hairline: rgba(26, 18, 34, 0.15);
+  --focus-ring: #63229e;
+
+  --card-edge-front: #e6d2f6;
+  --card-edge-core: #602298;
+  --card-edge-back: #3b1261;
+  --card-shadow-rgb: 74 24 118;
+
+  --card-back-top: #5e2096;
+  --card-back-bottom: #38115c;
+  --card-back-fg: rgba(255, 255, 255, 0.92);
+  --card-back-muted: rgba(255, 255, 255, 0.66);
+
+  --pocket-accent: #c58dff;
+}
+
+/* $1,000 — Black & Gold VIP */
+:root[data-usd="1000"] {
+  --bg: #100f0c;
+  --bg-top: #181610;
+  --light-core: oklch(0.78 0.14 85 / 0.30);
+  --light-halo: oklch(0.70 0.11 82 / 0.14);
+  --ink: #f7f3e9;
+  --ink-muted: #c2b8a3;
+  --ink-quiet: #a89e89;
+  --accent-ink: #f2ca5c;
+
+  --btn-bg: #efc654;
+  --btn-bg-hover: color-mix(in oklch, var(--btn-bg) 90%, #fff4cf);
+  --btn-fg: #15120a;
+  --btn-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 12px 26px -10px rgba(239, 198, 84, 0.35);
+
+  --sec-bg: #1a1814;
+  --sec-bg-hover: #24211b;
+  --sec-border: #332e24;
+  --sec-fg: #ece5d5;
+
+  --hairline: #2d2920;
+  --focus-ring: #f2ca5c;
+
+  --card-edge-front: #f4d67c;
+  --card-edge-core: #a88226;
+  --card-edge-back: #47360d;
+  --card-shadow-rgb: 0 0 0;
+
+  --card-back-top: #1f1b13;
+  --card-back-bottom: #0d0b08;
+  --card-back-fg: #f4d67c;
+  --card-back-muted: rgba(244, 214, 124, 0.68);
+
+  --pocket-top: #1e1c17;
+  --pocket-bottom: #0d0c09;
+  --pocket-edge: #3d3627;
+  --pocket-back: #080705;
+  --pocket-accent: #f2ca5c;
+}
+
+/* Neutral studio room when no card is known (?screen=invalid) */
+:root[data-screen="invalid"] {
+  --bg: #f4f6f9;
+  --bg-top: #fafbfd;
+  --light-core: oklch(0.76 0.02 250 / 0.22);
+  --light-halo: oklch(0.86 0.015 250 / 0.14);
+  --ink: #141923;
+  --ink-muted: #4b5568;
+  --ink-quiet: #5a6478;
+  --accent-ink: #141923;
+  --btn-bg: #181e2b;
+  --btn-bg-hover: #273042;
+  --btn-fg: #ffffff;
+  --btn-shadow: 0 1px 2px rgba(17, 22, 36, 0.12), 0 8px 20px -8px rgba(17, 22, 36, 0.28);
+  --sec-bg: rgba(20, 25, 35, 0.03);
+  --sec-bg-hover: rgba(20, 25, 35, 0.06);
+  --sec-border: rgba(20, 25, 35, 0.14);
+  --sec-fg: #1d2433;
+  --hairline: rgba(20, 25, 35, 0.14);
+  --focus-ring: #181e2b;
+}
+
+/* Dark full-bleed cinema room for TonTV player screens (?screen=tontv, ?screen=open) */
+:root[data-screen="tontv"],
+:root[data-screen="open"] {
+  --bg: #08090d;
+  --bg-top: #0b0d13;
+  --ink: #f5f7fb;
+  --ink-muted: #b7c0d0;
+  --ink-quiet: #96a0b3;
+  --accent-ink: var(--pocket-accent);
+  --hairline: #272c38;
+  --focus-ring: var(--pocket-accent);
+}
+
+/* ==========================================================================
+   Reset & Base
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+}
+
+html {
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+html[lang="ko"] {
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+body {
+  position: relative;
+  min-height: 100svh;
+  background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg) 100%);
+  overflow-x: hidden;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible {
+  outline: 2.5px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+h1[tabindex="-1"]:focus:not(:focus-visible) {
+  outline: none;
+}
+
+h1[tabindex="-1"]:focus-visible {
+  outline: 2.5px solid var(--focus-ring);
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+
+/* ==========================================================================
+   Page Shell & Top Bar
+   ========================================================================== */
+
+.page {
+  position: relative;
+  z-index: 1;
+  min-height: 100svh;
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding:
+    max(12px, env(safe-area-inset-top))
+    24px
+    max(22px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+  gap: 16px;
+}
+
+.topbar-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+}
+
+.brand-word {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.topbar-sep {
+  width: 1px;
+  height: 14px;
+  background-color: var(--hairline);
+}
+
+.demo-label {
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--ink-muted);
+  letter-spacing: -0.01em;
+}
+
+.lang-toggle {
+  min-height: 48px;
+  min-width: 48px;
+  padding: 0 4px 0 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink-muted);
+  letter-spacing: -0.01em;
+  border-radius: 10px;
+  transition: color 150ms ease, transform 150ms var(--ease-press);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .lang-toggle:hover {
+    color: var(--ink);
+  }
+}
+
+.lang-toggle:active {
+  transform: scale(0.96);
+}
+
+/* ==========================================================================
+   Main Stage (Mobile-first 390x844, scales smoothly to 320 & 360x640)
+   ========================================================================== */
+
+.stage {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 24px;
+  padding-top: 12px;
+}
+
+:root[data-screen="tontv"] .stage,
+:root[data-screen="open"] .stage {
+  display: none;
+}
+
+/* ==========================================================================
+   Object Stage — The Physical Card & Credit Wallet Pocket
+   ========================================================================== */
+
+.object-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  max-width: 342px;
+  margin: auto 0;
+  align-self: center;
+}
+
+.stage-stack {
+  position: relative;
+  width: 100%;
+  /* Reserve clean vertical room for card + pocket settle with zero jump */
+  padding: 20px 0 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Tight chromatic light cast immediately behind the card */
+.card-glow {
+  position: absolute;
+  inset: 8% -4% 4%;
+  border-radius: 36px;
+  background: radial-gradient(
+    ellipse 74% 66% at 50% 54%,
+    var(--light-core) 0%,
+    var(--light-halo) 48%,
+    transparent 76%
+  );
+  filter: blur(20px);
+  pointer-events: none;
+  transform: translate3d(0, 8px, 0);
+  transition: opacity 420ms var(--ease-out);
+  z-index: 0;
+}
+
+/* Soft physical contact + ambient shadow beneath the card (no box cutout) */
+.card-shadow {
+  position: absolute;
+  left: 7%;
+  right: 7%;
+  bottom: 20px;
+  height: 26px;
+  pointer-events: none;
+  z-index: 0;
+  transition: opacity 360ms var(--ease-out);
+}
+
+.card-shadow::before,
+.card-shadow::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+}
+
+/* Tight contact shadow right beneath the card edge */
+.card-shadow::before {
+  inset: 6px 4% 8px;
+  background: rgb(var(--card-shadow-rgb) / 0.34);
+  filter: blur(7px);
+}
+
+/* Broad chromatic studio bounce shadow */
+.card-shadow::after {
+  inset: 4px -2% -10px;
+  background: rgb(var(--card-shadow-rgb) / 0.24);
+  filter: blur(22px);
+}
+
+/* 3D Perspective container for the card */
+.card-scene {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  aspect-ratio: 1011 / 638;
+  perspective: 1100px;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.card-scene:active {
+  cursor: grabbing;
+}
+
+html[data-screen="tap"] .card-scene,
+html[data-state="signing"] .card-scene,
+html[data-state="saved"] .card-scene,
+html[data-screen="wallet"] .card-scene,
+html[data-screen="used"] .card-scene {
+  cursor: default;
+  touch-action: auto;
+}
+
+/* Keep the tucked card strictly inside the pocket's closed bottom */
+html[data-state="saved"] .card-scene,
+html[data-screen="wallet"] .card-scene,
+html[data-screen="used"] .card-scene {
+  clip-path: inset(-100% -20% 24% -20% round 0 0 22px 22px);
+}
+
+.card-body {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  border-radius: var(--card-radius);
+  /* Subtle resting physical poise */
+  transform: rotateX(2.5deg) rotateY(-3deg);
+  will-change: transform;
+}
+
+/* True laminated PVC thickness slices behind the face */
+.card-slice {
+  position: absolute;
+  inset: 0.5px;
+  border-radius: var(--card-radius);
+  pointer-events: none;
+  backface-visibility: hidden;
+}
+
+.card-slice-1 {
+  transform: translateZ(-1.1px);
+  background: var(--card-edge-front);
+}
+
+.card-slice-2 {
+  transform: translateZ(-2.2px);
+  background: var(--card-edge-core);
+}
+
+.card-slice-3 {
+  transform: translateZ(-3.3px);
+  background: var(--card-edge-core);
+}
+
+.card-slice-4 {
+  transform: translateZ(-4.4px);
+  background: var(--card-edge-back);
+}
+
+.card-slice-5 {
+  transform: translateZ(-5.5px);
+  background: var(--card-edge-back);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
+}
+
+.card-face {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--card-radius);
+  overflow: hidden;
+  transform: translateZ(0.2px);
+  background: var(--card-edge-back);
+}
+
+.card-face-back {
+  display: none;
+  background: linear-gradient(155deg, var(--card-back-top) 0%, var(--card-back-bottom) 100%);
+}
+
+html[data-screen="tap"] .card-face-front {
+  display: none;
+}
+
+html[data-screen="tap"] .card-face-back {
+  display: block;
+}
+
+html[data-screen="tap"][data-face="front"] .card-face-front {
+  display: block;
+}
+
+html[data-screen="tap"][data-face="front"] .card-face-back {
+  display: none;
+}
+
+/* Back face, after the print artwork (Tap). Sizes follow the card width. */
+.card-back-surface {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  container-type: inline-size;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9% 5% 5%;
+  box-sizing: border-box;
+  background:
+    linear-gradient(var(--band), var(--band)) 0 0 / 100% 5% no-repeat,
+    repeating-radial-gradient(ellipse at 120% 130%, transparent 0 11px, rgba(17, 22, 36, 0.028) 11px 12px),
+    #fdfdfc;
+  color: #111;
+  font-family: Montserrat, var(--font-ui);
+}
+
+.card-back-copy {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.card-back-copy p {
+  margin: 0;
+}
+
+.card-back-brand {
+  display: flex;
+  align-items: center;
+  gap: 1.6cqw;
+  font: 700 6.4cqw/1 Oswald, var(--font-ui);
+  letter-spacing: 0.01em;
+}
+
+.card-back-brand svg {
+  width: 6.6cqw;
+  height: 6.6cqw;
+}
+
+.card-back-value {
+  font-size: 3.3cqw;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: #5c6270;
+}
+
+.card-back-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 1.5cqw;
+  counter-reset: step;
+}
+
+.card-back-steps li {
+  display: flex;
+  align-items: center;
+  gap: 1.8cqw;
+  font-size: 3.4cqw;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.card-back-steps li::before {
+  counter-increment: step;
+  content: counter(step);
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 4.7cqw;
+  height: 4.7cqw;
+  border-radius: 50%;
+  background: var(--band);
+  color: #fff;
+  font-size: 3cqw;
+  font-weight: 700;
+}
+
+.card-back-no {
+  display: grid;
+  gap: 0.6cqw;
+  font-size: 3.1cqw;
+}
+
+.card-back-no span {
+  font-size: 2.6cqw;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--band);
+}
+
+.card-back-no b {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.scratch-panel {
+  position: relative;
+  flex: none;
+  width: 43cqw;
+  aspect-ratio: 1;
+  border-radius: 3cqw;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgba(17, 22, 36, 0.1);
+  cursor: crosshair;
+}
+
+.scratch-qr {
+  position: absolute;
+  inset: 4%;
+  width: 92%;
+  height: 92%;
+  pointer-events: none;
+}
+
+.scratch-foil {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  touch-action: none;
+  transition: opacity 260ms var(--ease-out);
+}
+
+.scratch-panel.is-revealed .scratch-foil {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.scratch-flakes {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* The phone camera finds the QR */
+.scan-frame {
+  position: absolute;
+  inset: -3%;
+  width: 106%;
+  height: 106%;
+  stroke: #ffc400;
+  stroke-width: 4;
+  stroke-linecap: round;
+  opacity: 0;
+  transform: scale(1.14);
+  pointer-events: none;
+  transition: opacity 160ms var(--ease-out), transform 320ms var(--ease-out);
+}
+
+.scratch-panel.is-scanning .scan-frame {
+  opacity: 1;
+  transform: none;
+}
+
+.scan-pill {
+  display: none;
+}
+
+html[data-screen="tap"] .scan-pill {
+  position: absolute;
+  left: 50%;
+  bottom: -18px;
+  z-index: 5;
+  display: block;
+  margin: 0;
+  padding: 11px 20px;
+  border-radius: 999px;
+  background: #ffc400;
+  color: #111;
+  font-size: 17px;
+  font-weight: 700;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translate(-50%, 8px) scale(0.96);
+  transition: opacity 180ms var(--ease-out), transform 320ms var(--ease-out);
+}
+
+html[data-screen="tap"] .scan-pill.is-on {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+html[data-screen="tap"] .card-serial {
+  visibility: hidden;
+}
+
+#demo-note-tap {
+  text-wrap: balance;
+}
+
+#tap-headline .ep-highlight {
+  white-space: nowrap;
+}
+
+/* Band colours sampled from the print artwork */
+:root { --band: #49538f; }
+:root[data-usd="10"] { --band: #a9782a; }
+:root[data-usd="30"] { --band: #436f3f; }
+:root[data-usd="50"] { --band: #954040; }
+:root[data-usd="500"] { --band: #614786; }
+:root[data-usd="1000"] { --band: #8c6d3f; }
+
+.card-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+/* Interactive travelling specular light across the laminate */
+.card-sheen {
+  position: absolute;
+  inset: -40%;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgba(255, 255, 255, 0.34) 0%,
+    rgba(255, 255, 255, 0.12) 26%,
+    rgba(255, 255, 255, 0) 60%
+  );
+  opacity: 0.42;
+  transform: translate3d(-16%, -18%, 0);
+  mix-blend-mode: soft-light;
+  will-change: transform, opacity;
+}
+
+/* Crisp one-shot arrival light ribbon */
+.card-sweep {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    112deg,
+    rgba(255, 255, 255, 0) 32%,
+    rgba(255, 255, 255, 0.30) 48%,
+    rgba(255, 255, 255, 0.08) 54%,
+    rgba(255, 255, 255, 0) 68%
+  );
+  transform: translateX(-115%);
+  opacity: 0;
+}
+
+/* Fresnel chamfered edge highlight */
+.card-rim {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow:
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.48),
+    inset 1px 0 0.5px rgba(255, 255, 255, 0.22),
+    inset 0 -1.5px 1px rgba(0, 0, 0, 0.24),
+    inset -1px 0 0.5px rgba(0, 0, 0, 0.16);
+}
+
+:root[data-usd="1000"] .card-rim {
+  box-shadow:
+    inset 0 1px 0.75px rgba(247, 214, 120, 0.55),
+    inset 1px 0 0.5px rgba(247, 214, 120, 0.24),
+    inset 0 -1.5px 1px rgba(0, 0, 0, 0.65);
+}
+
+/* Calm neutral outline frame when no card is recognised (?screen=invalid) */
+.unknown-card {
+  display: none;
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  aspect-ratio: 1011 / 638;
+  border-radius: var(--card-radius);
+  border: 1.5px dashed rgba(20, 25, 35, 0.22);
+  background: rgba(20, 25, 35, 0.025);
+  align-items: center;
+  justify-content: center;
+}
+
+.unknown-card-inner {
+  width: 78px;
+  height: 78px;
+  border-radius: 20px;
+  background: #ffffff;
+  border: 1px solid rgba(20, 25, 35, 0.08);
+  box-shadow:
+    0 1px 2px rgba(17, 22, 36, 0.05),
+    0 10px 24px -10px rgba(17, 22, 36, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink-muted);
+}
+
+html[data-screen="invalid"] .card-scene,
+html[data-screen="invalid"] .card-shadow,
+html[data-screen="invalid"] .card-glow,
+html[data-screen="invalid"] .wallet-back,
+html[data-screen="invalid"] .wallet-pocket,
+html[data-screen="invalid"] .peek-char-wrap,
+html[data-screen="invalid"] .card-serial,
+html[data-screen="tap"] .card-serial {
+  display: none;
+}
+
+html[data-screen="invalid"] .unknown-card {
+  display: flex;
+}
+
+/* ==========================================================================
+   Credit Wallet Pocket & Peeking Character (Closing Beat, Wallet, Used)
+   ========================================================================== */
+
+.wallet-back {
+  position: absolute;
+  left: -10px;
+  right: -10px;
+  bottom: 2px;
+  height: 76%;
+  border-radius: 24px;
+  background: var(--pocket-back);
+  box-shadow:
+    0 22px 46px -14px rgba(0, 0, 0, 0.34),
+    0 6px 14px -4px rgba(0, 0, 0, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.09);
+  z-index: 1;
+  opacity: 0;
+  transform: translate3d(0, 28px, 0) scale(0.96);
+  pointer-events: none;
+  transition:
+    opacity 380ms var(--ease-out),
+    transform 520ms var(--ease-out);
+}
+
+.peek-char-wrap {
+  position: absolute;
+  right: 16px;
+  top: -16px;
+  width: 78px;
+  height: 110px;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate3d(0, 44px, 0) scale(0.88) rotate(4deg);
+  transition:
+    opacity 320ms var(--ease-out),
+    transform 560ms var(--ease-out);
+}
+
+.peek-char {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: bottom center;
+  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.18));
+}
+
+.wallet-pocket {
+  position: absolute;
+  left: -10px;
+  right: -10px;
+  bottom: 2px;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  opacity: 0;
+  transform: translate3d(0, 32px, 0) scale(0.96);
+  pointer-events: none;
+  transition:
+    opacity 380ms var(--ease-out),
+    transform 520ms var(--ease-out);
+}
+
+.wallet-lip-svg {
+  display: block;
+  width: 100%;
+  height: 26px;
+  margin-bottom: -1px;
+}
+
+.wallet-lip-fill {
+  fill: var(--pocket-top);
+}
+
+.wallet-lip-edge {
+  stroke: var(--pocket-edge);
+}
+
+.wallet-body {
+  background: linear-gradient(180deg, var(--pocket-top) 0%, var(--pocket-bottom) 100%);
+  border-radius: 0 0 24px 24px;
+  padding: 10px 22px 24px;
+  min-height: 146px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  box-shadow:
+    inset 1px 0 0 rgba(255, 255, 255, 0.05),
+    inset -1px 0 0 rgba(255, 255, 255, 0.05),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.07);
+}
+
+.wallet-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.wallet-logo {
+  display: block;
+  height: 26px;
+  width: auto;
+}
+
+.wallet-balance {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  color: #f6f8fa;
+}
+
+.wallet-count {
+  font-family: var(--font-display);
+  font-size: clamp(32px, 9vw, 40px);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: #ffffff;
+}
+
+.wallet-unit {
+  font-family: var(--font-ui);
+  font-size: 16px;
+  font-weight: 600;
+  color: #b7c2cc;
+  letter-spacing: -0.01em;
+}
+
+.wallet-used-status {
+  display: none;
+  align-items: center;
+  gap: 9px;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: #e8eef5;
+}
+
+.wallet-used-check {
+  color: var(--pocket-accent);
+  flex: 0 0 auto;
+}
+
+/* Closing beat active state (Saved, Wallet, Used) */
+html[data-state="saved"] .card-shadow,
+html[data-screen="wallet"] .card-shadow,
+html[data-screen="used"] .card-shadow {
+  opacity: 0;
+}
+
+html[data-state="saved"] .wallet-back,
+html[data-state="saved"] .wallet-pocket,
+html[data-screen="wallet"] .wallet-back,
+html[data-screen="wallet"] .wallet-pocket,
+html[data-screen="used"] .wallet-back,
+html[data-screen="used"] .wallet-pocket {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+html[data-screen="used"] .wallet-balance {
+  display: none;
+}
+
+html[data-screen="used"] .wallet-used-status {
+  display: flex;
+}
+
+html[data-screen="used"] .peek-char-wrap {
+  opacity: 0 !important;
+}
+
+html[data-state="saved"] .wallet-pocket.is-seated {
+  animation: pocket-seat 320ms var(--ease-out);
+}
+
+@keyframes pocket-seat {
+  0% { transform: translate3d(0, 0, 0); }
+  38% { transform: translate3d(0, 4px, 0); }
+  100% { transform: translate3d(0, 0, 0); }
+}
+
+html[data-state="saved"] .peek-char-wrap.is-peeking,
+html[data-screen="wallet"] .peek-char-wrap.is-peeking {
+  opacity: 1;
+  transform: translate3d(0, 2px, 0) scale(1) rotate(3deg);
+}
+
+/* Quiet serial plate directly aligned with the card's left edge */
+.card-serial {
+  margin: 10px 0 0 2px;
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.4;
+  letter-spacing: 0.025em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-quiet);
+  transition: opacity 280ms var(--ease-out);
+}
+
+/* ==========================================================================
+   Editorial Action Stage (Left-aligned Toss clarity)
+   ========================================================================== */
+
+.editorial-stage {
+  position: relative;
+  width: 100%;
+  max-width: 400px;
+  margin: 0 auto;
+  padding-bottom: 4px;
+}
+
+.panel {
+  transition:
+    opacity 260ms var(--ease-out),
+    transform 320ms var(--ease-out);
+}
+
+.panel-saved {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transform: translate3d(0, 10px, 0);
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+}
+
+.panel-tap,
+.panel-wallet,
+.panel-used,
+.panel-invalid {
+  display: none;
+}
+
+/* Active panel routing — keeps Recognised <-> Saved exact approved transition */
+html[data-screen="recognised"] .panel-ready,
+html[data-screen="saved"] .panel-ready {
+  display: block;
+}
+
+html[data-screen="recognised"] .panel-saved,
+html[data-screen="saved"] .panel-saved {
+  display: flex;
+}
+
+html[data-state="saved"] .panel-ready {
+  opacity: 0;
+  transform: translate3d(0, -8px, 0);
+  pointer-events: none;
+}
+
+html[data-state="saved"] .panel-saved {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  pointer-events: auto;
+}
+
+html[data-screen="tap"] .panel-ready,
+html[data-screen="tap"] .panel-saved,
+html[data-screen="wallet"] .panel-ready,
+html[data-screen="wallet"] .panel-saved,
+html[data-screen="used"] .panel-ready,
+html[data-screen="used"] .panel-saved,
+html[data-screen="invalid"] .panel-ready,
+html[data-screen="invalid"] .panel-saved {
+  display: none;
+}
+
+html[data-screen="tap"] .panel-tap,
+html[data-screen="wallet"] .panel-wallet,
+html[data-screen="used"] .panel-used,
+html[data-screen="invalid"] .panel-invalid {
+  display: block;
+}
+
+.screen-kicker {
+  margin: 0 0 10px;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--ink-muted);
+}
+
+.spoken-sentence,
+.saved-headline {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: clamp(24px, 6.6vw, 28px);
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: -0.028em;
+  color: var(--ink);
+  text-wrap: pretty;
+}
+
+.sentence-lead {
+  display: block;
+}
+
+.sentence-main {
+  display: block;
+}
+
+html[lang="en"] .sentence-lead,
+html[lang="en"] .sentence-main {
+  display: inline;
+}
+
+.ep-highlight {
+  font-style: normal;
+  color: var(--accent-ink);
+}
+
+.saved-subline {
+  margin: 10px 0 0;
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: -0.015em;
+  color: var(--ink-muted);
+}
+
+/* ==========================================================================
+   Sign-in Action Block — One Primary, Two Quiet Secondaries
+   ========================================================================== */
+
+.action-block {
+  margin-top: 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.wallet-kicker {
+  margin: 0 0 2px;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--ink-muted);
+}
+
+.btn-primary {
+  position: relative;
+  width: 100%;
+  min-height: 58px;
+  padding: 0 20px;
+  border-radius: 16px;
+  background-color: var(--btn-bg);
+  color: var(--btn-fg);
+  box-shadow: var(--btn-shadow);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  transition:
+    background-color 150ms ease,
+    transform 150ms var(--ease-press),
+    opacity 200ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-primary:hover:not(:disabled) {
+    background-color: var(--btn-bg-hover);
+  }
+}
+
+.btn-primary:active:not(:disabled),
+.btn-primary.is-pressed {
+  transform: scale(0.972);
+}
+
+.btn-icon-wrap {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+}
+
+.secondary-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.btn-secondary {
+  position: relative;
+  min-height: 48px;
+  padding: 0 14px;
+  border-radius: 14px;
+  background-color: var(--sec-bg);
+  border: 1px solid var(--sec-border);
+  color: var(--sec-fg);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    transform 150ms var(--ease-press),
+    opacity 200ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-secondary:hover:not(:disabled) {
+    background-color: var(--sec-bg-hover);
+  }
+}
+
+.btn-secondary:active:not(:disabled),
+.btn-secondary.is-pressed {
+  transform: scale(0.972);
+}
+
+.btn-sec-icon {
+  flex: 0 0 auto;
+  color: var(--ink-muted);
+}
+
+/* Signing-in / paying spinner */
+.btn-spinner {
+  display: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2.2px solid currentColor;
+  border-right-color: transparent;
+  flex: 0 0 auto;
+  animation: spin 680ms linear infinite;
+}
+
+.btn-spinner-sm {
+  width: 16px;
+  height: 16px;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.is-loading .btn-icon-wrap,
+.is-loading .btn-sec-icon {
+  display: none;
+}
+
+.is-loading .btn-spinner {
+  display: inline-block;
+}
+
+html[data-state="signing"] button[data-provider]:not(.is-loading) {
+  opacity: 0.42;
+  pointer-events: none;
+}
+
+html[data-state="signing"] button[data-provider].is-loading,
+.btn-primary.is-loading {
+  pointer-events: none;
+}
+
+/* Quiet demo disclaimer */
+.demo-note {
+  margin: 6px 0 0;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.45;
+  letter-spacing: -0.01em;
+  color: var(--ink-quiet);
+}
+
+/* Saved state actions: one primary (Watch on TonTV) + quiet Replay */
+.saved-actions {
+  margin-top: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.flow-actions {
+  margin-top: 26px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.btn-replay {
+  min-height: 48px;
+  padding: 0 20px;
+  border-radius: 14px;
+  background-color: var(--sec-bg);
+  border: 1px solid var(--sec-border);
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease,
+    transform 150ms var(--ease-press);
+}
+
+/* Quiet replay link on Saved screen */
+.btn-replay-quiet {
+  padding: 0 6px 0 2px;
+  border: 0;
+  background-color: transparent;
+  color: var(--ink-muted);
+  font-weight: 600;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-replay:hover {
+    background-color: var(--sec-bg-hover);
+  }
+
+  .btn-replay-quiet:hover {
+    background-color: transparent;
+    color: var(--ink);
+  }
+}
+
+.btn-replay:active {
+  transform: scale(0.972);
+}
+
+/* Quiet demo continuation control on Tap screen (no sign-in button here) */
+.btn-demo-continue {
+  min-height: 48px;
+  padding: 0 18px;
+  border-radius: 14px;
+  background-color: var(--sec-bg);
+  border: 1px solid var(--sec-border);
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  transition:
+    background-color 150ms ease,
+    transform 150ms var(--ease-press);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-demo-continue:hover {
+    background-color: var(--sec-bg-hover);
+  }
+}
+
+.btn-demo-continue:active {
+  transform: scale(0.972);
+}
+
+/* ==========================================================================
+   Wallet Activity Ledger (?screen=wallet)
+   ========================================================================== */
+
+.ledger-block {
+  margin-top: 18px;
+}
+
+.ledger-kicker {
+  margin: 0 0 6px;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--ink-muted);
+}
+
+.ledger-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--hairline);
+}
+
+.ledger-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.ledger-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.ledger-title {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+}
+
+.ledger-sub {
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.35;
+  color: var(--ink-quiet);
+}
+
+.ledger-serial {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  letter-spacing: 0.005em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ledger-amount {
+  flex: 0 0 auto;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: -0.015em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.ledger-amount-add {
+  color: var(--accent-ink);
+}
+
+.ledger-amount-spend {
+  color: var(--ink);
+}
+
+/* ==========================================================================
+   Dark Full-Bleed Player Stage (?screen=tontv & ?screen=open)
+   Mobile: true full-bleed vertical cinema. Desktop: composed theater layout.
+   ========================================================================== */
+
+.player-stage {
+  display: none;
+}
+
+:root[data-screen="tontv"] .page,
+:root[data-screen="open"] .page {
+  padding: 0;
+  max-width: none;
+}
+
+:root[data-screen="tontv"] .topbar,
+:root[data-screen="open"] .topbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  padding:
+    max(12px, env(safe-area-inset-top))
+    24px
+    8px;
+}
+
+:root[data-screen="tontv"] .brand-word,
+:root[data-screen="open"] .brand-word {
+  color: #ffffff;
+}
+
+:root[data-screen="tontv"] .demo-label,
+:root[data-screen="open"] .demo-label,
+:root[data-screen="tontv"] .lang-toggle,
+:root[data-screen="open"] .lang-toggle {
+  color: rgba(245, 247, 251, 0.78);
+}
+
+:root[data-screen="tontv"] .topbar-sep,
+:root[data-screen="open"] .topbar-sep {
+  background-color: rgba(255, 255, 255, 0.26);
+}
+
+:root[data-screen="tontv"] .player-stage,
+:root[data-screen="open"] .player-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 100svh;
+  width: 100%;
+  background: #08090d;
+  overflow: hidden;
+}
+
+.player-cinema {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  background: #08090d;
+}
+
+.player-frame {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #08090d;
+}
+
+.player-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 22%;
+  opacity: 0;
+  transition: opacity 380ms var(--ease-out);
+}
+
+:root[data-screen="tontv"] .player-video-locked {
+  opacity: 1;
+}
+
+:root[data-screen="open"] .player-video-open {
+  opacity: 1;
+  object-position: center 18%;
+}
+
+/* Deep cinematic scrims (no glass panels) */
+.player-top-scrim {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 156px;
+  pointer-events: none;
+  z-index: 3;
+  background: linear-gradient(
+    to bottom,
+    rgba(6, 7, 11, 0.80) 0%,
+    rgba(6, 7, 11, 0.42) 55%,
+    transparent 100%
+  );
+}
+
+.player-bottom-scrim {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 60%;
+  pointer-events: none;
+  z-index: 3;
+  background: linear-gradient(
+    to top,
+    #07080c 0%,
+    rgba(7, 8, 12, 0.94) 44%,
+    rgba(7, 8, 12, 0.66) 72%,
+    transparent 100%
+  );
+}
+
+.player-hud-top {
+  position: absolute;
+  top: calc(max(12px, env(safe-area-inset-top)) + 54px);
+  left: 24px;
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: rgba(255, 255, 255, 0.90);
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.6);
+}
+
+.player-channel {
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.player-hud-sep {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.56);
+}
+
+.player-ep-status {
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.84);
+}
+
+.player-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  z-index: 6;
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.player-progress-bar {
+  display: block;
+  height: 100%;
+  width: 100%;
+  transform-origin: left center;
+  transform: scaleX(0.92);
+  background: var(--pocket-accent);
+  transition: transform 240ms linear;
+}
+
+.player-editorial {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  max-width: 440px;
+  margin: 0 auto;
+  padding: 20px 24px max(24px, env(safe-area-inset-bottom));
+}
+
+.player-panel {
+  display: none;
+}
+
+:root[data-screen="tontv"] .player-panel-locked,
+:root[data-screen="open"] .player-panel-open {
+  display: block;
+}
+
+.player-balance-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  margin-bottom: 16px;
+  border-radius: 14px;
+  background: #141720;
+  border: 1px solid #262b38;
+}
+
+.player-wallet-logo {
+  display: block;
+  height: 20px;
+  width: auto;
+  flex: 0 0 auto;
+}
+
+.player-balance-text {
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  font-variant-numeric: tabular-nums;
+  color: #f3f6fb;
+}
+
+.player-balance-nums {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+.player-delta {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--pocket-accent);
+  margin-right: 4px;
+  transition: opacity 280ms var(--ease-out), transform 320ms var(--ease-out);
+}
+
+.player-balance-count {
+  font-family: var(--font-display);
+  font-size: 22px;
+  line-height: 1;
+  color: #ffffff;
+}
+
+.player-balance-unit {
+  font-size: 15px;
+  font-weight: 600;
+  color: #b7c0d0;
+}
+
+.player-headline {
+  color: #ffffff;
+}
+
+.player-subline {
+  margin: 8px 0 0;
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.45;
+  letter-spacing: -0.015em;
+  color: #c5cedd;
+}
+
+.player-actions {
+  margin-top: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.player-demo-note {
+  color: #9ba5b8;
+}
+
+/* ==========================================================================
+   Compact Viewports: 320px narrow & 360x640 short mobile
+   ========================================================================== */
+
+@media (max-width: 359px) {
+  .page {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  :root[data-screen="tontv"] .topbar,
+  :root[data-screen="open"] .topbar {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .player-hud-top {
+    left: 16px;
+  }
+
+  .player-editorial {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .card-serial {
+    font-size: 14px;
+    letter-spacing: 0.01em;
+  }
+
+  .spoken-sentence,
+  .saved-headline {
+    font-size: 22px;
+  }
+
+  .btn-primary {
+    min-height: 52px;
+    font-size: 16px;
+  }
+
+  .wallet-count {
+    font-size: 30px;
+  }
+
+  .wallet-body {
+    padding: 8px 18px 18px;
+    min-height: 126px;
+  }
+
+
+
+  .ledger-row {
+    padding: 11px 0;
+  }
+
+  .player-balance-row {
+    padding: 10px 12px;
+  }
+
+  .player-balance-text {
+    font-size: 15px;
+  }
+}
+
+@media (max-height: 700px) and (max-width: 959px) {
+  .page {
+    padding-top: 6px;
+    padding-bottom: 12px;
+  }
+
+  .stage {
+    gap: 10px;
+    padding-top: 2px;
+  }
+
+  .object-stage {
+    max-width: 248px;
+  }
+
+  .stage-stack {
+    padding: 8px 0 14px;
+  }
+
+  .card-serial {
+    margin-top: 4px;
+  }
+
+  .spoken-sentence,
+  .saved-headline {
+    font-size: 21px;
+    line-height: 1.32;
+  }
+
+  .saved-subline,
+  .player-subline {
+    margin-top: 6px;
+    font-size: 16px;
+  }
+
+  .action-block,
+  .flow-actions,
+  .saved-actions {
+    margin-top: 14px;
+    gap: 8px;
+  }
+
+  .ledger-block {
+    margin-top: 8px;
+  }
+
+  .ledger-kicker {
+    margin-bottom: 4px;
+  }
+
+  .ledger-row {
+    padding: 7px 0;
+  }
+
+  .ledger-sub {
+    font-size: 14px;
+  }
+
+  .ledger-serial {
+    font-size: 12px;
+  }
+
+  html[data-screen="wallet"] .object-stage {
+    max-width: 244px;
+  }
+
+  html[data-screen="wallet"] .card-serial {
+    font-size: 13px;
+    white-space: nowrap;
+  }
+
+  html[data-screen="wallet"] .stage-stack {
+    padding: 4px 0 8px;
+  }
+
+  html[data-screen="wallet"] .wallet-body {
+    min-height: 84px;
+    padding: 4px 16px 12px;
+    gap: 6px;
+  }
+
+  html[data-screen="wallet"] .flow-actions {
+    margin-top: 10px;
+    gap: 6px;
+  }
+
+  html[data-screen="wallet"] .demo-note {
+    margin-top: 2px;
+  }
+
+  .btn-primary {
+    min-height: 50px;
+  }
+
+  .wallet-lip-svg {
+    height: 22px;
+  }
+
+  .wallet-body {
+    min-height: 98px;
+    padding: 6px 18px 14px;
+    gap: 10px;
+  }
+
+  .wallet-count {
+    font-size: 30px;
+  }
+
+  .peek-char-wrap {
+    width: 66px;
+    height: 94px;
+    top: -22px;
+  }
+
+
+  .player-editorial {
+    padding: 12px 20px max(14px, env(safe-area-inset-bottom));
+  }
+
+  .player-balance-row {
+    padding: 9px 14px;
+    margin-bottom: 10px;
+  }
+
+  .player-actions {
+    margin-top: 12px;
+    gap: 6px;
+  }
+
+  .player-hud-top {
+    top: calc(max(6px, env(safe-area-inset-top)) + 48px);
+  }
+}
+
+/* ==========================================================================
+   Desktop Composition (1440x900) — Asymmetric Gallery + Editorial Column
+   ========================================================================== */
+
+@media (min-width: 960px) {
+  .page {
+    padding: 36px 64px 44px;
+  }
+
+  .stage {
+    display: grid;
+    grid-template-columns: minmax(0, 1.24fr) minmax(360px, 430px);
+    align-items: center;
+    gap: clamp(56px, 6.5vw, 108px);
+    padding-top: 0;
+  }
+
+  .object-stage {
+    max-width: 520px;
+    width: 100%;
+    justify-self: center;
+    margin: 0;
+  }
+
+  .stage-stack {
+    padding: 28px 0 32px;
+  }
+
+  .card-body {
+    transform: rotateX(2.5deg) rotateY(4.5deg);
+  }
+
+  .card-shadow {
+    bottom: 24px;
+    height: 36px;
+  }
+
+  .card-serial {
+    margin-top: 16px;
+    font-size: 16px;
+  }
+
+
+
+
+
+
+  .wallet-back {
+    left: -14px;
+    right: -14px;
+    bottom: 2px;
+    height: 76%;
+    border-radius: 30px;
+  }
+
+  .wallet-pocket {
+    left: -14px;
+    right: -14px;
+    bottom: 2px;
+  }
+
+  .wallet-lip-svg {
+    height: 34px;
+  }
+
+  .wallet-body {
+    border-radius: 0 0 30px 30px;
+    padding: 14px 32px 32px;
+    min-height: 214px;
+  }
+
+  .wallet-logo {
+    height: 32px;
+  }
+
+  .wallet-count {
+    font-size: 52px;
+  }
+
+  .wallet-unit {
+    font-size: 18px;
+  }
+
+  .wallet-used-status {
+    font-size: 22px;
+  }
+
+  .peek-char-wrap {
+    right: 22px;
+    top: -26px;
+    width: 112px;
+    height: 158px;
+  }
+
+  html[data-state="saved"] .peek-char-wrap.is-peeking,
+  html[data-screen="wallet"] .peek-char-wrap.is-peeking {
+    transform: translate3d(0, 10px, 0) scale(1) rotate(3deg);
+  }
+
+  .editorial-stage {
+    max-width: 430px;
+    margin: 0;
+  }
+
+  .panel-saved {
+    justify-content: center;
+  }
+
+  .spoken-sentence,
+  .saved-headline {
+    font-size: clamp(32px, 2.7vw, 38px);
+    line-height: 1.32;
+    letter-spacing: -0.03em;
+  }
+
+  .saved-subline,
+  .player-subline {
+    margin-top: 14px;
+    font-size: 18px;
+  }
+
+  .action-block {
+    margin-top: 38px;
+    gap: 12px;
+  }
+
+  .flow-actions,
+  .saved-actions {
+    margin-top: 32px;
+    gap: 12px;
+  }
+
+  .btn-primary {
+    min-height: 60px;
+    font-size: 17px;
+  }
+
+  .btn-secondary {
+    min-height: 52px;
+  }
+
+  .demo-note {
+    margin-top: 10px;
+  }
+
+  /* Composed dark theater layout on 1440x900 desktop */
+  :root[data-screen="tontv"] .page,
+  :root[data-screen="open"] .page {
+    max-width: 1280px;
+    padding: 36px 64px 44px;
+  }
+
+  :root[data-screen="tontv"] .topbar,
+  :root[data-screen="open"] .topbar {
+    position: static;
+    padding: 0;
+  }
+
+  :root[data-screen="tontv"] .player-stage,
+  :root[data-screen="open"] .player-stage {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(360px, 430px);
+    align-items: center;
+    gap: clamp(56px, 6.5vw, 108px);
+    background: transparent;
+    overflow: visible;
+  }
+
+  .player-cinema {
+    position: relative;
+    inset: auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+  }
+
+  .player-frame {
+    height: min(74vh, 668px);
+    width: auto;
+    aspect-ratio: 9 / 16;
+    border-radius: 26px;
+    border: 1px solid #242834;
+    box-shadow:
+      0 2px 6px rgba(0, 0, 0, 0.45),
+      0 28px 64px -16px rgba(0, 0, 0, 0.78);
+  }
+
+  .player-top-scrim {
+    height: 110px;
+  }
+
+  .player-bottom-scrim {
+    height: 22%;
+    background: linear-gradient(
+      to top,
+      rgba(7, 8, 12, 0.72) 0%,
+      transparent 100%
+    );
+  }
+
+  .player-hud-top {
+    top: 20px;
+    left: 20px;
+  }
+
+  .player-editorial {
+    max-width: 430px;
+    margin: 0;
+    padding: 0;
+  }
+
+  .player-balance-row {
+    padding: 16px 20px;
+    margin-bottom: 24px;
+  }
+
+  .player-wallet-logo {
+    height: 24px;
+  }
+
+  .player-balance-count {
+    font-size: 28px;
+  }
+
+  .player-actions {
+    margin-top: 32px;
+    gap: 12px;
+  }
+}
+
+/* ==========================================================================
+   Reduced Motion — Designed still experience (opacity only, no travel)
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .card-body {
+    transform: none !important;
+  }
+
+  .card-sweep,
+  .scratch-flakes {
+    display: none;
+  }
+
+  .card-sheen {
+    transform: translate3d(-12%, -16%, 0) !important;
+  }
+
+  .wallet-back,
+  .wallet-pocket,
+  .peek-char-wrap,
+  .panel,
+  .player-video {
+    transition: opacity 200ms ease;
+    transform: none !important;
+  }
+
+  html[data-state="saved"] .wallet-pocket.is-seated {
+    animation: none;
+  }
+
+  html[data-state="saved"] .card-scene,
+  html[data-screen="wallet"] .card-scene,
+  html[data-screen="used"] .card-scene {
+    transform: translateY(var(--seat)) scale(0.91) !important;
+    clip-path: inset(-100% -20% 24% -20% round 0 0 22px 22px);
+    transition: opacity 200ms ease !important;
+  }
+
+  html[data-state="saved"] .peek-char-wrap.is-peeking,
+  html[data-screen="wallet"] .peek-char-wrap.is-peeking {
+    transform: translate3d(0, 2px, 0) !important;
+  }
+
+  .btn-primary:active,
+  .btn-secondary:active,
+  .btn-replay:active,
+  .btn-demo-continue:active,
+  .lang-toggle:active {
+    transform: none;
+  }
+}
+
+a.btn-primary, a.btn-secondary { text-decoration: none; }
+.ledger-row[hidden] { display: none; }
+/* Inside the side-by-side stage HQ is already on screen. */
+html.is-embedded #link-wallet-hq { display: none; }
+
+/* Headings take focus for screen readers only; they are not controls. */
+h1[tabindex="-1"]:focus-visible { outline: none; }

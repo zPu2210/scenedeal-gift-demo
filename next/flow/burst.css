@@ -1,0 +1,660 @@
+/* ==========================================================================
+   SceneDeal Credit Gift Card: colour, depth and composition.
+   styles.css holds the mechanics; this file holds the look.
+   Two worlds meet: the card's own colour bursts behind it, and a SceneDeal
+   sheet (ink + lime, from the SceneDeal mark) carries every action.
+   ========================================================================== */
+
+:root {
+  --sd-ink: #141913;
+  --sd-ink-2: #20281e;
+  --sd-lime: #d8f293;
+  --sd-paper: #f8f8f6;
+
+  /* $100 cobalt */
+  --burst-in: #d3dcff;
+  --burst-out: #637df2;
+  --burst-deep: #2a45c8;
+  --burst-ink: #14161f;
+  --sheet-r: 34px;
+}
+
+/* The wallet is SceneDeal's, so it looks the same for every card value */
+:root, :root[data-usd] {
+  --seat: -7%; /* how deep the card sits in the wallet */
+  --pocket-top: #222b20;
+  --pocket-bottom: #10150f;
+  --pocket-edge: var(--sd-lime);
+  --pocket-back: #0b0f0a;
+  --pocket-accent: var(--sd-lime);
+}
+
+:root[data-usd="10"] { --burst-in: #fff0b8; --burst-out: #f7b21c; --burst-deep: #b56a00; --burst-ink: #1b1406; }
+:root[data-usd="30"] { --burst-in: #e6f6c4; --burst-out: #74bd57; --burst-deep: #2c6e2c; --burst-ink: #101a0e; }
+:root[data-usd="50"] { --burst-in: #ffd9c9; --burst-out: #f06a5c; --burst-deep: #a3161f; --burst-ink: #1f0d0c; }
+:root[data-usd="500"] { --burst-in: #ecdcff; --burst-out: #a67bec; --burst-deep: #5a22a0; --burst-ink: #190f26; }
+:root[data-usd="1000"] { --burst-in: #8a6420; --burst-out: #17120a; --burst-deep: #7a5410; --burst-ink: #fff3cf; }
+:root[data-screen="invalid"], :root[data-check="unknown"] { --burst-in: #f4f6ee; --burst-out: #b9c3ac; --burst-deep: #5f6c54; --burst-ink: #141913; }
+
+/* ---- the burst ---------------------------------------------------------- */
+
+.burst {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  --cx: 50%;
+  --cy: 36%;
+  background: radial-gradient(circle at var(--cx) var(--cy), var(--burst-in), var(--burst-out) min(92vw, 720px));
+}
+
+.burst-rays {
+  position: absolute;
+  left: var(--cx);
+  top: var(--cy);
+  width: 144vmax;
+  height: 144vmax;
+  margin: -72vmax;
+  background: repeating-conic-gradient(rgb(255 255 255 / 0.34) 0 8.9deg, transparent 9.1deg 17.8deg, rgb(255 255 255 / 0.34) 18deg);
+  -webkit-mask-image: radial-gradient(circle, #000 0, rgb(0 0 0 / 0.62) 46%, rgb(0 0 0 / 0.3) 70%);
+  mask-image: radial-gradient(circle, #000 0, rgb(0 0 0 / 0.62) 46%, rgb(0 0 0 / 0.3) 70%);
+}
+
+:root[data-usd="1000"] .burst-rays {
+  background: repeating-conic-gradient(rgb(255 205 96 / 0.3) 0 8.9deg, transparent 9.1deg 17.8deg, rgb(255 205 96 / 0.3) 18deg);
+}
+
+/* Print halftone, dense at the far corners */
+.burst-dots {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle, var(--burst-deep) 0 2.6px, transparent 3.1px) 0 0 / 13px 13px;
+  opacity: 0.3;
+  -webkit-mask-image: radial-gradient(circle at var(--cx) var(--cy), transparent 44%, #000 118%);
+  mask-image: radial-gradient(circle at var(--cx) var(--cy), transparent 44%, #000 118%);
+}
+
+@keyframes burst-turn { to { transform: rotate(360deg); } }
+
+:root[data-screen="tontv"] .burst,
+:root[data-screen="open"] .burst { display: none; }
+
+/* ---- frame --------------------------------------------------------------- */
+
+body { background: var(--burst-out); }
+:root[data-screen="tontv"] body, :root[data-screen="open"] body { background: #08090d; }
+
+.page { max-width: none; padding: 0; overflow: clip; }
+.topbar { position: relative; z-index: 6; padding: max(8px, env(safe-area-inset-top)) 24px 0; }
+.brand-word, .demo-label, .lang-toggle { color: var(--burst-ink); }
+.demo-label { font-weight: 600; opacity: 0.82; }
+.lang-toggle { font-weight: 700; }
+.topbar-sep { background: var(--burst-ink); opacity: 0.3; }
+.stage { gap: 0; padding: 0; }
+.object-stage { padding: 0 24px; max-width: 390px; }
+.stage-stack { padding: 14px 0 34px; perspective: 900px; }
+
+/* ---- the SceneDeal sheet --------------------------------------------------- */
+
+.editorial-stage, .player-editorial {
+  --ink: var(--sd-paper);
+  --ink-muted: #c3ccbc;
+  --ink-quiet: #aab4a3;
+  --accent-ink: var(--sd-lime);
+  --btn-bg: var(--sd-lime);
+  --btn-bg-hover: #e6fbaf;
+  --btn-fg: var(--sd-ink);
+  --btn-shadow: none;
+  --sec-bg: transparent;
+  --sec-bg-hover: rgb(255 255 255 / 0.08);
+  --sec-border: #66705f;
+  --sec-fg: var(--sd-paper);
+  --hairline: #343d31;
+  --focus-ring: var(--sd-lime);
+}
+
+.editorial-stage {
+  max-width: none;
+  padding: 28px 24px max(22px, env(safe-area-inset-bottom));
+  border-radius: var(--sheet-r) var(--sheet-r) 0 0;
+  background: var(--sd-ink);
+  color: var(--ink);
+  overflow: clip;
+  box-shadow: 0 -18px 44px -14px color-mix(in srgb, var(--burst-deep) 60%, transparent);
+  z-index: 5;
+}
+
+.panel { max-width: 400px; margin-inline: auto; }
+.panel-saved { inset: 28px 24px 22px; }
+.spoken-sentence, .saved-headline { font-size: clamp(25px, 7vw, 29px); font-weight: 750; }
+.action-block { margin-top: 12px; }
+.wallet-kicker { margin-bottom: 8px; font-size: 17px; font-weight: 500; line-height: 1.45; }
+.flow-actions, .saved-actions { margin-top: 20px; }
+.screen-kicker { color: var(--ink-muted); }
+#tap-kicker { display: none; }
+
+#btn-google { --btn-bg: var(--sd-paper); --btn-bg-hover: #fff; }
+#btn-telegram .btn-sec-icon, #btn-email .btn-sec-icon { color: inherit; }
+.secondary-row .btn-secondary { min-height: 54px; border-radius: 16px; }
+.btn-demo-continue { min-height: 54px; padding: 0 22px; border-radius: 16px; color: var(--ink); }
+
+/* ---- hero: the gift, then its value ------------------------------------------ */
+
+.hero { position: relative; z-index: 2; width: 100%; color: var(--burst-ink); }
+.hero p { margin: 0; }
+.hero-gift { display: none; }
+
+.hero-check { display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 750; letter-spacing: -0.02em; }
+.hero-check svg { flex: none; }
+
+.hero .card-serial { margin-top: 4px; font-size: 16px; font-weight: 500; color: var(--burst-ink); letter-spacing: -0.03em; }
+
+.hero-number {
+  display: flex;
+  align-items: baseline;
+  gap: 0.14em;
+  margin-top: 2px !important;
+  font-size: 74px;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+/* Thick printed numerals: each step is one layer of card stock */
+.hero-number b {
+  font: 400 1em/1.1 var(--font-display);
+  letter-spacing: -0.045em;
+  font-variant-numeric: tabular-nums;
+  --e: color-mix(in srgb, var(--burst-deep) 78%, white);
+  text-shadow: 1px 1px 0 var(--e), 2px 2px 0 var(--e), 3px 3px 0 var(--e), 4px 4px 0 var(--e), 5px 5px 0 var(--e), 6px 6px 0 var(--burst-deep);
+}
+
+.hero-number span { font-size: 0.31em; font-weight: 800; letter-spacing: -0.02em; }
+html[lang="en"] .hero-number span { font-family: var(--font-display); font-weight: 400; font-size: 0.26em; letter-spacing: 0; }
+:root[data-usd="500"] .hero-number { font-size: 70px; }
+:root[data-usd="1000"] .hero-number { font-size: 60px; }
+
+html[data-screen="tap"] .hero-value, html[data-screen="check"] .hero-value { display: none; }
+html[data-screen="tap"] .hero-gift, html[data-screen="check"] .hero-gift {
+  display: block;
+  text-align: center;
+  font-size: 37px;
+  font-weight: 850;
+  line-height: 1.2;
+  letter-spacing: -0.045em;
+  --e: color-mix(in srgb, var(--burst-in) 60%, white);
+  text-shadow: 0 1px 0 var(--e), 0 2px 0 var(--e), 0 3px 0 var(--e), 0 10px 20px color-mix(in srgb, var(--burst-deep) 40%, transparent);
+}
+:root[data-usd="1000"][data-screen="tap"] .hero-gift, :root[data-usd="1000"][data-screen="check"] .hero-gift { --e: var(--burst-deep); }
+
+/* The value has landed in the wallet; its room stays so nothing jumps */
+html[data-state="saved"] .hero { opacity: 0; transition: opacity 180ms var(--ease-out); }
+html[data-screen="wallet"] .hero, html[data-screen="used"] .hero, html[data-screen="invalid"] .hero { display: none; }
+
+/* ---- the card in the air ------------------------------------------------------ */
+
+.card-glow { display: none; }
+
+.card-body { transition: rotate 420ms var(--ease-out); }
+html[data-screen="recognised"] .card-body { rotate: -5deg; }
+
+.card-shadow {
+  left: 5%;
+  right: 1%;
+  top: 22%;
+  bottom: 2px;
+  height: auto;
+  rotate: -5deg;
+  border-radius: 26px;
+  background: color-mix(in srgb, var(--burst-deep) 62%, transparent);
+  filter: blur(22px);
+}
+.card-shadow::before, .card-shadow::after { content: none; }
+html[data-screen="tap"] .card-shadow { rotate: none; }
+
+.props { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 260ms var(--ease-out); }
+html[data-screen="recognised"] .props { opacity: 1; }
+html[data-state="saved"] .props { opacity: 0; }
+
+.prop {
+  position: absolute;
+  width: var(--w);
+  filter: drop-shadow(0 12px 12px color-mix(in srgb, var(--burst-deep) 52%, transparent));
+  animation: prop-float 5.4s ease-in-out infinite alternate;
+}
+.prop-1, .prop-2 { z-index: 1; }
+.prop-1 { --w: 46px; --r: -14deg; right: 0; top: -126px; animation-duration: 6.3s; }
+.prop-2 { --w: 44px; --r: 12deg; left: -14px; top: 44px; animation-duration: 7.1s; }
+.prop-3 { --w: 82px; --r: 9deg; right: -20px; bottom: -8px; }
+.prop-4 { --w: 58px; --r: -16deg; left: -32px; bottom: -22px; animation-duration: 4.8s; animation-delay: -2s; }
+.props { z-index: auto; }
+.prop-3, .prop-4 { z-index: 4; }
+
+@keyframes prop-float {
+  from { transform: translateY(5px) rotate(calc(var(--r) - 3deg)); }
+  to { transform: translateY(-7px) rotate(calc(var(--r) + 3deg)); }
+}
+
+.bits { position: absolute; left: 50%; top: 52%; z-index: 0; pointer-events: none; }
+.bits > * { position: absolute; border-radius: 2px; }
+
+/* ---- scratch: the camera frame closes into the SceneDeal mark -------------------- */
+
+.scan-frame { stroke: var(--sd-ink); stroke-width: 5; }
+.scan-play { opacity: 0; transform: scale(0.4); transform-origin: 50% 50%; transition: opacity 120ms linear, transform 360ms cubic-bezier(0.2, 1.5, 0.4, 1); }
+.scan-play circle { fill: var(--sd-ink); stroke: #fff; stroke-width: 3; }
+.scan-play path { fill: var(--sd-lime); stroke: var(--sd-lime); stroke-width: 2.5; stroke-linejoin: round; }
+.scratch-panel.is-matched .scan-play { opacity: 1; transform: none; }
+/* Spoken to screen readers; sighted guests read it in the headline */
+html[data-screen="tap"] .scan-pill { opacity: 0; }
+.scan-beam { position: absolute; left: 2%; right: 2%; top: 0; height: 10%; z-index: 2; opacity: 0; background: linear-gradient(transparent, color-mix(in srgb, var(--sd-lime) 75%, transparent) 80%, #fff); border-bottom: 3px solid #9fd400; pointer-events: none; }
+
+/* ---- the cast ------------------------------------------------------------------------ */
+
+.peek-char-wrap { left: 50%; right: auto; width: 150px; height: 168px; margin-left: -75px; top: -92px; }
+.peek-char { filter: drop-shadow(0 12px 14px color-mix(in srgb, var(--burst-deep) 55%, transparent)); }
+html[data-screen="tap"] .stage-stack { padding-top: 96px; }
+html[data-screen="tap"] .peek-char-wrap { top: 8px; width: 128px; height: 144px; margin-left: -64px; }
+html[data-screen="tap"] .peek-char-wrap.is-peeking { opacity: 1; transform: none; }
+html[data-screen="tap"]:not([data-face]) .peek-char-wrap { transition: opacity 320ms var(--ease-out), translate 160ms ease-out; } /* it rises as the foil comes off, never in steps */
+html[data-screen="tap"][data-face="front"] .peek-char-wrap { opacity: 0; transform: translate3d(0, 60px, 0) scale(0.9); }
+html[data-state="saved"] .peek-char-wrap.is-peeking, html[data-screen="wallet"] .peek-char-wrap.is-peeking { transform: rotate(3deg); }
+html[data-screen="wallet"] .stage-stack { padding-top: 78px; }
+html[data-screen="wallet"] .wallet-back { height: 62%; }
+html[data-screen="wallet"] .peek-char-wrap { top: -16px; width: 128px; height: 144px; margin-left: -10px; }
+
+html[data-state="saved"] .peek-char-wrap { margin-top: -34px; }
+html.is-found .panel-tap .flow-actions, html.is-found #demo-note-tap { visibility: hidden; }
+
+/* ---- Credit Wallet ---------------------------------------------------------------------- */
+
+.sd-mark { width: 30px; height: 30px; flex: none; color: var(--sd-paper); }
+.sd-play { fill: var(--sd-lime); stroke: var(--sd-lime); }
+.wallet-brand { display: inline-flex; align-items: center; gap: 8px; font-size: 18px; letter-spacing: -0.02em; color: var(--sd-paper); white-space: nowrap; }
+.wallet-owner { font-size: 15px; font-weight: 600; color: #b5bfae; }
+.wallet-lip-edge { stroke-width: 2.4; }
+.wallet-body { position: relative; }
+.wallet-body::after { content: ''; position: absolute; inset: 0 9px 9px; border: 1.5px dashed rgb(216 242 147 / 0.36); border-top: 0; border-radius: 0 0 17px 17px; pointer-events: none; }
+.wallet-count { font-size: clamp(38px, 11vw, 46px); color: var(--sd-lime); }
+.wallet-unit { color: var(--sd-paper); }
+.wallet-back, .wallet-pocket { left: -8px; right: -8px; }
+.wallet-back { box-shadow: 0 34px 50px -18px color-mix(in srgb, var(--burst-deep) 80%, black), inset 0 1px 0 rgb(255 255 255 / 0.1); }
+
+.unknown-card { border: 3px dashed color-mix(in srgb, var(--sd-ink) 46%, transparent); background: rgb(255 255 255 / 0.4); }
+.unknown-card-inner { color: var(--sd-ink); }
+
+/* ---- TonTV ---------------------------------------------------------------------------------- */
+
+:root[data-screen="tontv"] .topbar, :root[data-screen="open"] .topbar { padding-bottom: 8px; }
+:root[data-screen="tontv"] .topbar-sep, :root[data-screen="open"] .topbar-sep { opacity: 1; }
+.player-balance-row { background: var(--sd-ink); border-color: #3a4436; }
+.player-balance-row .wallet-brand { font-size: 16px; }
+.player-balance-row .sd-mark { width: 26px; height: 26px; }
+.player-balance-count { color: var(--sd-lime); }
+
+/* A real card was scanned on the holder's own phone: no headquarters link. */
+html.is-real-card #link-wallet-hq { display: none; }
+
+/* ---- choreography stages (motion.js) --------------------------------------------------------------- */
+
+@property --hole { syntax: '<length>'; inherits: false; initial-value: 0px; }
+.flood.is-hole { -webkit-mask-image: radial-gradient(circle at var(--hx) var(--hy), transparent var(--hole), #000 calc(var(--hole) + 1px)); mask-image: radial-gradient(circle at var(--hx) var(--hy), transparent var(--hole), #000 calc(var(--hole) + 1px)); }
+.flood { position: fixed; z-index: 50; border-radius: 50%; visibility: hidden; pointer-events: none; will-change: transform, opacity; }
+.hero-number, .hero-number b { transform-origin: left 12%; } /* it grows away from the serial above it */
+.topbar { position: relative; z-index: 30; } /* the friend falls behind the name, never over it */
+.hero-count { min-width: max-content; }
+.editorial-stage::after { content: ''; position: absolute; inset: calc(100% - 1px) 0 auto; height: 60vh; background: inherit; }
+.editorial-stage { overflow: visible; }
+
+/* The envelope: paper, a card-coloured lining, the SceneDeal seal */
+.env { display: none; position: absolute; left: 24px; right: 24px; bottom: 34px; aspect-ratio: 320 / 206; perspective: 900px; }
+.stage-stack .env { left: 0; right: 0; }
+html[data-screen="tap"][data-face="front"] .env { display: block; }
+html.is-turning[data-screen="tap"][data-face="front"] .env { display: none; } /* the card was already out */
+.env > * { position: absolute; inset: 0; }
+.env-l1 { z-index: 2; } .env-l2 { z-index: 7; } .env-l3 { z-index: 6; } .env-l4 { z-index: 8; cursor: pointer; }
+html[data-face="front"] .card-scene { z-index: 5; }
+html.is-open .env-l2 { z-index: 2; }
+html.is-open .env-l4 { pointer-events: none; }
+.env-back { border-radius: 16px; background: linear-gradient(var(--burst-deep), color-mix(in srgb, var(--burst-deep) 70%, black)); box-shadow: 0 26px 40px -14px color-mix(in srgb, var(--burst-deep) 85%, black); }
+.env-l3 svg { width: 100%; height: 100%; filter: drop-shadow(0 -2px 3px rgb(20 25 19 / 0.16)); }
+.env .env-flap { bottom: auto; height: 58%; transform-origin: top; background: #fff3dc; clip-path: polygon(1.5% 0, 98.5% 0, 100% 6%, 53% 97%, 50% 100%, 47% 97%, 0 6%); }
+.env-seal { position: absolute; width: 19%; left: 40.5%; top: 38%; filter: drop-shadow(0 4px 5px rgb(20 25 19 / 0.4)); }
+.env-hit { transform-origin: 50% 53%; }
+.env .env-message { top: auto; bottom: 12%; margin: 0; text-align: center; font: 400 25px/1.2 Jua, var(--font-ui); color: #2a2418; }
+html.is-wrapped .card-scene { visibility: hidden; }
+html.is-delivering .editorial-stage { transform: translateY(102%); }
+
+/* Nervous while the foil is coming off */
+html.is-tense .peek-char { animation: tremble 110ms linear infinite alternate; }
+@keyframes tremble { from { transform: translateX(-1.6px) rotate(-0.8deg); } to { transform: translateX(1.6px) rotate(0.8deg); } }
+.peek-char { object-position: bottom center; }
+html[data-state="saved"] .peek-char, html[data-screen="wallet"] .peek-char { animation: breathe 2.6s ease-in-out 1.6s infinite alternate; transform-origin: bottom; }
+@keyframes breathe { to { transform: scale(1.02, 0.975) rotate(1.6deg); } }
+
+/* Into the wallet: the old words leave first, and the card is whole until the pocket covers it */
+html[data-state="saved"] .panel-ready { transition-duration: 120ms; }
+html[data-state="saved"] .panel-saved { transition: none; }
+html.is-tucking .card-scene { clip-path: none !important; }
+html[data-state="saved"] .wallet-back, html[data-state="saved"] .wallet-pocket { transition: none; }
+.flying-count { position: fixed; z-index: 40; margin: 0; pointer-events: none; transform-origin: 0 0; white-space: nowrap; font: 400 1em/1.1 var(--font-display); letter-spacing: -0.045em; font-variant-numeric: tabular-nums; text-shadow: 1px 1px 0 var(--burst-deep), 2px 2px 0 var(--burst-deep), 3px 3px 0 var(--burst-deep), 4px 4px 0 var(--burst-deep); }
+.wallet-count { transform-origin: left center; }
+
+/* TonTV */
+.player-dim { position: absolute; inset: 0; z-index: 2; background: rgb(4 6 5 / 0.46); opacity: 0; }
+:root[data-screen="tontv"] .player-dim { opacity: 1; }
+.player-mark { position: absolute; z-index: 5; width: 96px; height: 96px; left: 50%; top: 34%; margin: -48px; opacity: 0; }
+.paid-note { position: absolute; z-index: 6; left: 24px; top: calc(max(12px, env(safe-area-inset-top)) + 88px); margin: 0; padding: 9px 16px; border-radius: 999px; background: var(--sd-lime); color: var(--sd-ink); font-size: 16px; font-weight: 750; opacity: 0; }
+:root[data-screen="open"] .paid-note { opacity: 1; }
+.tv-pal-wrap { clip-path: inset(-460px -24px -8px -400px); position: relative; width: 100%; height: 0; z-index: 2; }
+.tv-pal { position: absolute; right: -6px; bottom: -8px; width: auto; height: 108px; transform-origin: bottom; filter: drop-shadow(0 8px 12px rgb(0 0 0 / 0.5)); }
+.tv-hearts { left: auto; right: 60px; top: auto; bottom: 70px; z-index: 3; }
+.spend-fly { position: absolute; right: 132px; bottom: 4px; font: 400 36px/1 var(--font-display); color: var(--sd-lime); opacity: 0; text-shadow: 0 3px 14px rgb(0 0 0 / 0.7); }
+.player-panel { position: relative; z-index: 1; }
+
+/* ---- real phone browsers: about 660 px of room ------------------------------------------------ */
+
+@media (max-height: 760px) and (max-width: 959px) {
+  .object-stage { max-width: 322px; }
+  .prop-1 { display: none; }
+  .prop-4 { left: -46px; }
+  .hero-check { font-size: 17px; }
+  .hero-number, :root[data-usd="500"] .hero-number { font-size: 62px; }
+  :root[data-usd="1000"] .hero-number { font-size: 54px; }
+  .stage-stack { padding: 6px 0 12px; }
+  .env { bottom: 12px; }
+  .wallet-body { min-height: 100px; padding-top: 4px; gap: 8px; }
+  .editorial-stage { padding-top: 22px; padding-bottom: 14px; }
+  .panel-saved { inset: 22px 24px 14px; }
+  .spoken-sentence, .saved-headline { font-size: 24px; }
+  html[data-screen="wallet"] .object-stage { max-width: 270px; }
+  html[data-screen="wallet"] .stage-stack { padding-top: 70px; }
+  html[data-screen="wallet"] .wallet-brand { font-size: 16px; gap: 6px; }
+  html[data-screen="wallet"] .wallet-owner { font-size: 15px; }
+  html[data-screen="wallet"] .sd-mark { width: 24px; height: 24px; }
+  html[data-screen="wallet"] .peek-char-wrap { width: 100px; height: 112px; top: -14px; }
+  .peek-char-wrap { width: 128px; height: 144px; margin-left: -64px; top: -80px; }
+  html[data-screen="tap"] .hero-gift { font-size: 33px; }
+  html[data-screen="tap"] .stage-stack { padding-top: 78px; }
+  html[data-screen="tap"] .peek-char-wrap { width: 108px; height: 122px; margin-left: -54px; top: 4px; }
+}
+
+@media (max-height: 660px) and (max-width: 959px) {
+  .object-stage { max-width: 286px; }
+  .hero .card-serial { display: none; }
+  .hero-number, :root[data-usd="500"] .hero-number { font-size: 54px; }
+  :root[data-usd="1000"] .hero-number { font-size: 46px; }
+  html[data-screen="wallet"] .object-stage { max-width: 236px; }
+}
+
+/* ---- desktop: burst left, SceneDeal panel right ---------------------------------------------------- */
+
+@media (min-width: 960px) {
+  .burst-rays { animation: burst-turn 160s linear infinite; }
+  .burst { --cx: 29%; --cy: 60%; background: radial-gradient(circle at var(--cx) var(--cy), var(--burst-in), var(--burst-out) 56vw); }
+  :root:not([data-screen="tontv"]):not([data-screen="open"]) .page { display: grid; grid-template: 100svh / minmax(0, 58fr) minmax(430px, 42fr); padding: 0; }
+  :root:not([data-screen="tontv"]):not([data-screen="open"]) .topbar { position: absolute; inset: 0 0 auto; padding: 32px clamp(40px, 7vw, 104px) 0; }
+  :root:is([data-screen="tontv"], [data-screen="open"]) .topbar { position: fixed; inset: 0 0 auto; padding: 32px clamp(40px, 7vw, 104px) 0; }
+  :root:is([data-screen="tontv"], [data-screen="open"]) .page { padding-top: 92px; }
+  :root:not([data-screen="tontv"]):not([data-screen="open"]) .lang-toggle { color: var(--sd-paper); }
+  .stage { grid-column: 1 / -1; grid-template-columns: minmax(0, 58fr) minmax(430px, 42fr); gap: 0; align-items: stretch; }
+  .object-stage { align-self: center; max-width: min(640px, 78vh); padding: 56px 24px 0; }
+  .stage-stack { padding: 26px 0 44px; }
+  .editorial-stage { max-width: none; display: flex; flex-direction: column; justify-content: center; padding: 96px clamp(40px, 7vw, 104px) 64px; border-radius: 44px 0 0 44px; box-shadow: -24px 0 60px -20px color-mix(in srgb, var(--burst-deep) 60%, transparent); }
+  .panel { width: 100%; max-width: 440px; margin: 0; }
+  .panel-saved { inset: 0 clamp(40px, 7vw, 104px); width: auto; }
+  .spoken-sentence, .saved-headline { font-size: clamp(32px, 2.7vw, 40px); }
+  .action-block { margin-top: 14px; }
+  .wallet-kicker { margin-bottom: 18px; font-size: 19px; }
+  .btn-primary { min-height: 62px; font-size: 18px; }
+
+  .hero-check { font-size: 22px; gap: 12px; }
+  .hero-check svg { width: 30px; height: 30px; }
+  .hero .card-serial { font-size: 18px; margin-top: 8px; }
+  .hero-number, :root[data-usd="500"] .hero-number { font-size: clamp(84px, 9vw, 132px); }
+  :root[data-usd="1000"] .hero-number { font-size: clamp(74px, 7.8vw, 114px); }
+  .hero-number b { text-shadow: 1px 1px 0 var(--e), 2px 2px 0 var(--e), 3px 3px 0 var(--e), 4px 4px 0 var(--e), 5px 5px 0 var(--e), 6px 6px 0 var(--e), 7px 7px 0 var(--e), 8px 8px 0 var(--e), 9px 9px 0 var(--burst-deep); }
+  html[data-screen="tap"] .hero-gift { font-size: clamp(46px, 4.6vw, 66px); }
+
+  .card-shadow { bottom: 6px; filter: blur(38px); height: auto; }
+  .prop-1 { --w: 88px; right: 0; top: -232px; }
+  .prop-2 { --w: 80px; left: -52px; top: 24%; }
+  .prop-3 { --w: 158px; right: -62px; bottom: -14px; }
+  .prop-4 { --w: 108px; left: -66px; bottom: -34px; }
+
+  .peek-char-wrap { width: 270px; height: 304px; margin-left: -135px; top: -176px; }
+  html[data-screen="tap"] .stage-stack { padding-top: 150px; }
+  html[data-screen="tap"] .peek-char-wrap { width: 206px; height: 232px; margin-left: -103px; top: 4px; right: auto; }
+  html[data-screen="wallet"] .stage-stack { padding-top: 130px; }
+  html[data-screen="wallet"] .peek-char-wrap { width: 230px; height: 260px; margin-left: 10px; top: -66px; right: auto; }
+  html[data-state="saved"] .peek-char-wrap.is-peeking, html[data-screen="wallet"] .peek-char-wrap.is-peeking { transform: rotate(3deg); }
+  .wallet-brand { font-size: 24px; gap: 12px; }
+  .sd-mark { width: 40px; height: 40px; }
+  .wallet-owner { font-size: 18px; }
+  .wallet-count { font-size: 72px; }
+  .wallet-back, .wallet-pocket { left: -14px; right: -14px; }
+  .wallet-body::after { inset: 0 13px 13px; border-radius: 0 0 20px 20px; }
+  .player-balance-row .wallet-brand { font-size: 18px; }
+  .env { bottom: 44px; }
+  .env .env-message { font-size: 42px; }
+  html.is-delivering .editorial-stage { transform: translateX(102%); }
+  .editorial-stage::after { content: none; }
+  .tv-pal { height: 190px; right: 0; bottom: 4px; }
+  .paid-note { left: 20px; top: 56px; }
+  .spend-fly { font-size: 56px; bottom: 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .burst-rays, .prop, .peek-char { animation: none !important; }
+  .prop { transform: rotate(var(--r)); }
+  .card-body { transition: none; }
+  .scan-play { transition: opacity 120ms linear; transform: none; }
+}
+
+/* Very short desktop windows keep the whole card in view */
+@media (min-width: 960px) and (max-height: 760px) {
+  .hero-number, :root[data-usd="500"] .hero-number { font-size: 78px; }
+  :root[data-usd="1000"] .hero-number { font-size: 68px; }
+  .object-stage { max-width: 66vh; }
+}
+
+/* Long English words and six-digit balances stay inside their shapes */
+.wallet-balance, .wallet-top { white-space: nowrap; }
+@media (max-width: 959px) {
+  html:lang(en) .env .env-message { font-size: 20px; white-space: nowrap; }
+  html:lang(en) .hero-gift { white-space: nowrap; }
+  html:lang(en)[data-screen="tap"] .hero-gift { font-size: 30px; }
+  html:lang(en) .wallet-owner { display: none; }
+  html:lang(en) .wallet-unit { font-size: 15px; letter-spacing: -0.02em; }
+  html[data-usd="500"] .wallet-count, html[data-usd="1000"] .wallet-count { font-size: 36px; }
+}
+@media (max-width: 959px) and (max-height: 760px) {
+  html[data-screen="wallet"][data-usd="500"] .wallet-count, html[data-screen="wallet"][data-usd="1000"] .wallet-count { font-size: 32px; }
+}
+@media (min-width: 960px) { html:lang(en) .env .env-message { font-size: 34px; white-space: nowrap; } }
+
+@media (max-width: 400px) { html:lang(en)[data-usd="500"] .wallet-unit, html:lang(en)[data-usd="1000"] .wallet-unit { font-size: 14px; } html:lang(en)[data-usd="500"] .wallet-count, html:lang(en)[data-usd="1000"] .wallet-count { font-size: 30px !important; } }
+
+/* The guest's phone, held over the QR */
+.scan-phone { position: absolute; z-index: 9; aspect-ratio: 1 / 1.82; opacity: 0; border: 6px solid #0b0f0a; border-radius: 26px; overflow: hidden; pointer-events: none; }
+.scan-phone::after { content: ''; position: absolute; inset: 0; border: 1.5px solid rgb(255 255 255 / 0.34); border-radius: 20px; }
+.stage-stack .scan-phone { max-width: none; }
+.scan-lens { position: absolute; left: 50%; top: calc(var(--q) * 0.3 - 6px); width: calc(var(--q) * 1.1); height: calc(var(--q) * 1.1); translate: -50% calc(var(--q) * -0.05); border-radius: 12px; box-shadow: 0 0 0 600px rgb(16 21 15 / 0.9); }
+.scan-phone b { position: absolute; left: 0; right: 0; bottom: 12%; display: flex; align-items: center; justify-content: center; gap: 5px; font-size: calc(var(--q) * 0.14); color: var(--sd-paper); }
+.scan-phone .sd-mark { width: 1.5em; height: 1.5em; color: var(--sd-lime); }
+
+/* The last foil tears away across the QR */
+.scratch-panel.is-revealed .scratch-foil { opacity: 1; transition: none; clip-path: polygon(200% 0, 200% 0, 200% 100%, 100% 100%); animation: foil-off 340ms cubic-bezier(0.4, 0, 0.2, 1); }
+@keyframes foil-off { from { clip-path: polygon(0 0, 200% 0, 200% 100%, -100% 100%); } }
+html:not([data-screen="recognised"]) .props { transition: none; }
+
+/* SceneDeal is the name to remember */
+.topbar-brand .sd-mark, .g-brand .sd-mark { width: 27px; height: 27px; color: inherit; }
+.topbar-brand .sd-mark { color: var(--burst-ink); margin-right: -4px; }
+:root[data-screen="tontv"] .topbar-brand .sd-mark, :root[data-screen="open"] .topbar-brand .sd-mark { color: #fff; }
+.brand-word { font-size: 20px; font-weight: 800; letter-spacing: -0.03em; }
+.wallet-owner { color: var(--sd-paper); font-size: 16px; font-weight: 750; }
+#wallet-headline em { display: inline-block; }
+.ledger-serial { color: #c3ccbc; overflow: visible; text-overflow: clip; font-size: 15px !important; letter-spacing: -0.03em; }
+@media (min-width: 960px) {
+  .spend-fly { right: 236px; }
+  html:lang(ko) #wallet-headline { font-size: clamp(24px, 2.35vw, 36px); }
+  html:lang(ko) #wallet-headline .sentence-main { white-space: nowrap; }
+}
+@media (min-width: 960px) { .scan-phone b { bottom: 26%; } }
+
+/* Nothing on stage until the script has set it */
+html.is-booting .stage { visibility: hidden; }
+html.is-booting .player-stage * { visibility: hidden !important; } /* black until its words are the right ones */
+.player-frame.is-held { background: #08090d url('../assets/drama/princess-cut.jpg') center 22% / cover; }
+@media (max-width: 959px) { .player-stage { overflow: clip !important; } } /* on a desktop the friend stands above the stage */
+html.is-booting .stage * { visibility: inherit !important; transition: none !important; }
+
+/* ---- card check --------------------------------------------------------------------------------------- */
+html[data-screen="check"] .panel-ready, html[data-screen="check"] .panel-saved { display: none; }
+html[data-screen="check"] .panel-check { display: block; position: relative; opacity: 1; visibility: visible; }
+html:not([data-screen="check"]) .panel-check { display: none; }
+html[data-screen="check"] .stage-stack { padding-top: 26px; }
+html[data-screen="check"] .props, html[data-screen="check"] .peek-char-wrap { visibility: hidden; }
+html[data-screen="check"] .hero-gift { font-size: 31px; }
+html[data-check="unknown"] .card-scene, html[data-check="unknown"] .card-shadow, html[data-check="unknown"] .hero-gift { display: none; }
+html[data-check="unknown"] .unknown-card { display: flex; }
+.panel-check .saved-subline { min-height: 1.5em; font-size: 18px; }
+html[data-check="running"] .panel-check .saved-subline { font-family: var(--font-mono, 'DM Mono', monospace); font-size: 16px; letter-spacing: -0.03em; color: var(--ink-muted); }
+.check-bar { height: 5px; margin-bottom: 18px; border-radius: 5px; background: #343d31; overflow: hidden; }
+.check-bar i { display: block; height: 100%; border-radius: 5px; background: var(--sd-lime); transform: scaleX(0.06); transform-origin: left; transition: transform 620ms cubic-bezier(0.22, 1, 0.36, 1); }
+.check-rows { list-style: none; margin: 14px 0 0; padding: 0; }
+.check-rows li { display: flex; align-items: center; gap: 12px; min-height: 46px; border-top: 1px solid var(--hairline); font-size: 17px; color: var(--ink-muted); }
+.check-rows b { margin-left: auto; font-weight: 700; color: var(--ink); text-align: right; }
+.check-rows i { position: relative; flex: none; width: 24px; height: 24px; border: 2.5px solid #566150; border-radius: 50%; }
+.check-rows .is-now i { border-top-color: var(--sd-lime); animation: spin-check 700ms linear infinite; }
+.check-rows .is-now b, .check-rows .is-skip b { font-weight: 500; color: var(--ink-quiet); }
+.check-rows .is-ok i { border-color: var(--sd-lime); background: var(--sd-lime); }
+.check-rows .is-ok i::after { content: ''; position: absolute; left: 6px; top: 2px; width: 5px; height: 10px; border: solid var(--sd-ink); border-width: 0 2.8px 2.8px 0; transform: rotate(42deg); }
+.check-rows .is-bad i { border-color: var(--bad); background: var(--bad); }
+.check-rows .is-bad i::after { content: '!'; position: absolute; inset: 0; display: grid; place-items: center; font: 900 15px/1 var(--font-ui); color: var(--sd-ink); }
+.check-rows .is-bad b { color: var(--bad); }
+:root { --bad: #ff9a86; }
+:root[data-check="inactive"] { --bad: #ffc861; }
+:root[data-check]:not([data-check="ready"]):not([data-check="running"]) .check-bar i { background: var(--bad); }
+:root[data-check]:not([data-check="ready"]):not([data-check="running"]) #check-headline em { color: var(--bad); }
+@keyframes spin-check { to { transform: rotate(1turn); } }
+html[data-check="running"] .check-rows li:not(.is-ok):not(.is-now) { opacity: 0.6; }
+.panel-check .flow-actions { margin-top: 16px; }
+.panel-check [hidden] { display: none !important; }
+.check-stamp { position: absolute; z-index: 10; right: -6px; bottom: 34px; margin: 0; transform: rotate(-9deg); padding: 10px 22px; border: 5px solid currentColor; border-radius: 16px; background: var(--sd-lime); color: var(--sd-ink); font-size: 30px; font-weight: 900; letter-spacing: -0.03em; white-space: nowrap; opacity: 0; box-shadow: 0 16px 30px -8px rgb(20 25 19 / 0.5); }
+html[data-check="used"] .check-stamp { background: #e7ebe0; }
+html[data-check="used"] #check-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+#check-actions .demo-note { grid-column: 1 / -1; }
+#btn-check-restart { width: 100%; min-height: 58px; margin: 0; padding: 8px 10px; justify-content: center; text-align: center; border: 2px solid var(--sec-border); border-radius: 18px; font-size: 17px; font-weight: 700; color: var(--ink); text-decoration: none; }
+html[data-check="inactive"] .check-stamp, html[data-check="hold"] .check-stamp { background: var(--bad); }
+html[data-check="unknown"] .check-stamp { background: var(--bad); }
+html[data-screen="check"][data-check]:not([data-check="running"]):not([data-check="unknown"]) .check-stamp { opacity: 1; }
+html[data-check="unknown"]:has(#check-actions:not([hidden])) .check-stamp { opacity: 1; }
+html[data-check="used"] .card-scene, html[data-check="hold"] .card-scene, html[data-check="inactive"] .card-scene { filter: saturate(0.35) brightness(0.86); }
+.nfc-rings { position: absolute; left: 50%; top: 56%; z-index: 1; width: 0; height: 0; pointer-events: none; }
+.nfc-rings i { position: absolute; left: -170px; top: -170px; width: 340px; height: 340px; border: 7px solid color-mix(in srgb, var(--burst-in) 55%, white); border-radius: 50%; opacity: 0; }
+.scan-phone.is-tap .scan-lens { display: none; }
+.scan-phone.is-tap { background: #10150f; }
+.scan-phone.is-tap b { inset: 0; bottom: 0; flex-direction: column; gap: 8px; }
+.scan-phone.is-tap .sd-mark { width: 2.6em; height: 2.6em; }
+
+/* ---- the paywall is a sheet over the episode -------------------------------------------------------------- */
+.is-watching .player-editorial { visibility: hidden; }
+:root.is-watching[data-screen="tontv"] .player-dim { opacity: 0; }
+.btn-wallet-quiet { min-height: 54px; border-radius: 16px; width: 100%; }
+#link-tontv { gap: 10px; }
+@media (max-width: 959px) {
+  :root:is([data-screen="tontv"], [data-screen="open"]) .player-editorial { max-width: none; padding-top: 24px; border-radius: var(--sheet-r) var(--sheet-r) 0 0; background: var(--sd-ink); box-shadow: 0 -18px 44px -14px rgb(0 0 0 / 0.7); }
+  :root:is([data-screen="tontv"], [data-screen="open"]) .player-panel { max-width: 400px; margin-inline: auto; }
+  :root:is([data-screen="tontv"], [data-screen="open"]) .player-balance-row { background: #20271e; }
+  :root:is([data-screen="tontv"], [data-screen="open"]) .tv-pal-wrap { max-width: 400px; margin-inline: auto; }
+  .player-editorial::after { content: ''; position: absolute; inset: calc(100% - 1px) 0 auto; height: 40vh; background: inherit; }
+  .player-bottom-scrim { transition: opacity 420ms ease-out; }
+  .is-watching .player-bottom-scrim { opacity: 0.35; }
+}
+@media (min-width: 960px) {
+  html[data-screen="check"] .stage-stack { padding-top: 56px; }
+  html[data-screen="check"] .hero-gift { font-size: clamp(44px, 4.2vw, 60px); }
+  .check-stamp { font-size: 46px; padding: 14px 32px; border-width: 7px; border-radius: 22px; }
+  .check-rows li { min-height: 58px; font-size: 19px; }
+  .nfc-rings i { left: -300px; top: -300px; width: 600px; height: 600px; border-width: 10px; }
+}
+@media (max-height: 700px) and (max-width: 959px) {
+  html[data-screen="check"] .stage-stack { max-width: clamp(170px, (100dvh - 440px) * 1.585, 290px); margin-inline: auto; }
+  html[data-screen="check"] .hero-gift { width: max-content; max-width: none; margin-inline: 50%; translate: -50% 0; white-space: nowrap; }
+  #demo-note-check { display: none; }
+  .check-stamp { font-size: 24px; padding: 7px 16px; border-width: 4px; bottom: 14px; }
+  html[data-screen="check"] .hero-gift { font-size: 27px; }
+  html[data-screen="check"] .stage-stack { padding: 14px 0 16px; }
+  .check-rows li { min-height: 41px; font-size: 16px; }
+  .check-bar { margin-bottom: 12px; }
+}
+
+.player-delta, .player-balance-unit { font-size: 16px; }
+.ledger-sub, #ledger-open-sub { font-size: 16px !important; }
+@media (max-width: 389px) { html:lang(en) .player-delta { display: none; } }
+@media (max-width: 400px) { html:lang(en)[data-usd="500"] .player-delta, html:lang(en)[data-usd="1000"] .player-delta { display: none; } }
+@media (max-height: 450px) { .paid-note, #paid-note { display: none; } }
+@media (max-height: 600px) and (max-width: 959px) { html[data-screen="check"] .check-stamp { font-size: 19px; padding: 5px 12px; right: -14px; bottom: 14px; } html[data-screen="check"] .hero-gift { font-size: 24px; } }
+
+.topbar-brand { color: inherit; text-decoration: none; }
+.open-caption { display: none; }
+@media (max-width: 959px) {
+  .open-caption { display: block; position: absolute; left: 24px; right: 130px; bottom: 100%; margin: 0 0 38px; font-size: 20px; font-weight: 700; color: #fff; text-shadow: 0 1px 2px #000, 0 2px 12px #000; }
+  #panel-open { position: relative; }
+  .open-caption { left: 0; right: 104px; }
+}
+
+#btn-check-next { min-height: 58px; height: 100%; }
+html[data-screen="tap"] .card-scene { touch-action: none; }
+@media (min-width: 960px) and (max-height: 820px) { .tv-pal { height: 102px; } }
+
+/* ---- the next card: for someone, or for me ------------------------------------------------------------ */
+.btn-paper { --btn-bg: var(--sd-paper); --btn-bg-hover: #fff; }
+.next-ask { margin: 14px 0 0; padding-top: 16px; border-top: 1px solid var(--hairline); font-size: 19px; font-weight: 650; letter-spacing: -0.02em; color: var(--ink); }
+.next-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+.next-pick .btn-primary { min-height: 68px; padding-inline: 8px; gap: 8px; font-size: 19px; }
+.next-pick img { flex: none; width: 34px; height: 34px; object-fit: contain; }
+.panel-wallet .flow-actions { margin-top: 12px; }
+.panel-next, html[data-next] .panel-wallet { display: none !important; }
+html[data-next] .panel-next { display: block !important; }
+.panel-next .btn-secondary { width: 100%; min-height: 56px; font-size: 17px; }
+html:lang(ko) #next-headline { white-space: nowrap; }
+.next-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.next-foot > * { width: auto !important; margin: 0 !important; padding-inline: 2px !important; }
+#link-wallet-hq .btn-label, #btn-wallet-restart { white-space: nowrap; }
+#link-wallet-hq { background: none; border-color: transparent; color: var(--ink-muted); text-decoration: underline; text-underline-offset: 5px; text-decoration-color: var(--sec-border); min-height: 46px; }
+.next-card { display: none; position: absolute; inset: 0; width: 100%; height: 100%; border-radius: var(--card-radius); pointer-events: none; filter: drop-shadow(0 -2px 5px rgb(10 12 30 / 0.4)); }
+html[data-next="me"] .next-card { display: block; transform: translate(1.5%, 10%) rotate(1.2deg); }
+html[data-next="me"] .card-scene { clip-path: inset(-900% -90% 24% -90% round 0 0 22px 22px); }
+html[data-next="gift"] .env { display: block; }
+html[data-next="gift"] .env-l4 { pointer-events: none; }
+html[data-next="gift"] .wallet-back, html[data-next="gift"] .wallet-pocket { visibility: hidden; }
+html[data-next="gift"] .card-scene { visibility: hidden; clip-path: none; z-index: 5; }
+html[data-next="gift"].is-filling .card-scene { visibility: visible; }
+html[data-next="gift"] .peek-char-wrap { left: 50%; top: 2px !important; margin-left: -64px !important; }
+html[data-screen="wallet"][data-next="gift"] .peek-char-wrap.is-peeking { transform: none; }
+html[data-next="gift"] .object-stage { max-width: 322px !important; }
+html[data-next="gift"] .stage-stack { padding-top: 92px !important; padding-bottom: 14px !important; }
+html[data-next="gift"] .stage-stack .env { bottom: 14px; }
+@media (max-height: 700px) and (max-width: 959px) { html[data-next="gift"] .object-stage { max-width: 260px !important; } html[data-next="gift"] .peek-char-wrap { margin-left: -50px !important; } html[data-next="gift"] .stage-stack { padding-top: 76px !important; } .next-ask { margin-top: 10px; padding-top: 12px; } .next-pick .btn-primary { min-height: 60px; } }
+@media (min-width: 960px) {
+  html[data-next="gift"] .object-stage { max-width: min(560px, 70vh) !important; }
+  html[data-next="gift"] .stage-stack { padding-top: 180px !important; }
+  html[data-next="gift"] .peek-char-wrap { margin-left: -115px !important; }
+  .next-ask { margin-top: 22px; padding-top: 24px; font-size: 22px; }
+  .next-pick .btn-primary { min-height: 76px; font-size: 20px; }
+}
+@media (min-width: 960px) { html:lang(ko) #next-headline { font-size: clamp(24px, 2.35vw, 36px); } }
+@media (max-height: 660px) and (max-width: 959px) {
+  html:lang(en) .env .env-message { font-size: 20px; } html:lang(en)[data-next="gift"] .env .env-message { font-size: 17px; }
+  html:lang(en)[data-screen="wallet"] .wallet-count { font-size: 32px; } html:lang(en)[data-screen="wallet"] .wallet-unit { font-size: 14px; }
+}
+html[data-next="me"][data-usd="1000"] .wallet-count { letter-spacing: -0.06em; }
+@media (max-width: 959px) { html[data-next="me"][data-usd="1000"] .wallet-count { font-size: 30px; } }
+/* Short desktop windows: the friend is smaller and keeps clear of the language button */
+@media (min-width: 960px) and (max-height: 710px) { .tv-pal { height: 78px; right: 96px; } .spend-fly { right: 206px; } }
+/* Short desktop windows: 50,000 credits and more stay inside the wallet */
+@media (min-width: 960px) and (max-height: 710px) { html:is([data-usd="500"], [data-usd="1000"])[data-screen="wallet"] .wallet-count, html:is([data-usd="500"], [data-usd="1000"])[data-state="saved"] .wallet-count { font-size: 40px; } html:is([data-usd="500"], [data-usd="1000"])[data-screen="wallet"] .wallet-unit { font-size: 15px; } }
+@media (max-height: 660px) and (max-width: 959px) { html:lang(en):is([data-usd="500"], [data-usd="1000"])[data-screen="wallet"] .wallet-count { font-size: 28px; } html:lang(en):is([data-usd="500"], [data-usd="1000"])[data-screen="wallet"] .wallet-unit { font-size: 13px; } }

@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="ko" data-usd="100" data-state="ready" data-screen="recognised">
+<head>
+  <meta charset="utf-8"><meta name="robots" content="noindex, nofollow">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>SceneDeal 기프트카드 · 시연</title>
+  <script>
+    // Before anything is painted: the right colour and an empty stage, so the ending never shows first.
+    (function (h, q) {
+      var s = q.get('screen'), usd = q.get('usd'), m = /^CG-26-H00-(\d{4})-/.exec(q.get('card') || '');
+      if (m) usd = String(+m[1]);
+      if (/^(10|30|50|100|500|1000)$/.test(usd || '')) h.dataset.usd = usd;
+      if (/^(check|tap|saved|tontv|open|wallet|used|invalid)$/.test(s || '')) h.dataset.screen = s;
+      if (q.get('status') === 'unknown') h.dataset.check = 'unknown';
+      h.classList.add('is-booting');
+    })(document.documentElement, new URLSearchParams(location.search));
+  </script>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=DM+Mono:wght@400;500&family=Montserrat:wght@600;700&family=Oswald:wght@700&family=Jua&display=swap" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./burst.css">
+  <meta name="theme-color" content="#141913">
+</head>
+<body>
+  <div class="burst" aria-hidden="true"><i class="burst-rays" id="burst-rays"></i><i class="burst-dots"></i></div>
+
+  <div class="page">
+    <header class="topbar">
+      <a class="topbar-brand" href="../index.html">
+        <svg class="sd-mark" viewBox="0 0 64 64" aria-hidden="true"><path d="M23 14H14V23M41 14H50V23M14 41V50H23M50 41V50H41" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M27 22L43 32L27 42Z" fill="currentColor"/></svg><span class="brand-word">SceneDeal</span>
+        <span class="topbar-sep" aria-hidden="true"></span>
+        <span class="demo-label" id="demo-label">시연</span>
+      </a>
+      <button type="button" class="lang-toggle" id="lang-toggle" aria-label="Switch language to English">
+        English
+      </button>
+    </header>
+
+    <!-- Standard card-lit stage: Tap, Recognised, Saved, Wallet, Already registered, Not recognised -->
+    <main class="stage" id="card-stage">
+      <section class="object-stage" id="object-stage" aria-label="기프트카드">
+        <div class="hero">
+          <p class="hero-gift" id="hero-gift">선물이 도착했어요</p>
+          <div class="hero-value">
+            <p class="hero-check"><svg viewBox="0 0 26 26" width="26" height="26" aria-hidden="true"><circle cx="13" cy="13" r="13" fill="#0c6b3c"/><path d="m7 13.4 4.2 4.2L19 9" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="hero-check">정품 카드로 확인됐어요</span></p>
+            <p class="card-serial" id="card-serial" aria-label="카드 번호">CG-26-H00-0100-01-000001-4</p>
+            <p class="hero-number"><b id="hero-count">10,000</b> <span id="hero-unit">크레딧</span></p>
+          </div>
+        </div>
+        <div class="stage-stack" id="stage-stack">
+          <div class="props" aria-hidden="true">
+            <img class="prop prop-1" data-depth="-9" src="../assets/props/music.webp" alt="">
+            <img class="prop prop-2" data-depth="-12" src="../assets/props/heart.webp" alt="">
+            <img class="prop prop-3" data-depth="22" src="../assets/props/popcorn.webp" alt="">
+            <img class="prop prop-4" data-depth="30" src="../assets/props/phone.webp" alt="">
+          </div>
+          <div class="card-glow" id="card-glow" aria-hidden="true"></div>
+          <div class="card-shadow" id="card-shadow" aria-hidden="true"></div>
+
+          <!-- Pocket back wall (sits behind the card when it slips in) -->
+          <div class="wallet-back" id="wallet-back" aria-hidden="true"></div>
+
+          <!-- Character peeking warmly on the closing beat -->
+          <div class="peek-char-wrap" id="peek-char-wrap" aria-hidden="true">
+            <img
+              class="peek-char"
+              id="peek-char"
+              src="../assets/cast/100-joy.webp"
+              alt=""
+              width="494"
+              height="640"
+              decoding="async"
+            >
+          </div>
+
+          <!-- The gift arrives in an envelope from a friend (sample sender) -->
+          <!-- Four layers that move as one, so the card can rise between the lining and the paper -->
+          <!-- The guest's own phone comes in to read the QR -->
+          <div class="nfc-rings" id="nfc-rings" aria-hidden="true"><i></i><i></i><i></i></div>
+          <p class="check-stamp" id="check-stamp" aria-hidden="true"></p>
+          <div class="scan-phone" id="scan-phone" aria-hidden="true"><i class="scan-lens"></i><b><svg class="sd-mark" viewBox="0 0 64 64" aria-hidden="true"><path d="M23 14H14V23M41 14H50V23M14 41V50H23M50 41V50H41" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M27 22L43 32L27 42Z" fill="currentColor"/></svg>SceneDeal</b></div>
+
+          <div class="env env-l1"><i class="env-back"></i></div>
+          <div class="env env-l2"><i class="env-flap" id="envelope-flap"></i></div>
+          <div class="env env-l3"><svg viewBox="0 0 320 206" preserveAspectRatio="none" aria-hidden="true"><path d="M0 12 160 112 320 12V190a16 16 0 0 1-16 16H16a16 16 0 0 1-16-16Z" fill="#fffaf0"/><path d="M4 203 122 92M316 203 198 92" stroke="#e6d9bf" stroke-width="2" fill="none"/></svg><p class="env-message" id="env-message">이걸로 보고 싶은 거 봐!</p></div>
+          <div class="env env-l4" id="envelope"><i class="env-hit" id="envelope-seal"><svg class="env-seal" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="#141913"/><g transform="translate(6.4 6.4) scale(.8)"><path d="M23 14H14V23M41 14H50V23M14 41V50H23M50 41V50H41" fill="none" stroke="#f8f8f6" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M27 22L43 32L27 42Z" fill="#d8f293" stroke="#d8f293" stroke-width="2" stroke-linejoin="round"/></g></svg></i></div>
+
+          <!-- The single physical card object (front face + simple back face for Tap) -->
+          <div class="card-scene" id="card-scene">
+            <div class="card-body" id="card-body" role="img" aria-label="SceneDeal $100 Credit Gift Card">
+              <span class="card-slice card-slice-5" aria-hidden="true"></span>
+              <span class="card-slice card-slice-4" aria-hidden="true"></span>
+              <span class="card-slice card-slice-3" aria-hidden="true"></span>
+              <span class="card-slice card-slice-2" aria-hidden="true"></span>
+              <span class="card-slice card-slice-1" aria-hidden="true"></span>
+
+              <!-- Approved front face -->
+              <div class="card-face card-face-front">
+                <img
+                  class="card-art"
+                  id="card-art"
+                  src="../assets/card-100.webp"
+                  alt=""
+                  width="1011"
+                  height="638"
+                  draggable="false"
+                  fetchpriority="high"
+                >
+                <div class="card-sheen" id="card-sheen" aria-hidden="true"></div>
+                <div class="card-sweep" id="card-sweep" aria-hidden="true"></div>
+                <div class="card-rim" aria-hidden="true"></div>
+              </div>
+
+              <!-- Back face, after the print artwork: white stock, colour band, steps, one silver panel.
+                   The panel is drawn larger than in print so a finger can scratch it. -->
+              <div class="card-face card-face-back" aria-hidden="true">
+                <div class="card-back-surface" lang="en">
+                  <div class="card-back-copy">
+                    <p class="card-back-brand">
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12"/><rect x="5.6" y="7.6" width="12.8" height="9" rx="1.5" fill="#fff"/><path d="M5.6 10.6h12.8" stroke="#111" stroke-width="1.5"/></svg>
+                      CREDITS
+                    </p>
+                    <p class="card-back-value" id="card-back-value">$100 · 10,000 CREDITS</p>
+                    <ol class="card-back-steps">
+                      <li>Scratch the panel</li>
+                      <li>Scan the QR</li>
+                      <li>Sign in to add credits</li>
+                      <li>Spend in TonTV</li>
+                    </ol>
+                    <p class="card-back-no"><span>CARD NO.</span><b id="card-back-no">CG-26-H00-0100-01-000001-4</b></p>
+                  </div>
+                  <div class="scratch-panel" id="scratch-panel">
+                    <img class="scratch-qr" src="../assets/qr-sample.svg" alt="" draggable="false">
+                    <canvas class="scratch-foil" id="scratch-foil"></canvas>
+                    <i class="scan-beam" id="scan-beam"></i>
+                    <!-- The camera frame closes into the SceneDeal mark -->
+                    <svg class="scan-frame" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+                      <path d="M4 26V12a8 8 0 0 1 8-8h14M74 4h14a8 8 0 0 1 8 8v14M96 74v14a8 8 0 0 1-8 8H74M26 96H12a8 8 0 0 1-8-8V74"/>
+                      <g class="scan-play"><circle cx="50" cy="50" r="21"/><path d="M44 40.5 60 50 44 59.5Z"/></g>
+                    </svg>
+                  </div>
+                  <canvas class="scratch-flakes" id="scratch-flakes"></canvas>
+                </div>
+                <div class="card-sheen card-sheen-back" id="card-sheen-back" aria-hidden="true"></div>
+                <div class="card-rim" aria-hidden="true"></div>
+              </div>
+            </div>
+            <img class="next-card" id="next-card" src="../assets/card-100.webp" alt="" aria-hidden="true">
+          </div>
+
+          <!-- Calm neutral frame for Not recognised (no card art, since no card is known) -->
+          <div class="unknown-card" id="unknown-card" aria-hidden="true">
+            <div class="unknown-card-inner">
+              <svg class="unknown-qr-icon" viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M8 16V10a2 2 0 0 1 2-2h6"/>
+                <path d="M32 8h6a2 2 0 0 1 2 2v6"/>
+                <path d="M40 32v6a2 2 0 0 1-2 2h-6"/>
+                <path d="M16 40h-6a2 2 0 0 1-2-2v-6"/>
+                <path d="M20.5 19.2a3.8 3.8 0 0 1 7.1 1.7c0 2.4-3.6 3.1-3.6 5.6"/>
+                <circle cx="24" cy="31.5" r="1.2" fill="currentColor" stroke="none"/>
+              </svg>
+            </div>
+          </div>
+
+          <!-- SceneDeal Credit Wallet pocket front sleeve -->
+          <div class="wallet-pocket" id="wallet-pocket" aria-hidden="true">
+            <svg class="wallet-lip-svg" viewBox="0 0 360 32" preserveAspectRatio="none" aria-hidden="true">
+              <path class="wallet-lip-fill" d="M0,32 L0,22 Q0,0 22,0 L122,0 C138,0 144,18 180,18 C216,18 222,0 238,0 L338,0 Q360,0 360,22 L360,32 Z" />
+              <path class="wallet-lip-edge" d="M1,22 Q1,1 22,1 L122,1 C138,1 144,19 180,19 C216,19 222,1 238,1 L338,1 Q359,1 359,22" fill="none" stroke-width="1.2" />
+            </svg>
+            <div class="wallet-body">
+              <div class="wallet-top">
+                <span class="wallet-brand"><svg class="sd-mark" viewBox="0 0 64 64" aria-hidden="true"><path d="M23 14H14V23M41 14H50V23M14 41V50H23M50 41V50H41" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path class="sd-play" d="M27 22L43 32L27 42Z" stroke-width="2" stroke-linejoin="round"/></svg><b class="js-wallet-name">크레딧 지갑</b></span>
+                <span class="wallet-owner">SceneDeal</span>
+              </div>
+              <div class="wallet-balance" id="wallet-balance" aria-live="polite">
+                <span class="wallet-count" id="wallet-count">10,000</span>
+                <span class="wallet-unit" id="wallet-unit">크레딧</span>
+              </div>
+              <div class="wallet-used-status" id="wallet-used-status" aria-hidden="true">
+                <svg class="wallet-used-check" viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="10" cy="10" r="8.2"/>
+                  <path d="m6.6 10.2 2.3 2.3 4.6-4.8"/>
+                </svg>
+                <span id="wallet-used-label">등록 완료</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <p class="scan-pill" id="scan-pill" aria-live="polite"></p>
+      </section>
+
+      <section class="editorial-stage" id="editorial-stage">
+        <!-- 0. Card check (?screen=check): runs after an NFC tap or a QR scan -->
+        <div class="panel panel-check" id="panel-check" aria-hidden="true">
+          <div class="check-bar" aria-hidden="true"><i id="check-bar"></i></div>
+          <h1 class="spoken-sentence" id="check-headline" tabindex="-1" aria-live="polite"></h1>
+          <p class="saved-subline" id="check-subline"></p>
+          <ul class="check-rows" id="check-rows"></ul>
+          <div class="flow-actions" id="check-actions">
+            <button type="button" class="btn-primary" id="btn-check-next"><span class="btn-label" id="label-check-next"></span></button>
+            <button type="button" class="btn-replay btn-replay-quiet" id="btn-check-restart"></button>
+            <p class="demo-note" id="demo-note-check"></p>
+          </div>
+        </div>
+
+        <!-- 1. Tap screen (?screen=tap) -->
+        <div class="panel panel-tap" id="panel-tap" aria-hidden="true">
+          <p class="screen-kicker" id="tap-kicker">$100 기프트카드 · 10,000 크레딧</p>
+          <h1 class="spoken-sentence" id="tap-headline" tabindex="-1">
+            <span class="sentence-lead">뒷면 은박을 긁고</span> <span class="sentence-main"><em class="ep-highlight">QR 코드</em>를 스캔해 주세요</span>
+          </h1>
+          <div class="flow-actions">
+            <button type="button" class="btn-demo-continue" id="btn-tap-continue">
+              <span id="label-tap-continue">자동으로 긁기</span>
+            </button>
+            <p class="demo-note" id="demo-note-tap">손가락이나 마우스로 은박을 문질러 주세요. 시연용 QR이에요.</p>
+          </div>
+        </div>
+
+        <!-- 2. Recognised / Sign-in view (default — approved) -->
+        <div class="panel panel-ready" id="panel-ready">
+          <h1 class="spoken-sentence" id="spoken-sentence" tabindex="-1">
+            <span class="sentence-lead">10,000 크레딧으로</span> <span class="sentence-main">숏드라마 <em class="ep-highlight">33화 분량</em>을 볼 수 있어요</span>
+          </h1>
+
+          <div class="action-block" id="action-block">
+            <p class="wallet-kicker" id="wallet-kicker">가입하면 크레딧 지갑에 바로 담겨요</p>
+
+            <button type="button" class="btn-primary" id="btn-google" data-provider="google">
+              <span class="btn-icon-wrap btn-icon-google" aria-hidden="true">
+                <svg viewBox="0 0 18 18" width="16" height="16">
+                  <path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.92c1.7-1.57 2.68-3.88 2.68-6.62z"/>
+                  <path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.92-2.26c-.8.54-1.84.86-3.04.86-2.34 0-4.32-1.58-5.03-3.7H.96v2.33A9 9 0 0 0 9 18z"/>
+                  <path fill="#FBBC05" d="M3.97 10.72a5.4 5.4 0 0 1 0-3.44V4.95H.96a9 9 0 0 0 0 8.1z"/>
+                  <path fill="#EA4335" d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.59A9 9 0 0 0 .96 4.95l3.01 2.33C4.68 5.16 6.66 3.58 9 3.58z"/>
+                </svg>
+              </span>
+              <span class="btn-spinner" aria-hidden="true"></span>
+              <span class="btn-label" id="label-google">Google로 계속하기</span>
+            </button>
+
+            <div class="secondary-row">
+              <button type="button" class="btn-secondary" id="btn-telegram" data-provider="telegram">
+                <svg class="btn-sec-icon" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M18 2.8 2.3 8.9l5.2 2 2 6.1 2.8-3.7 4.4 3.3L18 2.8Z"/>
+                  <path d="M7.5 10.9 14.3 5.7"/>
+                </svg>
+                <span class="btn-spinner btn-spinner-sm" aria-hidden="true"></span>
+                <span class="btn-label" id="label-telegram">Telegram</span>
+              </button>
+
+              <button type="button" class="btn-secondary" id="btn-email" data-provider="email">
+                <svg class="btn-sec-icon" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="2.2" y="4.2" width="15.6" height="11.6" rx="2.2"/>
+                  <path d="m2.8 5.6 7.2 5.2 7.2-5.2"/>
+                </svg>
+                <span class="btn-spinner btn-spinner-sm" aria-hidden="true"></span>
+                <span class="btn-label" id="label-email">이메일</span>
+              </button>
+            </div>
+
+            <p class="demo-note" id="demo-note">시연 화면이에요. 실제 로그인은 진행되지 않아요.</p>
+          </div>
+        </div>
+
+        <!-- 3. Closing beat view (Saved — approved + primary watch on TonTV, quiet replay) -->
+        <div class="panel panel-saved" id="panel-saved" aria-hidden="true">
+          <h1 class="saved-headline" id="saved-headline" tabindex="-1">크레딧 지갑에 담겼어요</h1>
+          <p class="saved-subline" id="saved-subline">지금 바로 숏드라마 <em class="ep-highlight">33화 분량</em>을 볼 수 있어요</p>
+          <div class="saved-actions">
+            <button type="button" class="btn-primary" id="btn-watch-tontv">
+              <svg viewBox="0 0 20 20" width="18" height="18" fill="currentColor" aria-hidden="true">
+                <path d="M6.4 4.4a1 1 0 0 1 1.5-.86l8.4 5.1a1 1 0 0 1 0 1.72l-8.4 5.1a1 1 0 0 1-1.5-.86V4.4Z"/>
+              </svg>
+              <span class="btn-label" id="label-watch-tontv">톤티비에서 보기</span>
+            </button>
+            <button type="button" class="btn-replay btn-replay-quiet" id="btn-replay">
+              <svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4.2 8.2a6.4 6.4 0 1 1 1.4 6.3"/>
+                <path d="M3.8 4.4v4.1h4.1"/>
+              </svg>
+              <span id="label-replay">처음부터 다시 보기</span>
+            </button>
+            <p class="demo-note" id="demo-note-saved">시연 화면이에요. 실제 로그인은 진행되지 않아요.</p>
+          </div>
+        </div>
+
+        <!-- 6. Wallet screen (?screen=wallet) -->
+        <div class="panel panel-wallet" id="panel-wallet" aria-hidden="true">
+          <h1 class="spoken-sentence" id="wallet-headline" tabindex="-1">
+            <span class="sentence-lead">9,700 크레딧으로</span> <span class="sentence-main"><em class="ep-highlight">32화 분량</em>을 더 볼 수 있어요</span>
+          </h1>
+
+          <!-- The last question of the demo: a card is for someone, or for oneself -->
+          <p class="next-ask" id="next-ask"></p>
+          <div class="next-pick">
+            <button type="button" class="btn-primary" id="btn-next-gift"><img src="../assets/props/heart.webp" alt="" width="34" height="34"><span class="btn-label" id="label-next-gift"></span></button>
+            <button type="button" class="btn-primary btn-paper" id="btn-next-me"><img src="../assets/props/popcorn.webp" alt="" width="34" height="34"><span class="btn-label" id="label-next-me"></span></button>
+          </div>
+          <div class="flow-actions">
+            <p class="demo-note" id="demo-note-wallet">시연 화면이에요. 실제 잔액은 저장되지 않아요.</p>
+          </div>
+        </div>
+
+        <!-- 6b. The next card is wrapped for someone, or drops into the same wallet (?screen=wallet&next=gift|me) -->
+        <div class="panel panel-next" id="panel-next" aria-hidden="true">
+          <h1 class="spoken-sentence" id="next-headline" tabindex="-1"></h1>
+          <p class="saved-subline" id="next-subline"></p>
+          <div class="flow-actions">
+            <button type="button" class="btn-secondary" id="btn-next-other"><span class="btn-label" id="label-next-other"></span></button>
+            <div class="next-foot">
+            <button type="button" class="btn-replay btn-replay-quiet" id="btn-wallet-restart">
+              <svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4.2 8.2a6.4 6.4 0 1 1 1.4 6.3"/>
+                <path d="M3.8 4.4v4.1h4.1"/>
+              </svg>
+              <span id="label-wallet-restart">처음부터 다시 보기</span>
+            </button>
+            <a class="btn-secondary" id="link-wallet-hq" href="../hq/index.html">
+              <span class="btn-label" id="label-wallet-hq">파트너용 · 본사 장부 보기</span>
+            </a>
+            </div>
+            <p class="demo-note" id="demo-note-next"></p>
+          </div>
+        </div>
+
+        <!-- 7. Already registered screen (?screen=used) -->
+        <div class="panel panel-used" id="panel-used" aria-hidden="true">
+          <p class="screen-kicker" id="used-kicker">등록 완료된 카드</p>
+          <h1 class="spoken-sentence" id="used-headline" tabindex="-1">
+            <span class="sentence-lead">이 카드는 이미</span> <span class="sentence-main"><em class="ep-highlight">크레딧 지갑</em>에 들어 있어요</span>
+          </h1>
+          <p class="saved-subline" id="used-subline">내 지갑에서 남은 크레딧과 이용 내역을 바로 확인할 수 있어요.</p>
+          <div class="flow-actions">
+            <button type="button" class="btn-primary" id="btn-used-wallet">
+              <span class="btn-label" id="label-used-wallet">내 지갑 열기</span>
+            </button>
+            <p class="demo-note" id="demo-note-used">시연 화면이에요. 실제 계정은 연결되지 않아요.</p>
+          </div>
+        </div>
+
+        <!-- 8. Not recognised screen (?screen=invalid) -->
+        <div class="panel panel-invalid" id="panel-invalid" aria-hidden="true">
+          <p class="screen-kicker" id="invalid-kicker">카드 확인 필요</p>
+          <h1 class="spoken-sentence" id="invalid-headline" tabindex="-1">
+            <span class="sentence-lead">카드 코드를</span> <span class="sentence-main">확인할 수 없어요</span>
+          </h1>
+          <p class="saved-subline" id="invalid-subline">뒷면의 코드를 확인하고 다시 스캔해 주세요.</p>
+          <div class="flow-actions">
+            <button type="button" class="btn-primary" id="btn-invalid-rescan">
+              <span class="btn-label" id="label-invalid-rescan">다시 스캔하기</span>
+            </button>
+            <p class="demo-note" id="demo-note-invalid">시연 화면이에요. 실제 스캔은 진행되지 않아요.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Dark full-bleed player stage: Episode locked (?screen=tontv) & Episode open (?screen=open) -->
+    <main class="player-stage" id="player-stage" aria-hidden="true">
+      <div class="player-cinema">
+        <div class="player-frame" id="player-frame">
+          <video
+            class="player-video player-video-locked"
+            id="player-video-locked"
+            src="../assets/drama/princess-ep1-end.mp4"
+            poster="../assets/drama/princess-start.jpg"
+            muted
+            playsinline
+            preload="auto"
+          ></video>
+          <video
+            class="player-video player-video-open"
+            id="player-video-open"
+            src="../assets/drama/princess-next.mp4"
+            poster="../assets/drama/princess-cut.jpg"
+            muted
+            playsinline
+            preload="auto"
+          ></video>
+
+          <div class="player-top-scrim" aria-hidden="true"></div>
+          <div class="player-bottom-scrim" aria-hidden="true"></div>
+
+          <div class="player-dim" id="player-dim"></div>
+          <svg class="player-mark" id="player-mark" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="#d8f293"/><path d="M40 29 72 50 40 71Z" fill="#141913" stroke="#141913" stroke-width="4" stroke-linejoin="round"/></svg>
+          <div class="player-hud-top">
+            <span class="player-channel" id="player-channel">TonTV</span>
+            <span class="player-hud-sep" aria-hidden="true"></span>
+            <span class="player-ep-status" id="player-ep-status">1화 끝</span>
+          </div>
+          <p class="paid-note" id="paid-note" aria-live="polite">톤티비에 300 크레딧이 결제됐어요</p>
+
+          <div class="player-progress" aria-hidden="true">
+            <span class="player-progress-bar" id="player-progress-bar"></span>
+          </div>
+        </div>
+      </div>
+
+      <section class="player-editorial">
+        <div class="tv-pal-wrap" aria-hidden="true">
+          <img class="tv-pal" id="tv-pal" src="../assets/cast/tv-watch.webp" alt="" width="690" height="560">
+          <b class="spend-fly" id="spend-fly">-300</b>
+        </div>
+        <!-- 4. Episode locked panel (?screen=tontv) -->
+        <div class="player-panel player-panel-locked" id="panel-tontv" aria-hidden="true">
+          <div class="player-balance-row">
+            <span class="wallet-brand"><svg class="sd-mark" viewBox="0 0 64 64" aria-hidden="true"><path d="M23 14H14V23M41 14H50V23M14 41V50H23M50 41V50H41" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path class="sd-play" d="M27 22L43 32L27 42Z" stroke-width="2" stroke-linejoin="round"/></svg><b class="js-wallet-name">크레딧 지갑</b></span>
+            <span class="player-balance-text" id="tontv-balance">보유 10,000 크레딧</span>
+          </div>
+
+          <h1 class="spoken-sentence player-headline" id="tontv-headline" tabindex="-1"></h1>
+          <p class="player-subline" id="tontv-subline"></p>
+
+          <div class="player-actions">
+            <button type="button" class="btn-primary" id="btn-open-episode">
+              <span class="btn-spinner" aria-hidden="true"></span>
+              <span class="btn-label" id="label-open-episode">크레딧으로 결제</span>
+            </button>
+            <p class="demo-note player-demo-note" id="demo-note-tontv">시연 화면이에요. 실제 결제는 진행되지 않아요.</p>
+          </div>
+        </div>
+
+        <!-- 5. Episode open panel (?screen=open) -->
+        <div class="player-panel player-panel-open" id="panel-open" aria-hidden="true">
+          <p class="open-caption" id="open-caption"></p>
+          <div class="player-balance-row player-balance-confirm" aria-live="polite">
+            <span class="wallet-brand"><svg class="sd-mark" viewBox="0 0 64 64" aria-hidden="true"><path d="M23 14H14V23M41 14H50V23M14 41V50H23M50 41V50H41" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path class="sd-play" d="M27 22L43 32L27 42Z" stroke-width="2" stroke-linejoin="round"/></svg><b class="js-wallet-name">크레딧 지갑</b></span>
+            <div class="player-balance-nums">
+              <span class="player-delta" id="open-delta">-300</span>
+              <span class="player-balance-count" id="open-balance-count">9,700</span>
+              <span class="player-balance-unit" id="open-balance-unit">크레딧</span>
+            </div>
+          </div>
+
+          <h1 class="spoken-sentence player-headline" id="open-headline" tabindex="-1">
+            2화가 열렸어요
+          </h1>
+          <p class="player-subline" id="open-subline">남은 크레딧으로 <em class="ep-highlight">32화 분량</em>을 더 볼 수 있어요</p>
+
+          <div class="player-actions">
+            <a class="btn-primary" id="link-tontv" target="_blank" rel="noopener"><svg class="btn-play" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M6 4.2 15.6 10 6 15.8Z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span class="btn-label" id="label-tontv"></span></a>
+            <button type="button" class="btn-secondary btn-wallet-quiet" id="btn-see-wallet">
+              <span class="btn-label" id="label-see-wallet">내 지갑 보기</span>
+            </button>
+            <p class="demo-note player-demo-note" id="demo-note-open">시연 화면이에요. 실제 결제는 진행되지 않아요.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="flood" id="flood" aria-hidden="true"></div>
+
+  <script src="../core/ledger.js" defer></script>
+  <script src="./scratch.js" defer></script>
+  <script src="./motion.js" defer></script>
+  <script src="./app.js" defer></script>
+</body>
+</html>
