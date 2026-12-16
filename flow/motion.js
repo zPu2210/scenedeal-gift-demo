@@ -20,12 +20,12 @@ window.createMotion = ({ el, root, reduced, schedule }) => {
     if (!['both', 'forwards'].includes(options.fill)) a.finished.then(() => running.delete(a), () => running.delete(a));
     return a;
   };
-  const stop = () => { running.forEach((a) => a.cancel()); running.clear(); document.querySelectorAll('.bits, .flying-count').forEach((n) => n.remove()); root.classList.remove('is-wrapped', 'is-delivering', 'is-tense', 'is-tucking'); };
+  const stop = () => { running.forEach((a) => a.cancel()); running.clear(); document.querySelectorAll('.bits, .flying-count').forEach((n) => n.remove()); root.classList.remove('is-wrapped', 'is-delivering', 'is-tense', 'is-tucking', 'is-turning'); };
   const buzz = (p) => { try { if (navigator.vibrate) navigator.vibrate(p); } catch (_) { /* not allowed */ } };
 
   /* Children of a panel follow each other in reading order. */
   const readIn = (panel, delay = 0, step = 70, keep = null) => {
-    const parts = [...panel.querySelectorAll('h1, .screen-kicker, .saved-subline, .player-subline, .wallet-kicker, .ledger-kicker, .check-rows, .btn-primary, .secondary-row, .ledger-row, .player-balance-row, .flow-actions > :not(.btn-primary), .saved-actions > :not(.btn-primary), .demo-note')]
+    const parts = [...panel.querySelectorAll('h1, .screen-kicker, .saved-subline, .player-subline, .wallet-kicker, .ledger-kicker, .check-rows, .btn-primary, .secondary-row, .ledger-row, .player-balance-row, .flow-actions > :not(.btn-primary), .player-actions > :not(.btn-primary), .saved-actions > :not(.btn-primary), .demo-note')]
       .filter((n, i, all) => n !== keep && n.offsetParent && all.indexOf(n) === i);
     parts.forEach((n, i) => play(n, [{ opacity: 0, transform: 'translateY(18px)' }, { opacity: 1, transform: 'none' }], { duration: 460, delay: delay + i * step, easing: OUT }));
   };
@@ -149,6 +149,7 @@ window.createMotion = ({ el, root, reduced, schedule }) => {
     glideSheet(null); readIn(el.panelCheck, 120);
     if (reduced()) return 200;
     play(el.cardScene, [{ transform: 'translateY(-40px) scale(0.9)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 460, easing: OUT });
+    play($('card-shadow'), [{ opacity: 0 }, { opacity: 1 }], { duration: 460, easing: OUT });
     let lead = 260;
     if (show) {
       // No card in hand: a phone comes down and touches the card, as a guest would do it.
@@ -168,15 +169,20 @@ window.createMotion = ({ el, root, reduced, schedule }) => {
     return lead;
   };
   const checkRow = (row) => { buzz(8); play(row.querySelector('i'), [{ transform: 'scale(0.3)' }, { transform: 'none' }], { duration: 320, easing: POP }); play(row.querySelector('b'), [{ opacity: 0, transform: 'translateX(8px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: OUT }); };
-  /* The sheet grew: the stage rides up with it instead of jumping. */
-  const settle = (top) => { const by = top - el.stageStack.getBoundingClientRect().top; if (Math.abs(by) > 2) play(el.stageStack, [{ transform: `translateY(${by}px)` }, { transform: 'none' }], { duration: 560, easing: SHEET }); };
+  /* The sheet changed height: the card and its headline ride with it instead of jumping. */
+  const topOf = (n) => n.getBoundingClientRect().top + (n === el.stageStack ? parseFloat(getComputedStyle(n).paddingTop) : 0); // the padding differs per screen
+  const stageTops = () => [el.stageStack, el.heroGift].map((n) => (n.offsetParent ? topOf(n) : null));
+  const settle = (tops) => [el.stageStack, el.heroGift].forEach((n, i) => {
+    if (tops[i] === null || !n.offsetParent) return;
+    const by = tops[i] - topOf(n); if (Math.abs(by) > 2) play(n, [{ transform: `translateY(${by}px)` }, { transform: 'none' }], { duration: 560, easing: SHEET });
+  });
   const checked = (status) => {
     const good = status === 'ready'; buzz(good ? [14, 40, 24] : [60, 60, 60]);
     [...rings.children].forEach((n) => n.getAnimations().forEach((a) => a.cancel()));
     const unknown = document.querySelector('.unknown-card');
     const card = status === 'unknown' ? unknown : el.cardScene;
-    play(stamp, [{ transform: 'rotate(-26deg) scale(2.6)', opacity: 0, easing: FALL }, { transform: 'rotate(-9deg) scale(0.92)', opacity: 1, offset: 0.55, easing: OUT }, { transform: 'rotate(-9deg)', opacity: 1 }], { duration: 420 });
-    play(card, good ? [{ transform: 'none' }, { transform: 'translateY(7px) scale(0.96)' }, { transform: 'translateY(-4px) scale(1.02)' }, { transform: 'none' }] : [{ transform: 'none' }, { transform: 'translateX(-9px)' }, { transform: 'translateX(8px)' }, { transform: 'translateX(-5px)' }, { transform: 'none' }], { duration: 420, delay: 220 });
+    play(stamp, [{ transform: 'rotate(-26deg) scale(2.6)', opacity: 0, easing: FALL }, { transform: 'rotate(-9deg) scale(0.92)', opacity: 1, offset: 0.55, easing: OUT }, { transform: 'rotate(-9deg)', opacity: 1 }], { duration: 420, delay: 260 });
+    play(card, good ? [{ transform: 'none' }, { transform: 'translateY(7px) scale(0.96)' }, { transform: 'translateY(-4px) scale(1.02)' }, { transform: 'none' }] : [{ transform: 'none' }, { transform: 'translateX(-9px)' }, { transform: 'translateX(8px)' }, { transform: 'translateX(-5px)' }, { transform: 'none' }], { duration: 420, delay: 480 });
     [...$('check-rows').children].slice(-1).forEach(checkRow);
     readIn(el.panelCheck, 60, 50, $('check-rows'));
   };
@@ -335,7 +341,13 @@ window.createMotion = ({ el, root, reduced, schedule }) => {
   };
 
   /* ---- 6. 300 credits open the next episode -------------------------------------------------------------- */
-  const unlock = (love) => {
+  const tvTop = () => document.querySelector('.player-editorial').getBoundingClientRect().top;
+  const unlock = (love, from) => {
+    if (innerWidth < 960) { const by = from - tvTop(); if (Math.abs(by) > 2) play(document.querySelector('.player-editorial'), [{ transform: `translateY(${by}px)` }, { transform: 'none' }], { duration: 560, easing: SHEET }); }
+    // The next episode stays hidden until the 300 credits have left, and its subtitle waits for the flying number.
+    play(el.videoLocked, [{ opacity: 1 }, { opacity: 1 }], { duration: 1280 });
+    play(el.videoOpen, [{ opacity: 0 }, { opacity: 0, offset: 0.7, easing: 'ease-out' }, { opacity: 1 }], { duration: 1280 });
+    play($('open-caption'), [{ opacity: 0 }, { opacity: 1 }], { duration: 360, delay: 1420, easing: OUT });
     const row = document.querySelector('#panel-open .player-balance-row'); const lit = 900;
     play(row, [{ transform: 'none' }, { transform: 'scale(0.975)' }, { transform: 'scale(1.03)' }, { transform: 'none' }], { duration: 460, delay: 220, easing: 'ease-in-out' });
     play($('spend-fly'), [{ transform: 'translateY(30px) scale(0.6)', opacity: 0, easing: OUT }, { transform: 'translateY(-12px) scale(1)', opacity: 1, offset: 0.3 }, { transform: 'translateY(-20px)', opacity: 1, offset: 0.7, easing: 'ease-in' }, { transform: 'translateY(-70px)', opacity: 0 }], { duration: 1050, delay: 330 });
@@ -380,5 +392,5 @@ window.createMotion = ({ el, root, reduced, schedule }) => {
 
   const drift = (nx, ny) => { if (!reduced()) props.forEach((p) => { const d = Number(p.dataset.depth); p.style.translate = `${(nx * d).toFixed(1)}px ${(ny * d).toFixed(1)}px`; }); };
 
-  return { stop, deliver, resetEnvelope, peekNervous, scratchProgress, found, land, tuck, dim, home, checking, checkRow, checked, settle, through, paywall, sheetAway, cinema, unlock, wallet, drift, pose, glideSheet, sheetTop, readIn, clearFlood };
+  return { stop, deliver, resetEnvelope, peekNervous, scratchProgress, found, land, tuck, dim, home, checking, checkRow, checked, settle, stageTops, tvTop, through, paywall, sheetAway, cinema, unlock, wallet, drift, pose, glideSheet, sheetTop, readIn, clearFlood };
 };

@@ -999,7 +999,7 @@
   function startCheck() {
     check.status = checkStatus(); check.done = 0; check.finished = false;
     const finish = () => {
-      const from = motion.sheetTop(); const card = el.stageStack.getBoundingClientRect().top;
+      const from = motion.sheetTop(); const card = motion.stageTops();
       check.done = 3; check.finished = true; renderCheck();
       motion.glideSheet(from); motion.settle(card);
       motion.checked(check.status);
@@ -1026,13 +1026,14 @@
 
   let openEnvelope = null;
   // The card is already in hand after a check: it only turns over.
-  function playTurnOver() {
+  function playTurnOver(sheetFrom, tops) {
     scratch.reset(); motion.resetEnvelope(); motion.pose('wait');
     el.scanPill.textContent = ''; el.btnTapContinue.disabled = false;
     if (prefersReducedMotion()) { scratch.hintStill(); return; }
-    root.dataset.face = 'front'; root.classList.add('is-open');
+    root.dataset.face = 'front'; root.classList.add('is-open', 'is-turning');
+    motion.glideSheet(sheetFrom); motion.settle(tops);
     turnCard(() => { delete root.dataset.face; scratch.reset(); motion.peekNervous(); }, () => scratch.hint());
-    motion.readIn(el.panelTap, 120);
+    motion.readIn(el.panelTap, 0);
   }
   function playTapEntrance() {
     scratch.reset();
@@ -1244,6 +1245,7 @@
   function showScreen(screen, { push = false, replace = false, moveFocus = false, fromSignIn = false, fromPay = false, initial = false, flooded = false, opened = false } = {}) {
     clearScheduled();
     const sheetFrom = root.dataset.screen === 'tontv' || root.dataset.screen === 'open' || initial ? null : motion.sheetTop();
+    const tops = motion.stageTops(); const tvFrom = fromPay ? motion.tvTop() : 0;
     motion.stop();
     root.classList.remove('is-found', 'is-watching');
     delete root.dataset.check;
@@ -1287,7 +1289,7 @@
       el.cardScene.style.transition = '';
       el.cardScene.style.transform = '';
       settleToRest();
-      if (opened) playTurnOver(); else playTapEntrance();
+      if (opened) playTurnOver(sheetFrom, tops); else playTapEntrance();
     } else if (currentScreen === 'recognised') {
       el.walletPocket.classList.remove('is-seated');
       el.peekCharWrap.classList.remove('is-peeking');
@@ -1312,10 +1314,11 @@
       const hook = !initial && flooded;
       startLockedPlayer({ watch: hook });
       el.tvPal.src = '../assets/cast/tv-watch.webp';
+      if (el.tvPal.decode) el.tvPal.decode().catch(() => {}); // ready before it climbs up
       if (!initial) motion.cinema(root.classList.contains('is-watching'));
     } else if (currentScreen === 'open') {
       startOpenPlayer({ fromPay });
-      if (fromPay && !prefersReducedMotion()) motion.unlock(() => { el.tvPal.src = '../assets/cast/tv-love.webp'; });
+      if (fromPay && !prefersReducedMotion()) motion.unlock(() => { el.tvPal.src = '../assets/cast/tv-love.webp'; }, tvFrom);
       else el.tvPal.src = '../assets/cast/tv-love.webp';
       if (fromPay) { /* unlock() moves it */ }
       else if (!initial) playPanelEntrance(el.panelOpen);
