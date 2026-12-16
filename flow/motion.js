@@ -23,13 +23,13 @@ window.createMotion = ({ el, root, reduced, schedule }) => {
   let busyUntil = 0; // a second tap never restarts a move that is already leaving the screen
   const busy = (ms) => { const now = performance.now(); if (now < busyUntil) return true; busyUntil = now + ms; return false; };
   let landCount = null;
-  const stop = () => { busyUntil = 0; landCount = null; running.forEach((a) => a.cancel()); running.clear(); document.querySelectorAll('.bits, .flying-count').forEach((n) => n.remove()); root.classList.remove('is-wrapped', 'is-delivering', 'is-tense', 'is-tucking', 'is-turning'); };
+  const stop = () => { busyUntil = 0; landCount = null; running.forEach((a) => a.cancel()); running.clear(); document.querySelectorAll('.bits, .flying-count').forEach((n) => n.remove()); root.classList.remove('is-wrapped', 'is-delivering', 'is-tense', 'is-tucking', 'is-turning', 'is-filling'); };
   const buzz = (p) => { try { if (navigator.vibrate) navigator.vibrate(p); } catch (_) { /* not allowed */ } };
 
   /* Children of a panel follow each other in reading order. */
   const readIn = (panel, delay = 0, step = 70, keep = null) => {
-    const parts = [...panel.querySelectorAll('h1, .screen-kicker, .saved-subline, .player-subline, .wallet-kicker, .ledger-kicker, .check-rows, .btn-primary, .secondary-row, .ledger-row, .player-balance-row, .flow-actions > :not(.btn-primary), .player-actions > :not(.btn-primary), .saved-actions > :not(.btn-primary), .demo-note')]
-      .filter((n, i, all) => n !== keep && n.offsetParent && all.indexOf(n) === i);
+    const parts = [...panel.querySelectorAll('h1, .screen-kicker, .saved-subline, .next-ask, .player-subline, .wallet-kicker, .ledger-kicker, .check-rows, .btn-primary, .secondary-row, .ledger-row, .player-balance-row, .flow-actions > :not(.btn-primary), .player-actions > :not(.btn-primary), .saved-actions > :not(.btn-primary), .demo-note')]
+      .filter((n, i, all) => ![].concat(keep).includes(n) && n.offsetParent && all.indexOf(n) === i);
     parts.forEach((n, i) => play(n, [{ opacity: 0, transform: 'translateY(18px)' }, { opacity: 1, transform: 'none' }], { duration: 460, delay: delay + i * step, easing: OUT }));
   };
 
@@ -400,8 +400,17 @@ window.createMotion = ({ el, root, reduced, schedule }) => {
       }
       el.tvPal.after(layer); setTimeout(() => layer.remove(), 4400);
     }
-    readIn(el.panelOpen, 1000, 80, row);
+    // The notice stays, and a line says what is happening until the new words arrive.
+    readIn(el.panelOpen, 1000, 80, [row, $('demo-note-open')]);
+    play($('open-status'), [{ opacity: 0 }, { opacity: 1, offset: 0.16 }, { opacity: 1, offset: 0.86 }, { opacity: 0 }], { duration: 1040 });
     play($('paid-note'), [{ transform: 'translateY(-26px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 520, delay: 2000, easing: POP });
+  };
+
+  const reseat = (seated) => {
+    // It may also change size with the screen, so it grows or shrinks from where it was.
+    const p = el.walletPocket.getBoundingClientRect(); const [sx, sy] = centre(el.stageStack); const k = seated.width / p.width;
+    const dx = seated.left + seated.width / 2 - sx - k * (p.left + p.width / 2 - sx); const dy = seated.top + seated.height / 2 - sy - k * (p.top + p.height / 2 - sy);
+    play(el.stageStack, [{ transform: `translate(${dx}px, ${dy}px) scale(${k})` }, { transform: 'none' }], { duration: 560, easing: SHEET });
   };
 
   /* ---- 7. back to the wallet -------------------------------------------------------------------------------- */
@@ -410,12 +419,7 @@ window.createMotion = ({ el, root, reduced, schedule }) => {
     pose('joy');
     el.peekCharWrap.style.translate = '';
     // Coming from a card that already sits in its wallet, the wallet stays; only the words change.
-    if (seated) {
-      // It may also change size with the screen, so it grows or shrinks from where it was.
-      const p = el.walletPocket.getBoundingClientRect(); const [sx, sy] = centre(el.stageStack); const k = seated.width / p.width;
-      const dx = seated.left + seated.width / 2 - sx - k * (p.left + p.width / 2 - sx); const dy = seated.top + seated.height / 2 - sy - k * (p.top + p.height / 2 - sy);
-      play(el.stageStack, [{ transform: `translate(${dx}px, ${dy}px) scale(${k})` }, { transform: 'none' }], { duration: 560, easing: SHEET });
-    }
+    if (seated) reseat(seated);
     else [el.walletPocket, $('wallet-back'), el.cardScene].forEach((n) => {
       const end = n === el.cardScene ? 'translateY(var(--seat)) scale(0.91)' : 'none';
       play(n, [{ transform: n === el.cardScene ? 'translateY(60%) scale(0.86)' : 'translateY(90px) scale(0.94)' }, { transform: end }], { duration: 620, easing: OUT });
@@ -425,14 +429,108 @@ window.createMotion = ({ el, root, reduced, schedule }) => {
     glideSheet(from, 0);
     readIn(el.panelWallet, 110);
     // One last cheer before the demo rests.
-    play(document.querySelector('#wallet-headline em'), [{ transform: 'none' }, { transform: 'scale(1.14)' }, { transform: 'none' }], { duration: 460, delay: 1250, easing: OUT });
+    play(document.querySelector('#wallet-headline em'), [{ transform: 'none' }, { transform: 'scale(1.06)' }, { transform: 'none' }], { duration: 460, delay: 1250, easing: OUT });
     schedule(() => {
       play(el.peekCharWrap, [{ transform: 'rotate(3deg)', easing: 'ease-in' }, { transform: 'scale(1.12, 0.86)', offset: 0.2, easing: OUT }, { transform: 'translateY(-30px) scale(0.95, 1.07) rotate(-4deg)', offset: 0.55, easing: 'ease-in-out' }, { transform: 'rotate(3deg)' }], { duration: 620 });
       burstBits(16, ['#d8f293', '#ffffff']);
     }, 1150);
   };
 
+  /* ---- 8. the next card ------------------------------------------------------------------------------------- */
+  const wrapped = () => root.dataset.next === 'gift';
+  const FRIENDS = ['#ff6f91', '#ffffff', '#d8f293'];
+  /* The sheet goes down, and whatever the next scene does not need goes with it. */
+  const stageAway = (next, then) => {
+    const leave = wrapped() ? envs : next === 'gift' ? [el.walletPocket, $('wallet-back'), el.cardScene] : [];
+    if (busy(270)) return;
+    if (reduced()) { then(); return; }
+    const r = sheetTop(); const wide = r.left > 40; const gone = { duration: 260, easing: 'cubic-bezier(0.4, 0, 0.8, 0.6)', fill: 'both' };
+    play(sheet, [{ transform: 'none' }, { transform: wide ? 'translateX(102%)' : 'translateY(102%)' }], gone);
+    leave.forEach((n) => { const from = getComputedStyle(n).transform; play(n, [{ transform: from }, { transform: `translateY(100vh) ${from === 'none' ? '' : from}` }], gone); });
+    if (leave.length) play(el.peekCharWrap, [{ transform: 'rotate(3deg)' }, { transform: 'translateY(100vh)' }], gone);
+    schedule(then, 265);
+  };
+  const cheer = (colours, n) => { buzz([20, 30, 40]); burstBits(n, colours); };
+
+  /* For someone: the card goes into the same envelope the first one came in. */
+  const wrap = () => {
+    el.peekCharWrap.style.translate = '';
+    if (reduced()) return;
+    root.classList.add('is-filling', 'is-open');
+    const up = -Math.round(el.cardScene.offsetHeight * (innerWidth < 960 ? 0.56 : 0.62));
+    flap.animate([{ transform: 'rotateX(180deg)' }, { transform: 'rotateX(180deg)' }], { duration: 1010, fill: 'both' });
+    seal.animate([{ opacity: 0 }, { opacity: 0 }], { duration: 1500, fill: 'both' });
+    envs.forEach((n) => play(n, [{ transform: 'translateY(64vh) rotate(9deg)' }, { transform: 'none' }], { duration: 560, easing: SHEET }));
+    play(el.cardScene, [
+      { transform: 'translateY(-95vh) rotate(-16deg)', easing: 'cubic-bezier(0.3, 0.1, 0.3, 1)' }, { transform: `translateY(${up}px) rotate(2deg) scale(0.9)`, offset: 0.5, easing: 'ease-in-out' },
+      { transform: `translateY(${up - 8}px) scale(0.9)`, offset: 0.62, easing: MOVE }, { transform: 'translateY(2px) scale(0.9)' },
+    ], { duration: 1000, fill: 'both' });
+    play(el.peekCharWrap, [{ opacity: 0 }, { opacity: 0 }], { duration: 2000 });
+    schedule(() => {
+      buzz(12);
+      const squeeze = [{ transform: 'none' }, { transform: 'scale(1.03, 0.96)', easing: OUT }, { transform: 'none' }];
+      envs.forEach((n) => play(n, squeeze, { duration: 300 }));
+      flap.getAnimations().forEach((a) => a.cancel());
+      flap.animate([{ transform: 'rotateX(180deg)' }, { transform: 'rotateX(0)' }], { duration: 480, easing: 'cubic-bezier(0.4, 0, 0.2, 1)', fill: 'both' });
+    }, 1010);
+    schedule(() => root.classList.remove('is-open'), 1250); // edge-on: the flap comes round to the front
+    schedule(() => root.classList.remove('is-filling'), 1500);
+    schedule(() => {
+      buzz(30);
+      seal.getAnimations().forEach((a) => a.cancel());
+      seal.animate([{ transform: 'translateY(-40px) scale(2.4)', opacity: 0, easing: FALL }, { transform: 'scale(0.9)', opacity: 1, offset: 0.6, easing: OUT }, { transform: 'none', opacity: 1 }], { duration: 340, fill: 'both' });
+    }, 1500);
+    schedule(() => {
+      envs.forEach((n) => play(n, [{ transform: 'none' }, { transform: 'scale(1.05, 0.9)', offset: 0.2, easing: OUT }, { transform: 'translateY(-30px) rotate(-3deg) scale(0.98, 1.04)', offset: 0.52, easing: 'ease-in' }, { transform: 'scale(1.04, 0.94)', offset: 0.8, easing: OUT }, { transform: 'none' }], { duration: 640 }));
+      play(el.peekCharWrap, [{ transform: 'translateY(110px) scale(0.85)', opacity: 1 }, { transform: 'none', opacity: 1 }], { duration: 620, delay: 80, easing: POP });
+      cheer(FRIENDS, innerWidth < 960 ? 26 : 42);
+      hearts();
+    }, 1690);
+    glideSheet(null, 1900); readIn(el.panelNext, 2000);
+  };
+  const hearts = () => {
+    const layer = document.createElement('div'); layer.className = 'bits'; layer.setAttribute('aria-hidden', 'true'); const big = innerWidth < 960 ? 1 : 1.7;
+    for (let i = 0; i < 7; i += 1) {
+      const h = document.createElement('img'); h.src = '../assets/props/heart.webp'; h.alt = ''; h.style.width = `${(26 + (i % 3) * 12) * big}px`; layer.append(h);
+      h.animate([{ transform: 'translate(-50%, 0) scale(0.2)', opacity: 0 }, { opacity: 1, offset: 0.15 }, { opacity: 1, offset: 0.7 }, { transform: `translate(${(-165 + i * 52) * big}px, ${(-190 - (i % 3) * 42) * big}px) rotate(${i % 2 ? 18 : -18}deg) scale(1)`, opacity: 0 }], { duration: 1700, delay: i * 90, easing: 'cubic-bezier(0.2, 0.6, 0.4, 1)', fill: 'both' });
+    }
+    el.stageStack.append(layer); setTimeout(() => layer.remove(), 2700);
+  };
+
+  /* For me: one more card drops into the wallet, and the number grows by it. */
+  const topUp = ({ had, count, seated }) => {
+    const card = $('next-card');
+    if (reduced()) return;
+    const end = getComputedStyle(card).transform; const hit = 620; const late = seated ? 0 : 260;
+    el.walletCount.textContent = had.toLocaleString('en-US');
+    if (seated) reseat(seated);
+    else {
+      // It was away while a gift was wrapped.
+      const below = innerHeight - el.walletPocket.getBoundingClientRect().top + 60; const seat = getComputedStyle(el.cardScene).transform;
+      [el.walletPocket, $('wallet-back'), el.cardScene].forEach((n) => { const at = n === el.cardScene ? seat : 'none'; play(n, [{ transform: `translateY(${below}px) ${at === 'none' ? '' : at}` }, { transform: at }], { duration: 460, easing: SHEET }); });
+    }
+    play(card, [
+      { transform: 'translateY(-95vh) rotate(18deg)', easing: 'cubic-bezier(0.3, 0.1, 0.3, 1)' }, { transform: 'translateY(-74px) rotate(-3deg)', offset: 0.5, easing: 'ease-in-out' },
+      { transform: 'translateY(-82px)', offset: 0.62, easing: 'cubic-bezier(0.6, 0, 0.8, 0.6)' }, { transform: end },
+    ], { duration: 980, delay: late });
+    if (late) play(card, [{ opacity: 0 }, { opacity: 0 }], { duration: late + 40 }); // not while the wallet itself is still rising
+    // The friend ducks to let the card in, then comes up on top of it.
+    const low = `translateY(${Math.round(el.peekCharWrap.offsetHeight * 0.95)}px)`;
+    play(el.peekCharWrap, [{ transform: seated ? 'rotate(3deg)' : low, easing: 'cubic-bezier(0.4, 0, 0.7, 0.4)' }, { transform: low, offset: 0.17 }, { transform: low, offset: 0.63, easing: 'cubic-bezier(0.45, 1.35, 0.6, 1)' }, { transform: 'rotate(3deg)' }], { duration: 1600, delay: late }); // a softer start than POP: a lost frame must not look like a jump
+    if (late) play(el.peekCharWrap, [{ opacity: 0 }, { opacity: 0 }], { duration: 480 }); // the wallet that hides it is still on its way
+    schedule(() => {
+      buzz(30); count(had, had + Number(root.dataset.usd) * 100);
+      [el.walletPocket, $('wallet-back')].forEach((n) => play(n, [{ transform: 'none' }, { transform: 'translateY(9px) scale(1.035, 0.955)', offset: 0.3 }, { transform: 'translateY(-4px) scale(0.99, 1.015)', offset: 0.65 }, { transform: 'none' }], { duration: 420, easing: 'ease-out' }));
+      burstBits(8, FRIENDS);
+    }, 960 + late);
+    schedule(() => {
+      play(el.walletCount, [{ transform: 'none' }, { transform: 'scale(1.05)', offset: 0.4 }, { transform: 'none' }], { duration: 420, easing: OUT });
+      cheer(['#d8f293', '#ffffff', '#ffc83d'], innerWidth < 960 ? 26 : 42);
+    }, 1680 + late);
+    glideSheet(null, 1560 + late); readIn(el.panelNext, 1660 + late);
+  };
+
   const drift = (nx, ny) => { if (!reduced()) props.forEach((p) => { const d = Number(p.dataset.depth); p.style.translate = `${(nx * d).toFixed(1)}px ${(ny * d).toFixed(1)}px`; }); };
 
-  return { stop, deliver, resetEnvelope, peekNervous, scratchProgress, found, land, tuck, dim, home, again, drain, checking, checkRow, checked, settle, stageTops, tvTop, through, paywall, sheetAway, cinema, unlock, wallet, drift, pose, glideSheet, sheetTop, readIn, clearFlood };
+  return { stop, deliver, resetEnvelope, peekNervous, scratchProgress, found, land, tuck, dim, home, again, drain, stageAway, wrap, topUp, checking, checkRow, checked, settle, stageTops, tvTop, through, paywall, sheetAway, cinema, unlock, wallet, drift, pose, glideSheet, sheetTop, readIn, clearFlood };
 };

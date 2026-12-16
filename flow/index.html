@@ -148,6 +148,7 @@
                 <div class="card-rim" aria-hidden="true"></div>
               </div>
             </div>
+            <img class="next-card" id="next-card" src="../assets/card-100.webp" alt="" aria-hidden="true">
           </div>
 
           <!-- Calm neutral frame for Not recognised (no card art, since no card is known) -->
@@ -295,30 +296,24 @@
             <span class="sentence-lead">9,700 크레딧으로</span> <span class="sentence-main"><em class="ep-highlight">32화 분량</em>을 더 볼 수 있어요</span>
           </h1>
 
-          <div class="ledger-block">
-            <p class="ledger-kicker" id="ledger-kicker">최근 내역</p>
-            <ul class="ledger-list" aria-labelledby="ledger-kicker">
-              <li class="ledger-row" id="ledger-open-row">
-                <div class="ledger-meta">
-                  <span class="ledger-title" id="ledger-open-title">TonTV 숏드라마 2화 이용</span>
-                  <span class="ledger-sub" id="ledger-open-sub">방금 전</span>
-                </div>
-                <span class="ledger-amount ledger-amount-spend" id="ledger-open-amount">-300 크레딧</span>
-              </li>
-              <li class="ledger-row">
-                <div class="ledger-meta">
-                  <span class="ledger-title" id="ledger-reg-title">SceneDeal $100 카드 등록</span>
-                  <span class="ledger-sub ledger-serial" id="ledger-reg-serial">CG-26-H00-0100-01-000001-4</span>
-                </div>
-                <span class="ledger-amount ledger-amount-add" id="ledger-reg-amount">+10,000 크레딧</span>
-              </li>
-            </ul>
+          <!-- The last question of the demo: a card is for someone, or for oneself -->
+          <p class="next-ask" id="next-ask"></p>
+          <div class="next-pick">
+            <button type="button" class="btn-primary" id="btn-next-gift"><img src="../assets/props/heart.webp" alt="" width="34" height="34"><span class="btn-label" id="label-next-gift"></span></button>
+            <button type="button" class="btn-primary" id="btn-next-me"><img src="../assets/props/popcorn.webp" alt="" width="34" height="34"><span class="btn-label" id="label-next-me"></span></button>
           </div>
-
           <div class="flow-actions">
-            <a class="btn-secondary" id="link-wallet-hq" href="../hq/index.html">
-              <span class="btn-label" id="label-wallet-hq">파트너용 · 본사 장부 보기</span>
-            </a>
+            <p class="demo-note" id="demo-note-wallet">시연 화면이에요. 실제 잔액은 저장되지 않아요.</p>
+          </div>
+        </div>
+
+        <!-- 6b. The next card is wrapped for someone, or drops into the same wallet (?screen=wallet&next=gift|me) -->
+        <div class="panel panel-next" id="panel-next" aria-hidden="true">
+          <h1 class="spoken-sentence" id="next-headline" tabindex="-1"></h1>
+          <p class="saved-subline" id="next-subline"></p>
+          <div class="flow-actions">
+            <button type="button" class="btn-primary" id="btn-next-other"><span class="btn-label" id="label-next-other"></span></button>
+            <div class="next-foot">
             <button type="button" class="btn-replay btn-replay-quiet" id="btn-wallet-restart">
               <svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M4.2 8.2a6.4 6.4 0 1 1 1.4 6.3"/>
@@ -326,7 +321,11 @@
               </svg>
               <span id="label-wallet-restart">처음부터 다시 보기</span>
             </button>
-            <p class="demo-note" id="demo-note-wallet">시연 화면이에요. 실제 잔액은 저장되지 않아요.</p>
+            <a class="btn-secondary" id="link-wallet-hq" href="../hq/index.html">
+              <span class="btn-label" id="label-wallet-hq">파트너용 · 본사 장부 보기</span>
+            </a>
+            </div>
+            <p class="demo-note" id="demo-note-next"></p>
           </div>
         </div>
 
@@ -439,6 +438,7 @@
             </div>
           </div>
 
+          <p class="open-status" id="open-status" aria-hidden="true"></p>
           <h1 class="spoken-sentence player-headline" id="open-headline" tabindex="-1">
             2화가 열렸어요
           </h1>

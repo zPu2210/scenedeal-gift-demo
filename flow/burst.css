@@ -609,7 +609,75 @@ html[data-check="used"] .card-scene, html[data-check="hold"] .card-scene, html[d
 #btn-check-next { min-height: 58px; height: 100%; }
 html[data-screen="tap"] .card-scene { touch-action: none; }
 @media (min-width: 960px) and (max-height: 820px) { .tv-pal { height: 102px; } }
+
+/* ---- the next card: for someone, or for me ------------------------------------------------------------ */
+.btn-paper { --btn-bg: var(--sd-paper); --btn-bg-hover: #fff; }
+.next-ask { margin: 14px 0 0; padding-top: 16px; border-top: 1px solid var(--hairline); font-size: 19px; font-weight: 650; letter-spacing: -0.02em; color: var(--ink); }
+.next-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+.next-pick .btn-primary { min-height: 68px; padding-inline: 8px; gap: 8px; font-size: 19px; }
+.next-pick img { flex: none; width: 34px; height: 34px; object-fit: contain; }
+.panel-wallet .flow-actions { margin-top: 12px; }
+.panel-next, html[data-next] .panel-wallet { display: none !important; }
+html[data-next] .panel-next { display: block !important; }
+.panel-next .btn-primary { width: 100%; }
+html:lang(ko) #next-headline { white-space: nowrap; }
+.next-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.next-foot > * { width: auto !important; margin: 0 !important; padding-inline: 2px !important; }
+#link-wallet-hq .btn-label, #btn-wallet-restart { white-space: nowrap; }
+#link-wallet-hq { min-height: 48px; padding-inline: 18px !important; border-radius: 14px; }
+.next-card { display: none; position: absolute; inset: 0; width: 100%; height: 100%; border-radius: var(--card-radius); pointer-events: none; filter: drop-shadow(0 -2px 5px rgb(10 12 30 / 0.4)); }
+html[data-next="me"] .next-card { display: block; transform: translate(1.5%, 10%) rotate(1.2deg); }
+html[data-next="me"] .card-scene { clip-path: inset(-900% -90% 24% -90% round 0 0 22px 22px); }
+html[data-next="gift"] .env { display: block; }
+html[data-next="gift"] .env-l4 { pointer-events: none; }
+html[data-next="gift"] .wallet-back, html[data-next="gift"] .wallet-pocket { visibility: hidden; }
+html[data-next="gift"] .card-scene { visibility: hidden; clip-path: none; z-index: 5; }
+html[data-next="gift"].is-filling .card-scene { visibility: visible; }
+html[data-next="gift"] .peek-char-wrap { left: 50%; top: 2px !important; margin-left: -64px !important; }
+html[data-screen="wallet"][data-next="gift"] .peek-char-wrap.is-peeking { transform: none; }
+html[data-next="gift"] .object-stage { max-width: 322px !important; }
+html[data-next="gift"] .stage-stack { padding-top: 92px !important; padding-bottom: 14px !important; }
+html[data-next="gift"] .stage-stack .env { bottom: 14px; }
+@media (max-height: 700px) and (max-width: 959px) { html[data-next="gift"] .object-stage { max-width: 260px !important; } html[data-next="gift"] .peek-char-wrap { margin-left: -50px !important; } html[data-next="gift"] .stage-stack { padding-top: 76px !important; } .next-ask { margin-top: 10px; padding-top: 12px; } .next-pick .btn-primary { min-height: 60px; } }
+@media (min-width: 960px) {
+  html[data-next="gift"] .object-stage { max-width: min(560px, 70vh) !important; }
+  html[data-next="gift"] .stage-stack { padding-top: 180px !important; }
+  html[data-next="gift"] .peek-char-wrap { margin-left: -115px !important; }
+  .next-ask { margin-top: 22px; padding-top: 24px; font-size: 22px; }
+  .next-pick .btn-primary { min-height: 76px; font-size: 20px; }
+}
+@media (min-width: 960px) { html:lang(ko) #next-headline { font-size: clamp(24px, 2.35vw, 36px); } }
+@media (max-height: 660px) and (max-width: 959px) {
+  html:lang(en) .env .env-message { font-size: 20px; } html:lang(en)[data-next="gift"] .env .env-message { font-size: 17px; }
+  html:lang(en)[data-screen="wallet"] .wallet-count { font-size: 32px; } html:lang(en)[data-screen="wallet"] .wallet-unit { font-size: 14px; }
+}
+html[data-next="me"][data-usd="1000"] .wallet-count { letter-spacing: -0.06em; }
+@media (max-width: 959px) { html[data-next="me"][data-usd="1000"] .wallet-count { font-size: 30px; } }
 /* Short desktop windows: the friend is smaller and keeps clear of the language button */
 @media (min-width: 960px) and (max-height: 710px) { .tv-pal { height: 78px; right: 96px; } .spend-fly { right: 206px; } }
 /* Short desktop windows: 50,000 credits and more stay inside the wallet */
 @media (min-width: 960px) and (max-height: 710px) { html:is([data-usd="500"], [data-usd="1000"])[data-screen="wallet"] .wallet-count, html:is([data-usd="500"], [data-usd="1000"])[data-state="saved"] .wallet-count { font-size: 40px; } html:is([data-usd="500"], [data-usd="1000"])[data-screen="wallet"] .wallet-unit { font-size: 15px; } }
+@media (max-height: 660px) and (max-width: 959px) { html:lang(en):is([data-usd="500"], [data-usd="1000"])[data-screen="wallet"] .wallet-count { font-size: 28px; } html:lang(en):is([data-usd="500"], [data-usd="1000"])[data-screen="wallet"] .wallet-unit { font-size: 13px; } }
+
+/* The last question is read from the back of a room */
+@media (min-width: 960px) {
+  html[data-screen="wallet"] .editorial-stage { padding-inline: clamp(44px, 4vw, 84px); }
+  html[data-screen="wallet"] .panel { max-width: 560px; }
+  html:lang(ko) #wallet-headline, html:lang(ko) #next-headline, html:lang(en) #wallet-headline, html:lang(en) #next-headline { font-size: clamp(26px, 2.65vw, 48px); text-wrap: balance; }
+  .next-ask { font-size: clamp(25px, 2.1vw, 34px); }
+  .next-pick .btn-primary { min-height: clamp(84px, 11vh, 108px); font-size: clamp(22px, 1.8vw, 28px); }
+  .next-pick img { width: 42px; height: 42px; }
+  .panel-next .saved-subline { font-size: clamp(20px, 1.6vw, 25px); }
+  .panel-next #btn-next-other { min-height: 72px; font-size: 22px; }
+  .panel-next .btn-replay, #link-wallet-hq { font-size: 18px; }
+  html[data-screen="wallet"] .demo-note { font-size: 18px; }
+}
+@media (max-width: 389px) { .next-pick .btn-primary { font-size: 17px; gap: 5px; } .next-pick img { width: 28px; height: 28px; } }
+.open-status { position: absolute; margin: 18px 0 0; font-size: 20px; font-weight: 650; color: var(--sd-lime); opacity: 0; }
+.btn-demo-continue { border-color: #a9b5a2 !important; color: var(--ink) !important; }
+/* "CREDITS" is wider than 크레딧: keep it inside the pocket on phones. */
+@media (max-width: 959px) and (min-height: 661px) { html:lang(en)[data-screen="wallet"]:is([data-usd="10"], [data-usd="30"], [data-usd="50"], [data-usd="100"]) .wallet-count { font-size: 34px; } html:lang(en)[data-screen="wallet"] .wallet-unit { font-size: 13px; } }
+/* Short screens have a smaller wallet: five digits and the unit still fit. */
+@media (max-width: 959px) and (max-height: 660px) { html[data-screen="wallet"]:is([data-usd="50"], [data-usd="100"]) .wallet-count { font-size: 30px; } html[data-screen="wallet"] .wallet-unit { font-size: 13px; } html:lang(en)[data-screen="wallet"]:is([data-usd="500"], [data-usd="1000"]) .wallet-count { font-size: 26px !important; } }
+@media (min-width: 960px) and (max-height: 710px) { html:lang(en)[data-screen="wallet"]:is([data-usd="50"], [data-usd="100"]) .wallet-count { font-size: 48px; } html:lang(en)[data-screen="wallet"] .wallet-unit { font-size: 15px; } }
+@media (max-width: 959px) and (max-height: 660px) { .wallet-owner { display: none; } }

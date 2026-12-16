@@ -1,0 +1,47 @@
+/* Trial opening: the drama first, the card is the key. Tokens and buttons come from flow/. */
+body.cold { margin: 0; min-height: 100svh; background: #08090d; color: #fff; font-family: var(--font-ui); word-break: keep-all; overflow: clip; }
+html:has(.cold) { overflow: clip; height: 100%; }
+.cold { --ink: var(--sd-paper); --ink-muted: #c3ccbc; --ink-quiet: #aab4a3; --btn-bg: var(--sd-lime); --btn-bg-hover: #e6fbaf; --btn-fg: var(--sd-ink); --btn-shadow: none; --focus-ring: var(--sd-lime); }
+.c-top { position: fixed; z-index: 10; inset: 0 0 auto; display: flex; align-items: center; justify-content: space-between; padding: max(8px, env(safe-area-inset-top)) 24px 0; }
+.c-brand { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -.03em; }
+.c-brand .sd-mark { width: 27px; height: 27px; color: #fff; }
+.c-brand span { margin-left: 4px; font-size: 16px; font-weight: 600; letter-spacing: 0; opacity: .8; }
+.cold .lang-toggle { color: #fff; }
+.c-stage { position: relative; height: 100svh; cursor: pointer; }
+.c-stage.is-locked { cursor: default; }
+.c-film { position: absolute; inset: 0; overflow: hidden; }
+.c-film video { width: 100%; height: 100%; object-fit: cover; object-position: center 22%; }
+.c-dim, .c-shade { position: absolute; inset: 0; }
+.c-dim { background: rgb(4 6 5 / .5); opacity: 0; }
+.c-shade { background: linear-gradient(rgb(4 6 5 / .62), transparent 22%); }
+.c-ep { position: absolute; left: 24px; top: calc(max(8px, env(safe-area-inset-top)) + 46px); margin: 0; font-size: 16px; font-weight: 600; text-shadow: 0 1px 8px #000; }
+.c-lock { position: absolute; left: 50%; top: 24%; width: 84px; margin-left: -42px; opacity: 0; filter: drop-shadow(0 8px 20px rgb(0 0 0 / .6)); }
+.c-lock svg { display: block; overflow: visible; }
+.c-sheet { position: absolute; inset: auto 0 0; visibility: hidden; padding: 112px 24px max(18px, env(safe-area-inset-bottom)); border-radius: var(--sheet-r) var(--sheet-r) 0 0; background: var(--sd-ink); box-shadow: 0 -18px 44px -14px rgb(0 0 0 / .7); }
+.c-sheet::after { content: ''; position: absolute; inset: calc(100% - 1px) 0 auto; height: 40vh; background: inherit; }
+.is-locked .c-sheet { visibility: visible; }
+.is-locked .c-dim, .is-locked .c-lock { opacity: 1; }
+.c-sheet > :not(.c-card) { position: relative; z-index: 1; max-width: 400px; margin-inline: auto; }
+.c-sheet h1 { margin-block: 0; font-size: clamp(27px, 7.4vw, 32px); line-height: 1.25; letter-spacing: -.035em; font-weight: 800; }
+.c-sheet h1 em { font-style: normal; color: var(--sd-lime); }
+.c-sheet > p:not(.demo-note) { margin-block: 8px 18px; font-size: 18px; line-height: 1.5; color: var(--ink-muted); }
+.c-sheet .btn-primary { min-height: 62px; font-size: 19px; }
+.c-card { position: absolute; left: 50%; bottom: calc(100% - 92px); width: min(64vw, 264px); translate: -50% 0; }
+.c-art { position: relative; display: block; width: 100%; border-radius: 4.3% / 6.8%; rotate: -5deg; filter: drop-shadow(0 22px 26px rgb(0 0 0 / .6)); }
+.c-pal { position: absolute; right: -4%; bottom: 82%; height: 118px; width: auto; }
+.c-flood { position: fixed; z-index: 20; left: 50%; top: 50%; width: 260vmax; height: 260vmax; margin: -130vmax; border-radius: 50%; background: var(--sd-lime); transform: scale(0); visibility: hidden; }
+@media (max-height: 620px) { .c-card { width: 190px; bottom: calc(100% - 76px); } .c-pal { height: 88px; } .c-sheet { padding-top: 88px; } .c-lock { width: 60px; margin-left: -30px; top: 17%; } .c-sheet > p:not(.demo-note) { margin-block: 4px 12px; } }
+@media (min-width: 960px) {
+  .c-top { padding: 32px clamp(40px, 7vw, 104px) 0; }
+  .c-stage { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(380px, 460px); align-items: center; gap: clamp(56px, 6.5vw, 108px); max-width: 1180px; margin: 0 auto; padding: 84px 64px 36px; box-sizing: border-box; }
+  .c-film { position: relative; inset: auto; justify-self: center; height: min(78vh, 760px); aspect-ratio: 9 / 16; border-radius: 26px; box-shadow: 0 28px 64px -16px rgb(0 0 0 / .78); }
+  .c-ep { top: 20px; left: 22px; }
+  .c-lock { top: 34%; }
+  .c-sheet { position: relative; inset: auto; padding: 0; background: none; box-shadow: none; border-radius: 0; }
+  .c-sheet::after { content: none; }
+  .c-sheet > :not(.c-card) { max-width: none; }
+  .c-sheet h1 { font-size: clamp(36px, 3.2vw, 46px); }
+  .c-sheet > p:not(.demo-note) { font-size: 20px; margin-block: 12px 26px; }
+  .c-card { position: relative; left: auto; bottom: auto; translate: none; width: min(360px, 44vh); margin: 0 0 44px 8px; padding-top: 96px; }
+  .c-pal { bottom: auto; top: 0; right: 0; height: 130px; }
+}

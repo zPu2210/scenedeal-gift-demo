@@ -10,15 +10,15 @@
 
   const COPY = {
     ko: {
-      doc: 'SceneDeal 기프트카드 · 시연', demo: '시연', other: 'English', title: '기프트카드가 도착했어요', lead: 'SceneDeal 기프트카드로 톤티비 숏드라마를 보세요.', start: '카드 받기', again: '다시 받아 보기', ways: '실물 카드로 시작하기', tap: '휴대폰에 대기', qr: '은박 속 QR 찍기', states: '카드 상태별 확인 화면', status: { ready: '정상', inactive: '개통 전', used: '등록됨', hold: '사용 중지', unknown: '가짜 카드' }, behind: '파트너용 화면', pick: '카드 고르기',
-      shop: ['매장', '띠지의 바코드를 찍어 카드를 활성화합니다.'], phone: ['받는 사람의 휴대폰', 'QR을 찍어 지갑에 담고, 톤티비에서 씁니다.'], hq: ['본사', '방금 일어난 일을 같은 장부에서 확인합니다.'],
-      live: ['한 화면에서 함께 보기', '휴대폰과 본사 장부를 나란히 봅니다.'], reset: '처음부터 다시', note: '시연이에요. 사람, 매장, 금액은 모두 견본이고 실제 결제는 일어나지 않아요.',
+      doc: 'SceneDeal 기프트카드 · 시연', demo: '시연', other: 'English', title: (n) => `카드 한 장으로 <br>숏드라마 <em>${n}화 분량</em>`, lead: 'SceneDeal 기프트카드로 톤티비 숏드라마를 보세요.', start: '선물 받은 카드', startMe: '내가 산 카드', ways: '실물 카드로 시작하기', tap: '휴대폰에 대기', qr: '은박 속 QR 찍기', states: '카드 상태별 확인 화면', status: { ready: '정상', inactive: '개통 전', used: '등록됨', hold: '사용 중지', unknown: '가짜 카드' }, behind: '파트너용 화면', pick: '카드 고르기',
+      shop: ['매장', '띠지의 바코드를 찍어 카드를 활성화합니다.'], phone: ['카드 주인의 휴대폰', 'QR을 찍어 지갑에 담고, 톤티비에서 씁니다.'], hq: ['본사', '방금 일어난 일을 같은 장부에서 확인합니다.'],
+      live: ['한 화면에서 함께 보기', '휴대폰과 본사 장부를 나란히 봅니다.'], reset: '처음부터 다시', note: '시연 화면이에요. 실제 결제는 없어요.',
       now: { dealer: '1 · 매장에서 바코드를 찍어 주세요', active: '2 · 휴대폰에서 카드를 지갑에 담아 주세요', registered: '3 · 톤티비에서 다음 화를 열어 주세요', spent: '본사 장부에 모든 길이 남았습니다', hold: '본사가 이 카드를 멈췄습니다', void: '폐기된 카드입니다' },
     },
     en: {
-      doc: 'SceneDeal Gift Card · Demo', demo: 'Demo', other: '한국어', title: 'A gift card is here', lead: 'Watch TonTV short dramas with a SceneDeal gift card.', start: 'Get the card', again: 'Receive it again', ways: 'Start from a printed card', tap: 'Tap it on the phone', qr: 'Scan the hidden QR', states: 'Check screen by card status', status: { ready: 'Ready', inactive: 'Not active', used: 'Registered', hold: 'Stopped', unknown: 'Fake card' }, behind: 'Screens for partners', pick: 'Choose a card',
-      shop: ['Shop', 'Scan the barcode on the band to switch the card on.'], phone: ['Recipient’s phone', 'Scan the QR, save it to the wallet, spend it on TonTV.'], hq: ['Headquarters', 'See what just happened, in the same ledger.'],
-      live: ['See all on one screen', 'The phone and the HQ ledger, side by side.'], reset: 'Start over', note: 'This is a demo. People, shops and amounts are samples, and no real payment happens.',
+      doc: 'SceneDeal Gift Card · Demo', demo: 'Demo', other: '한국어', title: (n) => `One card, <br><em>${n} drama episodes</em>`, lead: 'Watch TonTV short dramas with a SceneDeal gift card.', start: 'It’s a gift', startMe: 'I bought it', ways: 'Start from a printed card', tap: 'Tap it on the phone', qr: 'Scan the hidden QR', states: 'Check screen by card status', status: { ready: 'Ready', inactive: 'Not active', used: 'Registered', hold: 'Stopped', unknown: 'Fake card' }, behind: 'Screens for partners', pick: 'Choose a card',
+      shop: ['Shop', 'Scan the barcode on the band to switch the card on.'], phone: ['Card holder’s phone', 'Scan the QR, save it to the wallet, spend it on TonTV.'], hq: ['Headquarters', 'See what just happened, in the same ledger.'],
+      live: ['See all on one screen', 'The phone and the HQ ledger, side by side.'], reset: 'Start over', note: 'Demo only. No real payment happens.',
       now: { dealer: '1 · Scan the barcode at the shop', active: '2 · Save the card to the wallet on the phone', registered: '3 · Open the next episode on TonTV', spent: 'The whole road is now in the HQ ledger', hold: 'HQ has stopped this card', void: 'This card was scrapped' },
     },
   };
@@ -33,15 +33,16 @@
   $('reset').textContent = t.reset;
 
   function renderGuide() {
-    const j = gift.journey(usd); const to = links();
-    const used = ['registered', 'spent'].includes(j.state);
+    const to = links();
     document.documentElement.dataset.usd = String(usd);
     $('art').src = `./assets/card-${usd}.webp`;
     const value = `$${usd.toLocaleString('en-US')}`;
     $('art').alt = lang === 'ko' ? `${value} 크레딧 기프트카드` : `${value} credit gift card`;
     $('cast').src = `./assets/cast/${usd}-joy.webp`;
-    $('start').firstElementChild.textContent = used ? t.again : t.start;
-    $('start').href = to.phone;
+    $('title').innerHTML = t.title(Math.floor(usd / 3).toLocaleString('en-US')); // 100 credits a dollar, 300 an episode
+    // A card is a gift, or bought for oneself: the same road, other words on the envelope.
+    $('start').firstElementChild.textContent = t.start; $('start').href = to.phone;
+    $('start-me').firstElementChild.textContent = t.startMe; $('start-me').href = `${to.phone}&for=me`;
     ['tap', 'qr'].forEach((k) => { $('way-' + k).href = to[k]; $('way-' + k).lastElementChild.textContent = t[k]; });
     $('state-list').innerHTML = Object.entries(t.status).map(([k, name]) => `<a href="${to.tap}&status=${k}" data-status="${k}">${name}</a>`).join('');
     $('steps').innerHTML = ['shop', 'hq', 'live'].map((k) => `<li><a href="${to[k]}"><strong>${t[k][0]}</strong><span>${t[k][1]}</span></a></li>`).join('');
@@ -49,10 +50,10 @@
   }
 
   if (!isLive) {
-    $('title').textContent = t.title; $('pick-label').textContent = t.pick; $('note').textContent = t.note;
+    $('pick-label').textContent = t.pick; $('note').textContent = t.note;
     $('lead').textContent = t.lead; $('behind').textContent = t.behind; $('ways').textContent = t.ways; $('states').textContent = t.states;
     // A card already in a wallet starts over as a new one; a card only switched on at the shop stays on.
-    ['start', 'way-tap', 'way-qr'].forEach((id) => $(id).addEventListener('click', () => { if (['registered', 'spent'].includes(gift.journey(usd).state)) gift.resetCard(gift.heroSerial(usd)); }));
+    ['start', 'start-me', 'way-tap', 'way-qr'].forEach((id) => $(id).addEventListener('click', () => { if (['registered', 'spent'].includes(gift.journey(usd).state)) gift.resetCard(gift.heroSerial(usd)); }));
     // The ledger agrees with the card status being shown.
     $('state-list').addEventListener('click', (e) => {
       const k = e.target.dataset.status; const card = gift.heroSerial(usd);
@@ -66,15 +67,15 @@
     addEventListener('load', warm); $('values').addEventListener('change', () => setTimeout(warm, 0));
     // The card and the sheet step out of the way before the envelope falls on the next page.
     const leaving = [];
-    $('start').addEventListener('click', (e) => {
+    ['start', 'start-me'].forEach((id) => $(id).addEventListener('click', (e) => {
       if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || matchMedia('(prefers-reduced-motion: reduce)').matches || leaving.length) return;
       e.preventDefault();
       const wide = innerWidth >= 960; const out = (q, to, ease) => { const n = document.querySelector(q); leaving.push(n.animate([{ transform: 'none', opacity: 1 }, to], { duration: 340, easing: ease, fill: 'forwards' })); };
-      out('.g-road', { transform: wide ? 'translateX(105%)' : 'translateY(105%)', opacity: 1 }, 'cubic-bezier(.32,.72,0,1)');
+      out('.g-road', { transform: wide ? 'translateX(105%)' : 'translateY(105%)', opacity: 1 }, 'cubic-bezier(.45,.05,.7,.75)');
       out('.g-object', { transform: 'translateY(-75vh) scale(.6) rotate(-8deg)', opacity: 1 }, 'cubic-bezier(.5,0,.9,.6)');
       out('.g-values', { transform: 'translateY(16px)', opacity: 0 }, 'ease-out');
-      setTimeout(() => { location.href = $('start').href; }, 330);
-    });
+      setTimeout(() => { location.href = $(id).href; }, 330);
+    }));
     // A printed card stays in sight: only what surrounds it leaves before the next page opens.
     ['way-tap', 'way-qr'].forEach((id) => $(id).addEventListener('click', (e) => {
       if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || matchMedia('(prefers-reduced-motion: reduce)').matches || leaving.length) return;

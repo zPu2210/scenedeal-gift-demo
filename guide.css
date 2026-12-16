@@ -21,10 +21,13 @@ body.guide { min-height: 100dvh; margin: 0; display: flex; flex-direction: colum
 .g-road h1 { margin-block: 0; font-size: clamp(30px, 3.7vw, 54px); line-height: 1.2; letter-spacing: -.04em; font-weight: 800; text-wrap: balance; }
 .g-lead { margin-block: 10px 0; font-size: clamp(18px, 1.5vw, 21px); line-height: 1.5; color: var(--ink-muted); text-wrap: balance; }
 .g-actions { margin-block: 20px 0; }
-.g-actions .btn-primary { min-height: 60px; font-size: 19px; }
+.g-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.g-actions .btn-primary { width: 100%; min-height: 60px; padding-inline: 8px; font-size: 19px; }
+.g-actions .btn-paper { --btn-bg: var(--sd-paper); --btn-bg-hover: #fff; }
+.g-road h1 em { font-style: normal; color: var(--sd-lime); }
 .g-ways { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-block: 18px 16px; }
 .g-ways p, .g-states p { grid-column: 1 / -1; margin: 0; font-size: 16px; font-weight: 600; color: var(--ink-muted); }
-.g-ways a { display: flex; align-items: center; gap: 10px; min-height: 60px; padding: 8px 14px; border: 2px solid var(--sec-border); border-radius: 16px; color: var(--ink); font-size: 17px; line-height: 1.3; font-weight: 700; letter-spacing: -.02em; text-decoration: none; transition: transform 150ms ease-out, border-color 150ms; }
+.g-ways a { display: flex; align-items: center; gap: 10px; min-height: 60px; padding: 8px 14px; border: 1px solid var(--sec-border); border-radius: 16px; color: var(--ink); font-size: 17px; line-height: 1.3; font-weight: 600; letter-spacing: -.02em; text-decoration: none; transition: transform 150ms ease-out, border-color 150ms; }
 .g-ways svg { flex: none; color: var(--sd-lime); }
 .g-ways a:active { transform: scale(.97); }
 .g-states { margin: 8px 0 12px; }
@@ -142,7 +145,9 @@ body.live { margin: 0; height: 100dvh; display: grid; grid-template-rows: auto 1
   .g-cast { height: 150px; }
   .g-road { padding-block: 44px 10px; padding-inline: 56px; }
   .g-road h1 { font-size: 32px; }
-  .g-lead, #steps span { display: none; }
+  #steps span { display: none; }
+  .g-lead { margin-top: 6px; font-size: 18px; }
+  .g-lead br { display: none; }
   #steps { display: flex; flex-wrap: wrap; gap: 0 22px; }
   #steps a { min-height: 44px; align-items: center; }
   .g-actions .btn-primary { min-height: 54px; }
@@ -158,3 +163,7 @@ body.live { margin: 0; height: 100dvh; display: grid; grid-template-rows: auto 1
 }
 @media (min-width: 960px) { .g-object .prop-4 { left: -104px; bottom: 8px; } }
 @media (min-width: 960px) and (max-height: 780px) { .g-object .prop { --w: 84px; } .g-object .prop-4 { --w: 66px; left: -72px; } }
+
+.g-values label:last-child { font-size: 15px; letter-spacing: -.05em; }
+@media (min-width: 960px) { .g-values label:last-child { font-size: 18px; } }
+@media (min-width: 960px) and (max-height: 640px) { .g-lead { display: none; } }

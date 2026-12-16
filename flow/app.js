@@ -31,7 +31,7 @@
       checkNote: '시연 화면이에요. 실제 장부와는 연결되지 않아요.',
       checkAgain: '처음부터 다시 보기',
       check: {
-        ready: { stamp: '확인 완료', rows: ['SceneDeal 발행', '개통됨', '등록 전'], h: '<em class="ep-highlight">받을 수 있는</em> 카드예요', sub: (v, c) => `${v} 카드, ${c} 크레딧이 들어 있어요.`, cta: '은박 긁고 크레딧 받기' },
+        ready: { stamp: '확인 완료', rows: ['SceneDeal 발행', '개통됨', '등록 전'], h: '<em class="ep-highlight">받을 수 있는</em> 카드예요', sub: (v, c, n) => `숏드라마 ${n}화 분량, ${c} 크레딧이 들어 있어요.`, cta: '은박 긁고 크레딧 받기' },
         inactive: { stamp: '개통 전', rows: ['SceneDeal 발행', '개통 전', ''], h: '아직 <em class="ep-highlight">개통되지 않은</em> 카드예요', sub: () => '구매한 매장에서 개통하면 바로 쓸 수 있어요.', cta: '다른 카드 확인하기' },
         used: { stamp: '등록 완료', rows: ['SceneDeal 발행', '개통됨', '이미 등록됨'], h: '이미 <em class="ep-highlight">등록된</em> 카드예요', sub: () => '이 카드의 크레딧은 지갑에 들어 있어요.', cta: '내 지갑 열기' },
         hold: { stamp: '사용 중지', rows: ['SceneDeal 발행', '사용 중지', ''], h: '<em class="ep-highlight">사용이 멈춘</em> 카드예요', sub: () => '분실 신고 등으로 막힌 카드예요. 구매한 곳에 문의해 주세요.', cta: '다른 카드 확인하기' },
@@ -39,7 +39,7 @@
       },
 
       // 1. Tap
-      tapKicker: (usd, credits) => `$${usd.toLocaleString('en-US')} 기프트카드 · ${credits} 크레딧`,
+      tapKicker: (usd, eps) => `$${usd.toLocaleString('en-US')} 기프트카드 · 숏드라마 ${eps}화 분량`,
       tapHeadlineHtml: () =>
         `<span class="sentence-lead">뒷면 은박을 긁고</span> ` +
         `<span class="sentence-main"><em class="ep-highlight">QR 코드</em>를 스캔해 주세요</span>`,
@@ -47,9 +47,13 @@
       tapContinue: '자동으로 긁기',
       tapDemoNote: '손가락이나 마우스로 은박을 문질러 주세요. 시연용 QR이에요.',
       scanned: 'QR 인식 완료',
-      gift: '선물이 도착했어요',
+      gift: '크레딧 기프트카드',
       giftFrom: '지민이가 보낸 선물',
       envMessage: '이걸로 보고 싶은 거 봐!',
+      giftMe: '나에게 주는 선물',
+      envMe: '오늘은 나를 위해!',
+      envSend: '재미있게 보세요!',
+      spending: '300 크레딧을 쓰고 있어요…',
       scanningHtml: () => '<span class="sentence-lead">휴대폰으로</span> <span class="sentence-main"><em class="ep-highlight">QR 코드</em>를 스캔하고 있어요</span>',
       foundHtml: () => '<span class="sentence-lead">QR 코드를</span> <span class="sentence-main"><em class="ep-highlight">인식했어요</em></span>',
       paidNote: '톤티비에서 300 크레딧을 썼어요',
@@ -60,7 +64,7 @@
       sentenceHtml: (credits, eps) =>
         `<span class="sentence-lead">이 카드로 숏드라마</span> ` +
         `<span class="sentence-main"><em class="ep-highlight">${eps}화 분량</em>을 볼 수 있어요</span>`,
-      kicker: '가입하면 크레딧 지갑에 바로 담겨요',
+      kicker: '로그인하면 크레딧 지갑에 바로 담겨요',
       google: 'Google로 계속하기',
       telegram: 'Telegram',
       email: '이메일',
@@ -68,6 +72,7 @@
       demoNote: '시연 화면이에요. 실제 로그인은 진행되지 않아요.',
 
       // 3. Saved (approved + watch on TonTV)
+      savedDemoNote: '시연 화면이에요. 실제 잔액은 저장되지 않아요.',
       savedHeadline: '크레딧 지갑에 담겼어요',
       savedSublineHtml: (eps) =>
         `지금 바로 숏드라마 <em class="ep-highlight">${eps}화 분량</em>을 볼 수 있어요`,
@@ -96,17 +101,18 @@
 
       // 6. Wallet
       walletHeadlineHtml: (balAfter, epsAfter) =>
-        `<span class="sentence-lead">${balAfter} 크레딧으로</span> ` +
         `<span class="sentence-main"><em class="ep-highlight">${epsAfter}화 분량</em>을 더 볼 수 있어요</span>`,
-      ledgerKicker: '최근 내역',
-      ledgerOpenTitle: '톤티비 · 프린세스 메이커 2화',
-      ledgerOpenSub: '방금 전',
-      ledgerOpenAmount: '-300 크레딧',
-      ledgerRegTitle: (usd) => `SceneDeal $${usd.toLocaleString('en-US')} 카드 등록`,
-      ledgerRegAmount: (credits) => `+${credits} 크레딧`,
-      walletHq: '파트너용 · 본사 장부 보기',
+      nextAsk: '다음 카드는 어떻게 쓸까요?',
+      nextGift: '선물하기',
+      nextMe: '내가 쓰기',
+      next: {
+        gift: { h: '선물이 <em class="ep-highlight">준비됐어요</em>', sub: (n) => `카드 한 장에 숏드라마 ${n}화 분량이 들어 있어요.`, other: '내가 쓸 카드도 한 장' },
+        me: { h: (n) => `이제 <em class="ep-highlight">${n}화 분량</em>을 볼 수 있어요`, sub: (n, c) => `카드 한 장을 더 담아 ${c} 크레딧이 됐어요.`, other: '선물할 카드도 한 장' },
+      },
+      nextNote: '시연 화면이에요. 실제 구매는 진행되지 않아요.',
+      walletHq: '본사 장부 보기',
       walletRestart: '처음부터 다시 보기',
-      walletDemoNote: '시연 화면이에요. 실제 잔액은 저장되지 않아요.',
+      walletDemoNote: '시연 화면이에요. 실제 구매는 진행되지 않아요.',
 
       // 7. Already registered
       usedStatus: '등록 완료',
@@ -146,7 +152,7 @@
       checkNote: 'Demo only. Not connected to a real ledger.',
       checkAgain: 'Start over',
       check: {
-        ready: { stamp: 'VERIFIED', rows: ['Issued by SceneDeal', 'Active', 'Not registered yet'], h: 'This card is <em class="ep-highlight">ready to use</em>.', sub: (v, c) => `A ${v} card with ${c} credits inside.`, cta: 'Scratch to get the credits' },
+        ready: { stamp: 'VERIFIED', rows: ['Issued by SceneDeal', 'Active', 'Not registered yet'], h: 'This card is <em class="ep-highlight">ready to use</em>.', sub: (v, c, n) => `${n} short-drama episodes inside: ${c} credits.`, cta: 'Scratch to get the credits' },
         inactive: { stamp: 'NOT ACTIVE', rows: ['Issued by SceneDeal', 'Not active yet', ''], h: 'This card is <em class="ep-highlight">not active yet</em>.', sub: () => 'The shop that sold it can switch it on.', cta: 'Check another card' },
         used: { stamp: 'REGISTERED', rows: ['Issued by SceneDeal', 'Active', 'Already registered'], h: 'This card is <em class="ep-highlight">already registered</em>.', sub: () => 'Its credits are in a Credit Wallet.', cta: 'Open my wallet' },
         hold: { stamp: 'STOPPED', rows: ['Issued by SceneDeal', 'Stopped', ''], h: 'This card has been <em class="ep-highlight">stopped</em>.', sub: () => 'It may have been reported lost. Please ask where you bought it.', cta: 'Check another card' },
@@ -154,16 +160,20 @@
       },
 
       // 1. Tap
-      tapKicker: (usd, credits) => `$${usd.toLocaleString('en-US')} Gift Card · ${credits} credits`,
+      tapKicker: (usd, eps) => `$${usd.toLocaleString('en-US')} Gift Card · ${eps} episodes`,
       tapHeadlineHtml: () =>
         `Scratch the silver panel on the back and <em class="ep-highlight">scan the QR</em>.`,
       scratchLabel: 'Scratch\nhere',
       tapContinue: 'Scratch it for me',
       tapDemoNote: 'Rub the silver with a finger or the mouse. The QR is a sample.',
       scanned: 'QR found',
-      gift: 'A gift for you',
+      gift: 'Credit gift card',
       giftFrom: 'A gift from Jimin',
       envMessage: 'Watch whatever you like!',
+      giftMe: 'A treat for myself',
+      envMe: 'Today is for me!',
+      envSend: 'Enjoy the show!',
+      spending: 'Using 300 credits…',
       scanningHtml: () => 'Your phone is <em class="ep-highlight">scanning the QR</em>.',
       foundHtml: () => 'QR code <em class="ep-highlight">recognised</em>.',
       paidNote: '300 credits spent on TonTV',
@@ -173,7 +183,7 @@
       // 2. Recognised (approved)
       sentenceHtml: (credits, eps) =>
         `Enough to watch <em class="ep-highlight">${eps} short-drama episodes</em>.`,
-      kicker: 'Sign up to save them in your wallet.',
+      kicker: 'Sign in to save them in your wallet.',
       google: 'Continue with Google',
       telegram: 'Telegram',
       email: 'Email',
@@ -181,6 +191,7 @@
       demoNote: 'Demo only. No real sign-in happens.',
 
       // 3. Saved (approved + watch on TonTV)
+      savedDemoNote: 'Demo only. No real balance is stored.',
       savedHeadline: 'Saved to your Credit Wallet',
       savedSublineHtml: (eps) =>
         `<em class="ep-highlight">${eps} short-drama episodes</em> are ready to watch.`,
@@ -209,16 +220,18 @@
 
       // 6. Wallet
       walletHeadlineHtml: (balAfter, epsAfter) =>
-        `Watch <em class="ep-highlight">${epsAfter} more ${epsAfter === '1' ? 'episode' : 'episodes'}</em> with your ${balAfter} credits.`,
-      ledgerKicker: 'Recent activity',
-      ledgerOpenTitle: 'TonTV · Princess Maker Ep. 2',
-      ledgerOpenSub: 'Just now',
-      ledgerOpenAmount: '-300 credits',
-      ledgerRegTitle: (usd) => `$${usd.toLocaleString('en-US')} Gift Card registered`,
-      ledgerRegAmount: (credits) => `+${credits} credits`,
-      walletHq: 'For partners · HQ ledger',
+        `<em class="ep-highlight">${epsAfter} more ${epsAfter === '1' ? 'episode' : 'episodes'}</em> to watch.`,
+      nextAsk: 'Who is the next card for?',
+      nextGift: 'A gift',
+      nextMe: 'For me',
+      next: {
+        gift: { h: 'Your gift is <em class="ep-highlight">ready</em>.', sub: (n) => `One card holds ${n} short-drama episodes.`, other: 'One for me too' },
+        me: { h: (n) => `Now <em class="ep-highlight">${n} episodes</em> to watch.`, sub: (n, c) => `One more card brings you to ${c} credits.`, other: 'One as a gift too' },
+      },
+      nextNote: 'Demo only. No real purchase happens.',
+      walletHq: 'HQ ledger',
       walletRestart: 'Restart demo',
-      walletDemoNote: 'Demo only. No real balance is stored.',
+      walletDemoNote: 'Demo only. No real purchase happens.',
 
       // 7. Already registered
       usedStatus: 'Registered',
@@ -273,6 +286,11 @@
   const isRegistered = () => ['registered', 'spent'].includes(cardState());
   const hasPaid = () => gift.card(serial).spent > 0;
   const creditsNow = () => (hasPaid() ? balanceAfter : credits);
+  const isMine = initialParams.get('for') === 'me'; // bought for oneself, not received
+  const cameByCard = !!scannedCard || initialParams.has('via') || initialParams.get('screen') === 'check';
+  const isCold = initialParams.get('cold') === '1'; // the episode was already seen on cold.html
+  const parseNext = () => { const n = new URLSearchParams(window.location.search).get('next'); return n === 'gift' || n === 'me' ? n : null; };
+  let nextCard = parseNext();
   let tapLine = 'tapHeadlineHtml';
 
   function registerCard() {
@@ -300,7 +318,7 @@
 
   // A registered card that has not bought the episode yet shows its full balance in the wallet.
   const walletUnspent = () => !hasPaid();
-  const walletCredits = () => (walletUnspent() ? credits : balanceAfter);
+  const walletCredits = () => (walletUnspent() ? credits : balanceAfter) + (nextCard === 'me' ? credits : 0);
 
   function parseScreenFromLocation() {
     const p = new URLSearchParams(window.location.search);
@@ -436,17 +454,21 @@
 
     // Wallet
     walletHeadline: document.getElementById('wallet-headline'),
-    ledgerKicker: document.getElementById('ledger-kicker'),
-    ledgerOpenTitle: document.getElementById('ledger-open-title'),
-    ledgerOpenSub: document.getElementById('ledger-open-sub'),
-    ledgerOpenAmount: document.getElementById('ledger-open-amount'),
-    ledgerRegTitle: document.getElementById('ledger-reg-title'),
-    ledgerRegSerial: document.getElementById('ledger-reg-serial'),
-    ledgerOpenRow: document.getElementById('ledger-open-row'),
     linkWalletHq: document.getElementById('link-wallet-hq'),
     labelWalletHq: document.getElementById('label-wallet-hq'),
-    ledgerRegAmount: document.getElementById('ledger-reg-amount'),
     btnWalletRestart: document.getElementById('btn-wallet-restart'),
+    panelNext: document.getElementById('panel-next'),
+    nextAsk: document.getElementById('next-ask'),
+    btnNextGift: document.getElementById('btn-next-gift'),
+    btnNextMe: document.getElementById('btn-next-me'),
+    labelNextGift: document.getElementById('label-next-gift'),
+    labelNextMe: document.getElementById('label-next-me'),
+    nextHeadline: document.getElementById('next-headline'),
+    nextSubline: document.getElementById('next-subline'),
+    btnNextOther: document.getElementById('btn-next-other'),
+    labelNextOther: document.getElementById('label-next-other'),
+    demoNoteNext: document.getElementById('demo-note-next'),
+    nextCardArt: document.getElementById('next-card'),
     labelWalletRestart: document.getElementById('label-wallet-restart'),
     demoNoteWallet: document.getElementById('demo-note-wallet'),
 
@@ -506,6 +528,7 @@
     } else {
       nextUrl.searchParams.delete('paid');
     }
+    if (screen === 'wallet' && nextCard) nextUrl.searchParams.set('next', nextCard); else nextUrl.searchParams.delete('next');
 
     return nextUrl.toString();
   }
@@ -543,7 +566,7 @@
     el.poseImages = [...Object.values(el.poses), '../assets/cast/tv-love.webp', '../assets/cast/tv-watch.webp'].map((src) => { const im = new Image(); im.src = src; if (im.decode) im.decode().catch(() => {}); return im; });
     el.cardBackValue.textContent = `$${usd.toLocaleString('en-US')} · ${creditsFmt} CREDITS`;
     el.cardBackNo.textContent = shownSerial;
-    el.ledgerRegSerial.textContent = shownSerial;
+    el.nextCardArt.src = el.cardArt.src;
     el.heroCount.textContent = creditsFmt;
     updateSerialPlate();
   }
@@ -572,9 +595,10 @@
     );
     updateSerialPlate();
 
-    // A printed card carries no sender, so it arrives unsigned.
-    el.heroGift.textContent = scannedCard ? t.gift : t.giftFrom;
-    el.envMessage.textContent = t.envMessage;
+    // A card that was tapped or scanned may be a gift or bought for oneself, so it only says what it is.
+    el.heroGift.textContent = isMine ? t.giftMe : cameByCard ? t.gift : t.giftFrom;
+    el.envMessage.textContent = nextCard === 'gift' ? t.envSend : isMine ? t.envMe : t.envMessage;
+    document.getElementById('open-status').textContent = t.spending;
     el.paidNote.textContent = t.paidNote;
     el.heroCheck.textContent = t.genuine;
     el.heroUnit.textContent = t.unit;
@@ -586,7 +610,7 @@
     if (currentScreen === 'check') renderCheck();
 
     // 1. Tap
-    el.tapKicker.textContent = t.tapKicker(usd, creditsFmt);
+    el.tapKicker.textContent = t.tapKicker(usd, epsFmt);
     el.tapHeadline.innerHTML = t[root.classList.contains('is-found') ? tapLine : 'tapHeadlineHtml']();
     scratch.setLabel(t.scratchLabel);
     el.labelTapContinue.textContent = t.tapContinue;
@@ -614,7 +638,7 @@
     el.savedSubline.innerHTML = t.savedSublineHtml(hasPaid() ? String(episodesAfter) : epsFmt);
     el.labelWatchTontv.textContent = t.watchTontv;
     el.labelReplay.textContent = t.replay;
-    el.demoNoteSaved.textContent = t.demoNote;
+    el.demoNoteSaved.textContent = t.savedDemoNote;
 
     // 4. Episode locked
     el.playerChannel.textContent = t.playerChannel;
@@ -637,17 +661,20 @@
     // 6. Wallet
     const unspent = walletUnspent();
     el.walletHeadline.innerHTML = unspent ? t.walletHeadlineHtml(creditsFmt, epsFmt) : t.walletHeadlineHtml(balAfterFmt, epsAfterFmt);
-    el.ledgerOpenRow.hidden = unspent;
-    el.ledgerKicker.textContent = t.ledgerKicker;
-    el.ledgerOpenTitle.textContent = t.ledgerOpenTitle;
-    el.ledgerOpenSub.textContent = t.ledgerOpenSub;
-    el.ledgerOpenAmount.textContent = t.ledgerOpenAmount;
-    el.ledgerRegTitle.textContent = t.ledgerRegTitle(usd);
-    el.ledgerRegAmount.textContent = t.ledgerRegAmount(creditsFmt);
     el.labelWalletRestart.textContent = t.walletRestart;
     el.labelWalletHq.textContent = t.walletHq;
     el.linkWalletHq.href = `../hq/index.html?menu=serials&serial=${serial}&lang=${lang}`;
     el.demoNoteWallet.textContent = t.walletDemoNote;
+    el.nextAsk.textContent = t.nextAsk;
+    el.labelNextGift.textContent = t.nextGift;
+    el.labelNextMe.textContent = t.nextMe;
+    el.demoNoteNext.textContent = t.nextNote;
+    if (nextCard) {
+      const n = t.next[nextCard]; const total = walletCredits();
+      el.nextHeadline.innerHTML = typeof n.h === 'function' ? n.h(Math.floor(total / CREDITS_PER_EPISODE).toLocaleString('en-US')) : n.h;
+      el.nextSubline.textContent = n.sub(epsFmt, total.toLocaleString('en-US'));
+      el.labelNextOther.textContent = n.other;
+    }
 
     // 7. Used
     el.walletUsedLabel.textContent = t.usedStatus;
@@ -987,7 +1014,7 @@
       return `<li class="is-${state}"><i aria-hidden="true"></i><span>${name}</span><b>${seen ? r.rows[i] || t.checkSkip : state === 'now' ? t.checkWait : ''}</b></li>`;
     }).join('');
     el.checkHeadline.innerHTML = check.finished ? r.h : t.checking;
-    el.checkSubline.textContent = check.finished ? r.sub(`$${usd.toLocaleString('en-US')}`, credits.toLocaleString('en-US')) : shownFor(check.status);
+    el.checkSubline.textContent = check.finished ? r.sub(`$${usd.toLocaleString('en-US')}`, credits.toLocaleString('en-US'), episodes.toLocaleString('en-US')) : shownFor(check.status);
     el.checkStamp.textContent = r.stamp;
     el.labelCheckNext.textContent = r.cta;
     el.checkActions.hidden = !check.finished || (check.status === 'ready' && checkVia() === 'qr');
@@ -1012,7 +1039,7 @@
     for (let i = 1; i < steps; i += 1) schedule(() => { check.done = i; renderCheck(); motion.checkRow(el.checkRows.children[i - 1]); }, lead + i * step);
     schedule(finish, lead + steps * step);
   }
-  const goHome = () => { const card = scannedCard || new URLSearchParams(window.location.search).get('from') === 'card'; window.location.href = `../index.html?usd=${usd}&lang=${lang}${card ? '&guest=1' : ''}`; };
+  const goHome = () => { if (isCold) { window.location.href = `../cold.html?usd=${usd}&lang=${lang}`; return; } const card = scannedCard || new URLSearchParams(window.location.search).get('from') === 'card'; window.location.href = `../index.html?usd=${usd}&lang=${lang}${card ? '&guest=1' : ''}`; };
   el.btnCheckNext.addEventListener('click', () => {
     if (check.status === 'ready') showScreen('tap', { push: true, moveFocus: true, opened: true });
     else if (check.status === 'used') showScreen('wallet', { push: true, moveFocus: true });
@@ -1142,7 +1169,7 @@
       isUnlocking = true;
       el.playerEpStatus.textContent = COPY[lang].hudLocked;
       schedule(() => animateNumber(el.openBalanceCount, credits, balanceAfter, 740), 320);
-      schedule(() => { isUnlocking = false; el.playerEpStatus.textContent = COPY[lang].hudOpen; }, 1060);
+      schedule(() => { isUnlocking = false; el.playerEpStatus.textContent = COPY[lang].hudOpen; }, 1260);
       schedule(() => {
         el.openDelta.style.transition = '';
         el.openDelta.style.opacity = '1';
@@ -1209,7 +1236,8 @@
       [el.panelTap, 'tap'],
       [el.panelReady, 'recognised'],
       [el.panelSaved, 'saved'],
-      [el.panelWallet, 'wallet'],
+      [el.panelWallet, nextCard ? '' : 'wallet'],
+      [el.panelNext, nextCard ? 'wallet' : ''],
       [el.panelUsed, 'used'],
       [el.panelInvalid, 'invalid'],
       [el.panelTontv, 'tontv'],
@@ -1228,7 +1256,7 @@
   }
 
   function focusHeadingFor(screen) {
-    const heading = SCREEN_HEADINGS[screen];
+    const heading = screen === 'wallet' && nextCard ? el.nextHeadline : SCREEN_HEADINGS[screen];
     if (!heading) return;
     requestAnimationFrame(() => {
       try {
@@ -1247,11 +1275,11 @@
     el.btnOpenEpisode.classList.remove('is-loading', 'is-pressed');
   }
 
-  function showScreen(screen, { push = false, replace = false, moveFocus = false, fromSignIn = false, fromPay = false, initial = false, flooded = false, opened = false } = {}) {
+  function showScreen(screen, { push = false, replace = false, moveFocus = false, fromSignIn = false, fromPay = false, initial = false, flooded = false, opened = false, next = null } = {}) {
     clearScheduled();
     const sheetFrom = root.dataset.screen === 'tontv' || root.dataset.screen === 'open' || initial ? null : motion.sheetTop();
     const tops = motion.stageTops(); const tvFrom = fromPay ? motion.tvTop() : 0;
-    const pocketFrom = !flooded && ['used', 'saved'].includes(root.dataset.screen) ? el.walletPocket.getBoundingClientRect() : null;
+    const pocketFrom = !flooded && (['used', 'saved'].includes(root.dataset.screen) || (root.dataset.screen === 'wallet' && root.dataset.next !== 'gift')) ? el.walletPocket.getBoundingClientRect() : null;
     motion.stop();
     root.classList.remove('is-found', 'is-watching');
     delete root.dataset.check;
@@ -1262,6 +1290,8 @@
     if (!fromSignIn) resetInteractiveButtons(); // the spinner leaves with its panel
 
     isUnlocking = false;
+    nextCard = screen === 'wallet' ? next : null;
+    if (nextCard) root.dataset.next = nextCard; else delete root.dataset.next;
     currentScreen = VALID_SCREENS.includes(screen) ? screen : 'recognised';
     uiState = currentScreen === 'saved' ? 'saved' : 'ready';
 
@@ -1320,7 +1350,7 @@
         el.walletCount.textContent = creditsNow().toLocaleString('en-US');
       }
     } else if (currentScreen === 'tontv') {
-      const hook = !initial && flooded;
+      const hook = !initial && flooded && !isCold;
       startLockedPlayer({ watch: hook });
       el.tvPal.src = '../assets/cast/tv-watch.webp';
       if (el.tvPal.decode) el.tvPal.decode().catch(() => {}); // ready before it climbs up
@@ -1340,7 +1370,9 @@
       el.peekCharWrap.classList.add('is-peeking');
       el.walletCount.textContent = walletCredits().toLocaleString('en-US');
       motion.pose('joy');
-      if (!initial) motion.wallet(flooded ? {} : { from: sheetFrom, seated: pocketFrom });
+      motion.resetEnvelope(); // the first envelope is still held below the screen
+      if (nextCard) { if (!initial) motion[nextCard === 'gift' ? 'wrap' : 'topUp']({ had: walletCredits() - credits, seated: pocketFrom, count: (a, b) => animateNumber(el.walletCount, a, b, 700) }); }
+      else if (!initial) motion.wallet(flooded ? {} : { from: sheetFrom, seated: pocketFrom });
     } else if (currentScreen === 'used') {
       snapFlatForPocket();
       el.cardScene.style.transition = '';
@@ -1478,6 +1510,12 @@
     motion.again(el.btnWalletRestart, () => { gift.resetCard(serial); showScreen(embedded ? 'tap' : 'check', { push: true, moveFocus: true, flooded: true }); });
   });
 
+  // The next card: for someone, or one more for me.
+  const goNext = (next) => motion.stageAway(next, () => showScreen('wallet', { push: true, moveFocus: true, next }));
+  el.btnNextGift.addEventListener('click', () => goNext('gift'));
+  el.btnNextMe.addEventListener('click', () => goNext('me'));
+  el.btnNextOther.addEventListener('click', () => goNext(nextCard === 'gift' ? 'me' : 'gift'));
+
   el.btnUsedWallet.addEventListener('click', () => {
     showScreen('wallet', { push: true, moveFocus: true });
   });
@@ -1495,7 +1533,7 @@
   });
 
   window.addEventListener('popstate', () => {
-    showScreen(parseScreenFromLocation(), { replace: true, moveFocus: true }); // the language stays as the guest last chose it
+    showScreen(parseScreenFromLocation(), { replace: true, moveFocus: true, next: parseNext() }); // the language stays as the guest last chose it
   });
 
   // Scanning a card that is already in a wallet.
@@ -1512,7 +1550,7 @@
   Promise.race([Promise.all(ready), new Promise((r) => setTimeout(r, 340))]).then(() => {
     if (!el.cardArt.complete) { el.cardArt.style.opacity = '0'; el.cardArt.decode().catch(() => {}).then(() => { el.cardArt.style.opacity = ''; el.cardArt.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: 'ease-out' }); }); }
     root.classList.remove('is-booting');
-    showScreen(currentScreen, { push: false, moveFocus: false, initial: true });
+    showScreen(currentScreen, { push: false, moveFocus: false, initial: true, next: nextCard });
     renderCardPose();
   });
 })();
