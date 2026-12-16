@@ -28,8 +28,8 @@ window.createMotion = ({ el, root, reduced, schedule }) => {
 
   /* Children of a panel follow each other in reading order. */
   const readIn = (panel, delay = 0, step = 70, keep = null) => {
-    const parts = [...panel.querySelectorAll('h1, .screen-kicker, .saved-subline, .player-subline, .wallet-kicker, .ledger-kicker, .check-rows, .btn-primary, .secondary-row, .ledger-row, .player-balance-row, .flow-actions > :not(.btn-primary), .player-actions > :not(.btn-primary), .saved-actions > :not(.btn-primary), .demo-note')]
-      .filter((n, i, all) => n !== keep && n.offsetParent && all.indexOf(n) === i);
+    const parts = [...panel.querySelectorAll('h1, .screen-kicker, .saved-subline, .next-ask, .player-subline, .wallet-kicker, .ledger-kicker, .check-rows, .btn-primary, .secondary-row, .ledger-row, .player-balance-row, .flow-actions > :not(.btn-primary), .player-actions > :not(.btn-primary), .saved-actions > :not(.btn-primary), .demo-note')]
+      .filter((n, i, all) => ![].concat(keep).includes(n) && n.offsetParent && all.indexOf(n) === i);
     parts.forEach((n, i) => play(n, [{ opacity: 0, transform: 'translateY(18px)' }, { opacity: 1, transform: 'none' }], { duration: 460, delay: delay + i * step, easing: OUT }));
   };
 
@@ -400,7 +400,9 @@ window.createMotion = ({ el, root, reduced, schedule }) => {
       }
       el.tvPal.after(layer); setTimeout(() => layer.remove(), 4400);
     }
-    readIn(el.panelOpen, 1000, 80, row);
+    // The notice stays, and a line says what is happening until the new words arrive.
+    readIn(el.panelOpen, 1000, 80, [row, $('demo-note-open')]);
+    play($('open-status'), [{ opacity: 0 }, { opacity: 1, offset: 0.16 }, { opacity: 1, offset: 0.86 }, { opacity: 0 }], { duration: 1040 });
     play($('paid-note'), [{ transform: 'translateY(-26px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 520, delay: 2000, easing: POP });
   };
 
@@ -427,7 +429,7 @@ window.createMotion = ({ el, root, reduced, schedule }) => {
     glideSheet(from, 0);
     readIn(el.panelWallet, 110);
     // One last cheer before the demo rests.
-    play(document.querySelector('#wallet-headline em'), [{ transform: 'none' }, { transform: 'scale(1.14)' }, { transform: 'none' }], { duration: 460, delay: 1250, easing: OUT });
+    play(document.querySelector('#wallet-headline em'), [{ transform: 'none' }, { transform: 'scale(1.06)' }, { transform: 'none' }], { duration: 460, delay: 1250, easing: OUT });
     schedule(() => {
       play(el.peekCharWrap, [{ transform: 'rotate(3deg)', easing: 'ease-in' }, { transform: 'scale(1.12, 0.86)', offset: 0.2, easing: OUT }, { transform: 'translateY(-30px) scale(0.95, 1.07) rotate(-4deg)', offset: 0.55, easing: 'ease-in-out' }, { transform: 'rotate(3deg)' }], { duration: 620 });
       burstBits(16, ['#d8f293', '#ffffff']);
@@ -440,13 +442,13 @@ window.createMotion = ({ el, root, reduced, schedule }) => {
   /* The sheet goes down, and whatever the next scene does not need goes with it. */
   const stageAway = (next, then) => {
     const leave = wrapped() ? envs : next === 'gift' ? [el.walletPocket, $('wallet-back'), el.cardScene] : [];
-    if (busy(340)) return;
+    if (busy(270)) return;
     if (reduced()) { then(); return; }
-    const r = sheetTop(); const wide = r.left > 40; const gone = { duration: 320, easing: 'cubic-bezier(0.5, 0, 0.8, 0.5)', fill: 'both' };
+    const r = sheetTop(); const wide = r.left > 40; const gone = { duration: 260, easing: 'cubic-bezier(0.4, 0, 0.8, 0.6)', fill: 'both' };
     play(sheet, [{ transform: 'none' }, { transform: wide ? 'translateX(102%)' : 'translateY(102%)' }], gone);
     leave.forEach((n) => { const from = getComputedStyle(n).transform; play(n, [{ transform: from }, { transform: `translateY(100vh) ${from === 'none' ? '' : from}` }], gone); });
     if (leave.length) play(el.peekCharWrap, [{ transform: 'rotate(3deg)' }, { transform: 'translateY(100vh)' }], gone);
-    schedule(then, 340);
+    schedule(then, 265);
   };
   const cheer = (colours, n) => { buzz([20, 30, 40]); burstBits(n, colours); };
 
@@ -458,7 +460,7 @@ window.createMotion = ({ el, root, reduced, schedule }) => {
     const up = -Math.round(el.cardScene.offsetHeight * (innerWidth < 960 ? 0.56 : 0.62));
     flap.animate([{ transform: 'rotateX(180deg)' }, { transform: 'rotateX(180deg)' }], { duration: 1010, fill: 'both' });
     seal.animate([{ opacity: 0 }, { opacity: 0 }], { duration: 1500, fill: 'both' });
-    envs.forEach((n) => play(n, [{ transform: 'translateY(90vh) rotate(9deg)' }, { transform: 'none' }], { duration: 560, easing: SHEET }));
+    envs.forEach((n) => play(n, [{ transform: 'translateY(64vh) rotate(9deg)' }, { transform: 'none' }], { duration: 560, easing: SHEET }));
     play(el.cardScene, [
       { transform: 'translateY(-95vh) rotate(-16deg)', easing: 'cubic-bezier(0.3, 0.1, 0.3, 1)' }, { transform: `translateY(${up}px) rotate(2deg) scale(0.9)`, offset: 0.5, easing: 'ease-in-out' },
       { transform: `translateY(${up - 8}px) scale(0.9)`, offset: 0.62, easing: MOVE }, { transform: 'translateY(2px) scale(0.9)' },
@@ -512,14 +514,17 @@ window.createMotion = ({ el, root, reduced, schedule }) => {
       { transform: 'translateY(-82px)', offset: 0.62, easing: 'cubic-bezier(0.6, 0, 0.8, 0.6)' }, { transform: end },
     ], { duration: 980, delay: late });
     if (late) play(card, [{ opacity: 0 }, { opacity: 0 }], { duration: late + 40 }); // not while the wallet itself is still rising
-    play(el.peekCharWrap, [{ transform: seated ? 'rotate(3deg)' : 'translateY(80vh)', easing: OUT }, { transform: 'translateY(-34px) rotate(-5deg)', offset: 0.4, easing: 'ease-in-out' }, { transform: 'translateY(-34px) rotate(-5deg)', offset: 0.7, easing: 'ease-in' }, { transform: 'translateY(8px) scale(1.1, 0.88)', offset: 0.88, easing: OUT }, { transform: 'rotate(3deg)' }], { duration: hit + 560 + late });
+    // The friend ducks to let the card in, then comes up on top of it.
+    const low = `translateY(${Math.round(el.peekCharWrap.offsetHeight * 0.95)}px)`;
+    play(el.peekCharWrap, [{ transform: seated ? 'rotate(3deg)' : low, easing: 'cubic-bezier(0.4, 0, 0.7, 0.4)' }, { transform: low, offset: 0.18 }, { transform: low, offset: 0.68, easing: POP }, { transform: 'rotate(3deg)' }], { duration: 1480, delay: late });
+    if (late) play(el.peekCharWrap, [{ opacity: 0 }, { opacity: 0 }], { duration: 480 }); // the wallet that hides it is still on its way
     schedule(() => {
       buzz(30); count(had, had + Number(root.dataset.usd) * 100);
       [el.walletPocket, $('wallet-back')].forEach((n) => play(n, [{ transform: 'none' }, { transform: 'translateY(9px) scale(1.035, 0.955)', offset: 0.3 }, { transform: 'translateY(-4px) scale(0.99, 1.015)', offset: 0.65 }, { transform: 'none' }], { duration: 420, easing: 'ease-out' }));
       burstBits(8, FRIENDS);
     }, 960 + late);
     schedule(() => {
-      play(el.walletCount, [{ transform: 'none' }, { transform: 'scale(1.1)', offset: 0.4 }, { transform: 'none' }], { duration: 420, easing: OUT });
+      play(el.walletCount, [{ transform: 'none' }, { transform: 'scale(1.05)', offset: 0.4 }, { transform: 'none' }], { duration: 420, easing: OUT });
       cheer(['#d8f293', '#ffffff', '#ffc83d'], innerWidth < 960 ? 26 : 42);
     }, 1680 + late);
     glideSheet(null, 1560 + late); readIn(el.panelNext, 1660 + late);

@@ -52,6 +52,8 @@
       envMessage: '이걸로 보고 싶은 거 봐!',
       giftMe: '나에게 주는 선물',
       envMe: '오늘은 나를 위해!',
+      envSend: '재미있게 보세요!',
+      spending: '300 크레딧을 쓰고 있어요…',
       scanningHtml: () => '<span class="sentence-lead">휴대폰으로</span> <span class="sentence-main"><em class="ep-highlight">QR 코드</em>를 스캔하고 있어요</span>',
       foundHtml: () => '<span class="sentence-lead">QR 코드를</span> <span class="sentence-main"><em class="ep-highlight">인식했어요</em></span>',
       paidNote: '톤티비에서 300 크레딧을 썼어요',
@@ -62,7 +64,7 @@
       sentenceHtml: (credits, eps) =>
         `<span class="sentence-lead">이 카드로 숏드라마</span> ` +
         `<span class="sentence-main"><em class="ep-highlight">${eps}화 분량</em>을 볼 수 있어요</span>`,
-      kicker: '가입하면 크레딧 지갑에 바로 담겨요',
+      kicker: '로그인하면 크레딧 지갑에 바로 담겨요',
       google: 'Google로 계속하기',
       telegram: 'Telegram',
       email: '이메일',
@@ -70,6 +72,7 @@
       demoNote: '시연 화면이에요. 실제 로그인은 진행되지 않아요.',
 
       // 3. Saved (approved + watch on TonTV)
+      savedDemoNote: '시연 화면이에요. 실제 잔액은 저장되지 않아요.',
       savedHeadline: '크레딧 지갑에 담겼어요',
       savedSublineHtml: (eps) =>
         `지금 바로 숏드라마 <em class="ep-highlight">${eps}화 분량</em>을 볼 수 있어요`,
@@ -99,17 +102,17 @@
       // 6. Wallet
       walletHeadlineHtml: (balAfter, epsAfter) =>
         `<span class="sentence-main"><em class="ep-highlight">${epsAfter}화 분량</em>을 더 볼 수 있어요</span>`,
-      nextAsk: '다음 카드는 누구에게 줄까요?',
-      nextGift: '소중한 사람',
-      nextMe: '나',
+      nextAsk: '다음 카드는 어떻게 쓸까요?',
+      nextGift: '선물하기',
+      nextMe: '내가 쓰기',
       next: {
-        gift: { h: '선물이 <em class="ep-highlight">준비됐어요</em>', sub: (n) => `카드 한 장에 숏드라마 ${n}화 분량이 들어 있어요.`, other: '나에게도 한 장' },
-        me: { h: (n) => `이제 <em class="ep-highlight">${n}화 분량</em>을 볼 수 있어요`, sub: (n, c) => `카드 한 장을 더 담아 ${c} 크레딧이 됐어요.`, other: '소중한 사람에게도 한 장' },
+        gift: { h: '선물이 <em class="ep-highlight">준비됐어요</em>', sub: (n) => `카드 한 장에 숏드라마 ${n}화 분량이 들어 있어요.`, other: '내가 쓸 카드도 한 장' },
+        me: { h: (n) => `이제 <em class="ep-highlight">${n}화 분량</em>을 볼 수 있어요`, sub: (n, c) => `카드 한 장을 더 담아 ${c} 크레딧이 됐어요.`, other: '선물할 카드도 한 장' },
       },
       nextNote: '시연 화면이에요. 실제 구매는 진행되지 않아요.',
-      walletHq: '파트너용 · 본사 장부 보기',
+      walletHq: '본사 장부 보기',
       walletRestart: '처음부터 다시 보기',
-      walletDemoNote: '시연 화면이에요. 실제 잔액은 저장되지 않아요.',
+      walletDemoNote: '시연 화면이에요. 실제 구매는 진행되지 않아요.',
 
       // 7. Already registered
       usedStatus: '등록 완료',
@@ -169,6 +172,8 @@
       envMessage: 'Watch whatever you like!',
       giftMe: 'A treat for myself',
       envMe: 'Today is for me!',
+      envSend: 'Enjoy the show!',
+      spending: 'Using 300 credits…',
       scanningHtml: () => 'Your phone is <em class="ep-highlight">scanning the QR</em>.',
       foundHtml: () => 'QR code <em class="ep-highlight">recognised</em>.',
       paidNote: '300 credits spent on TonTV',
@@ -178,7 +183,7 @@
       // 2. Recognised (approved)
       sentenceHtml: (credits, eps) =>
         `Enough to watch <em class="ep-highlight">${eps} short-drama episodes</em>.`,
-      kicker: 'Sign up to save them in your wallet.',
+      kicker: 'Sign in to save them in your wallet.',
       google: 'Continue with Google',
       telegram: 'Telegram',
       email: 'Email',
@@ -186,6 +191,7 @@
       demoNote: 'Demo only. No real sign-in happens.',
 
       // 3. Saved (approved + watch on TonTV)
+      savedDemoNote: 'Demo only. No real balance is stored.',
       savedHeadline: 'Saved to your Credit Wallet',
       savedSublineHtml: (eps) =>
         `<em class="ep-highlight">${eps} short-drama episodes</em> are ready to watch.`,
@@ -215,17 +221,17 @@
       // 6. Wallet
       walletHeadlineHtml: (balAfter, epsAfter) =>
         `<em class="ep-highlight">${epsAfter} more ${epsAfter === '1' ? 'episode' : 'episodes'}</em> to watch.`,
-      nextAsk: 'Who gets the next card?',
-      nextGift: 'A friend',
-      nextMe: 'Me',
+      nextAsk: 'Who is the next card for?',
+      nextGift: 'A gift',
+      nextMe: 'For me',
       next: {
         gift: { h: 'Your gift is <em class="ep-highlight">ready</em>.', sub: (n) => `One card holds ${n} short-drama episodes.`, other: 'One for me too' },
-        me: { h: (n) => `Now <em class="ep-highlight">${n} episodes</em> to watch.`, sub: (n, c) => `One more card brings you to ${c} credits.`, other: 'One for a friend too' },
+        me: { h: (n) => `Now <em class="ep-highlight">${n} episodes</em> to watch.`, sub: (n, c) => `One more card brings you to ${c} credits.`, other: 'One as a gift too' },
       },
       nextNote: 'Demo only. No real purchase happens.',
-      walletHq: 'Partners · HQ ledger',
+      walletHq: 'HQ ledger',
       walletRestart: 'Restart demo',
-      walletDemoNote: 'Demo only. No real balance is stored.',
+      walletDemoNote: 'Demo only. No real purchase happens.',
 
       // 7. Already registered
       usedStatus: 'Registered',
@@ -591,7 +597,8 @@
 
     // A card that was tapped or scanned may be a gift or bought for oneself, so it only says what it is.
     el.heroGift.textContent = isMine ? t.giftMe : cameByCard ? t.gift : t.giftFrom;
-    el.envMessage.textContent = isMine && nextCard !== 'gift' ? t.envMe : t.envMessage;
+    el.envMessage.textContent = nextCard === 'gift' ? t.envSend : isMine ? t.envMe : t.envMessage;
+    document.getElementById('open-status').textContent = t.spending;
     el.paidNote.textContent = t.paidNote;
     el.heroCheck.textContent = t.genuine;
     el.heroUnit.textContent = t.unit;
@@ -631,7 +638,7 @@
     el.savedSubline.innerHTML = t.savedSublineHtml(hasPaid() ? String(episodesAfter) : epsFmt);
     el.labelWatchTontv.textContent = t.watchTontv;
     el.labelReplay.textContent = t.replay;
-    el.demoNoteSaved.textContent = t.demoNote;
+    el.demoNoteSaved.textContent = t.savedDemoNote;
 
     // 4. Episode locked
     el.playerChannel.textContent = t.playerChannel;
@@ -1162,7 +1169,7 @@
       isUnlocking = true;
       el.playerEpStatus.textContent = COPY[lang].hudLocked;
       schedule(() => animateNumber(el.openBalanceCount, credits, balanceAfter, 740), 320);
-      schedule(() => { isUnlocking = false; el.playerEpStatus.textContent = COPY[lang].hudOpen; }, 1060);
+      schedule(() => { isUnlocking = false; el.playerEpStatus.textContent = COPY[lang].hudOpen; }, 1260);
       schedule(() => {
         el.openDelta.style.transition = '';
         el.openDelta.style.opacity = '1';

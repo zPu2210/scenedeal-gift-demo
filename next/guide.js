@@ -12,13 +12,13 @@
     ko: {
       doc: 'SceneDeal 기프트카드 · 시연', demo: '시연', other: 'English', title: (n) => `카드 한 장으로 <br>숏드라마 <em>${n}화 분량</em>`, lead: 'SceneDeal 기프트카드로 톤티비 숏드라마를 보세요.', start: '선물 받은 카드', startMe: '내가 산 카드', ways: '실물 카드로 시작하기', tap: '휴대폰에 대기', qr: '은박 속 QR 찍기', states: '카드 상태별 확인 화면', status: { ready: '정상', inactive: '개통 전', used: '등록됨', hold: '사용 중지', unknown: '가짜 카드' }, behind: '파트너용 화면', pick: '카드 고르기',
       shop: ['매장', '띠지의 바코드를 찍어 카드를 활성화합니다.'], phone: ['카드 주인의 휴대폰', 'QR을 찍어 지갑에 담고, 톤티비에서 씁니다.'], hq: ['본사', '방금 일어난 일을 같은 장부에서 확인합니다.'],
-      live: ['한 화면에서 함께 보기', '휴대폰과 본사 장부를 나란히 봅니다.'], reset: '처음부터 다시', note: '시연이에요. 사람, 매장, 금액은 모두 견본이고 실제 결제는 일어나지 않아요.',
+      live: ['한 화면에서 함께 보기', '휴대폰과 본사 장부를 나란히 봅니다.'], reset: '처음부터 다시', note: '시연 화면이에요. 실제 결제는 없어요.',
       now: { dealer: '1 · 매장에서 바코드를 찍어 주세요', active: '2 · 휴대폰에서 카드를 지갑에 담아 주세요', registered: '3 · 톤티비에서 다음 화를 열어 주세요', spent: '본사 장부에 모든 길이 남았습니다', hold: '본사가 이 카드를 멈췄습니다', void: '폐기된 카드입니다' },
     },
     en: {
       doc: 'SceneDeal Gift Card · Demo', demo: 'Demo', other: '한국어', title: (n) => `One card, <br><em>${n} drama episodes</em>`, lead: 'Watch TonTV short dramas with a SceneDeal gift card.', start: 'It’s a gift', startMe: 'I bought it', ways: 'Start from a printed card', tap: 'Tap it on the phone', qr: 'Scan the hidden QR', states: 'Check screen by card status', status: { ready: 'Ready', inactive: 'Not active', used: 'Registered', hold: 'Stopped', unknown: 'Fake card' }, behind: 'Screens for partners', pick: 'Choose a card',
       shop: ['Shop', 'Scan the barcode on the band to switch the card on.'], phone: ['Card holder’s phone', 'Scan the QR, save it to the wallet, spend it on TonTV.'], hq: ['Headquarters', 'See what just happened, in the same ledger.'],
-      live: ['See all on one screen', 'The phone and the HQ ledger, side by side.'], reset: 'Start over', note: 'This is a demo. People, shops and amounts are samples, and no real payment happens.',
+      live: ['See all on one screen', 'The phone and the HQ ledger, side by side.'], reset: 'Start over', note: 'Demo only. No real payment happens.',
       now: { dealer: '1 · Scan the barcode at the shop', active: '2 · Save the card to the wallet on the phone', registered: '3 · Open the next episode on TonTV', spent: 'The whole road is now in the HQ ledger', hold: 'HQ has stopped this card', void: 'This card was scrapped' },
     },
   };

@@ -6,8 +6,8 @@
   const usd = gift.USDS.includes(Number(q.get('usd'))) ? Number(q.get('usd')) : 100; const eps = Math.floor(usd / 3).toLocaleString('en-US');
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const t = {
-    ko: { demo: '시연', other: 'English', ep: '톤티비 · 프린세스 메이커 1화', title: '다음 화는 <br><em>카드로 열려요</em>', lead: `카드 한 장에 숏드라마 ${eps}화 분량이 들어 있어요.`, use: '카드로 열기', note: '시연 화면이에요. 실제 결제는 진행되지 않아요.' },
-    en: { demo: 'Demo', other: '한국어', ep: 'TonTV · Princess Maker, Ep. 1', title: 'This card <br><em>opens the next episode</em>', lead: `One card holds ${eps} short-drama episodes.`, use: 'Open it with the card', note: 'Demo only. No real charge happens.' },
+    ko: { demo: '시연', other: 'English', ep: '톤티비 · 프린세스 메이커 1화', title: '다음 화는 <br><em>카드로 열려요</em>', lead: `카드 한 장에 숏드라마 ${eps}화 분량이 들어 있어요.`, use: '카드 등록하고 열기', note: '시연 화면이에요. 실제 결제는 진행되지 않아요.' },
+    en: { demo: 'Demo', other: '한국어', ep: 'TonTV · Princess Maker, Ep. 1', title: 'This card <br><em>opens the next episode</em>', lead: `One card holds ${eps} short-drama episodes.`, use: 'Add the card to open it', note: 'Demo only. No real charge happens.' },
   }[lang];
   document.documentElement.lang = lang; document.documentElement.dataset.usd = String(usd);
   $('demo').textContent = t.demo; $('lang').textContent = t.other; $('ep').textContent = t.ep; $('title').innerHTML = t.title; $('lead').textContent = t.lead; $('note').textContent = t.note;
