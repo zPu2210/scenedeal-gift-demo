@@ -1110,6 +1110,8 @@
     scratch.reset(); motion.resetEnvelope(); motion.pose('wait');
     el.scanPill.textContent = ''; el.btnTapContinue.disabled = false;
     if (prefersReducedMotion()) { if (!realCard) scratch.hintStill(); return; }
+    // The check's stamp leaves with the card's turn, not a frame before it.
+    if (el.checkStamp.animate) el.checkStamp.animate([{ opacity: 1, transform: 'rotate(-9deg)' }, { opacity: 0, transform: 'rotate(-9deg) scale(0.92)' }], { duration: 220, easing: 'ease-out' });
     root.dataset.face = 'front'; root.classList.add('is-open', 'is-turning');
     motion.glideSheet(sheetFrom); motion.settle(tops);
     turnCard(() => { delete root.dataset.face; scratch.reset(); motion.peekNervous(); }, () => { if (!realCard) scratch.hint(); });
@@ -1533,9 +1535,10 @@
   const cam = { el: document.getElementById('cam'), video: document.getElementById('cam-video'), say: document.getElementById('cam-say'), stream: null, timer: 0 };
   const loadJsQr = () => window.jsQR ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = '../core/jsqr.js'; s.onload = ok; s.onerror = no; document.head.append(s); });
   function closeCamera() {
+    cam.el.hidden = true; root.classList.remove('is-camera'); // gone first, so no frame shows the page through an empty camera
     clearInterval(cam.timer); cam.timer = 0;
     if (cam.stream) cam.stream.getTracks().forEach((tr) => tr.stop()); cam.stream = null;
-    cam.video.srcObject = null; cam.el.hidden = true; root.classList.remove('is-camera');
+    cam.video.srcObject = null;
   }
   // What a printed QR holds: .../r#<26-character code>. Its hash names the card.
   function cardOfQr(text) {
