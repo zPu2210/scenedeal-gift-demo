@@ -44,6 +44,14 @@
         `<span class="sentence-lead">뒷면 은박을 긁고</span> ` +
         `<span class="sentence-main"><em class="ep-highlight">QR 코드</em>를 스캔해 주세요</span>`,
       scratchLabel: '여기를\n긁어 주세요',
+      realTapHtml: () => '<span class="sentence-lead">손에 든 카드 뒷면의</span> <span class="sentence-main">은박을 <em class="ep-highlight">동전으로 긁어</em> 주세요</span>',
+      realTapNote: 'QR이 보이면 아래 버튼을 눌러 찍어 주세요. 휴대폰 카메라 앱으로 찍어도 돼요.',
+      camButton: 'QR 찍기',
+      realScratchLabel: '카드의\n이 자리',
+      camSay: 'QR을 네모 안에 맞춰 주세요',
+      camClose: '닫기',
+      camWrong: '씬딜 카드의 QR이 아니에요. 다시 찍어 주세요',
+      camDenied: '카메라를 열 수 없어요. 휴대폰 카메라 앱으로 QR을 찍어 주세요',
       tapContinue: '자동으로 긁기',
       tapDemoNote: '손가락이나 마우스로 은박을 문질러 주세요. 시연용 QR이에요.',
       scanned: 'QR 인식 완료',
@@ -164,6 +172,14 @@
       tapHeadlineHtml: () =>
         `Scratch the silver panel on the back and <em class="ep-highlight">scan the QR</em>.`,
       scratchLabel: 'Scratch\nhere',
+      realTapHtml: () => 'Scratch the silver panel on <em class="ep-highlight">the card in your hand</em>.',
+      realTapNote: 'When the QR shows, press the button and point the camera at it. Your phone’s camera app works too.',
+      camButton: 'Scan the QR',
+      realScratchLabel: 'This spot\non your card',
+      camSay: 'Fit the QR inside the square',
+      camClose: 'Close',
+      camWrong: 'This is not a SceneDeal card QR. Please try again.',
+      camDenied: 'The camera could not open. Use your phone’s camera app to scan the QR.',
       tapContinue: 'Scratch it for me',
       tapDemoNote: 'Rub the silver with a finger or the mouse. The QR is a sample.',
       scanned: 'QR found',
@@ -286,6 +302,9 @@
   const isRegistered = () => ['registered', 'spent'].includes(cardState());
   const hasPaid = () => gift.card(serial).spent > 0;
   const creditsNow = () => (hasPaid() ? balanceAfter : credits);
+  // Came by tapping a printed card's chip: the card is in the guest's hand, so it is scratched for real.
+  const realCard = !!scannedCard && initialParams.get('via') === 'tap';
+  if (realCard) document.documentElement.classList.add('is-card-in-hand');
   const isMine = initialParams.get('for') === 'me'; // bought for oneself, not received
   const cameByCard = !!scannedCard || initialParams.has('via') || initialParams.get('screen') === 'check';
   const isCold = initialParams.get('cold') === '1'; // the episode was already seen on cold.html
@@ -611,10 +630,11 @@
 
     // 1. Tap
     el.tapKicker.textContent = t.tapKicker(usd, epsFmt);
-    el.tapHeadline.innerHTML = t[root.classList.contains('is-found') ? tapLine : 'tapHeadlineHtml']();
-    scratch.setLabel(t.scratchLabel);
+    el.tapHeadline.innerHTML = t[root.classList.contains('is-found') ? tapLine : realCard ? 'realTapHtml' : 'tapHeadlineHtml']();
+    scratch.setLabel(realCard ? t.realScratchLabel : t.scratchLabel);
     el.labelTapContinue.textContent = t.tapContinue;
-    el.demoNoteTap.textContent = t.tapDemoNote;
+    el.demoNoteTap.textContent = realCard ? t.realTapNote : t.tapDemoNote;
+    if (realCard) { document.getElementById('label-tap-camera').textContent = t.camButton; document.getElementById('cam-close').textContent = t.camClose; }
 
     // 2. Recognised
     el.spokenSentence.innerHTML = t.sentenceHtml(creditsFmt, epsFmt);
@@ -1477,6 +1497,51 @@
   /* ------------------------------------------------------------------------
      Wire Controls, History Popstate & Boot
      ------------------------------------------------------------------------ */
+
+  /* A card in hand: the page's camera reads the QR under the real silver panel. */
+  const cam = { el: document.getElementById('cam'), video: document.getElementById('cam-video'), say: document.getElementById('cam-say'), stream: null, timer: 0 };
+  const loadJsQr = () => window.jsQR ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = '../core/jsqr.js'; s.onload = ok; s.onerror = no; document.head.append(s); });
+  function closeCamera() {
+    clearInterval(cam.timer); cam.timer = 0;
+    if (cam.stream) cam.stream.getTracks().forEach((tr) => tr.stop()); cam.stream = null;
+    cam.video.srcObject = null; cam.el.hidden = true; root.classList.remove('is-camera');
+  }
+  // What a printed QR holds: .../r#<26-character code>. Its hash names the card.
+  function cardOfQr(text) {
+    const m = /\/r\/?#([0-9A-Za-z]{20,32})\s*$/.exec(text || ''); if (!m) return null;
+    const code = m[1].toUpperCase(); const card = window.PILOT_CARDS && window.sha256 ? window.PILOT_CARDS[window.sha256(code).slice(0, 16)] : null;
+    return card ? { code, card } : null;
+  }
+  function onQr(text) {
+    const hit = cardOfQr(text);
+    if (!hit) { cam.say.textContent = COPY[lang].camWrong; return; }
+    closeCamera();
+    if (hit.card !== shownSerial) { window.location.href = `../r/#${hit.code}`; return; } // another card: it is checked from the start
+    if (root.dataset.face) { delete root.dataset.face; scratch.reset(); }
+    clearScheduled(); el.cardScene.getAnimations().forEach((a) => a.cancel());
+    el.btnTapContinue.disabled = true; holdCardFlat();
+    if (prefersReducedMotion()) scratch.finish(); else scratch.auto();
+  }
+  async function openCamera() {
+    const t = COPY[lang];
+    cam.say.textContent = t.camSay; cam.el.hidden = false; root.classList.add('is-camera');
+    try {
+      const [stream] = await Promise.all([navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false }), loadJsQr()]);
+      if (cam.el.hidden) { stream.getTracks().forEach((tr) => tr.stop()); return; }
+      cam.stream = stream; cam.video.srcObject = stream; await cam.video.play().catch(() => {});
+      const c = document.createElement('canvas'); const g = c.getContext('2d', { willReadFrequently: true });
+      cam.timer = setInterval(() => {
+        const v = cam.video; if (!v.videoWidth) return;
+        const k = Math.min(1, 720 / Math.max(v.videoWidth, v.videoHeight)); c.width = Math.round(v.videoWidth * k); c.height = Math.round(v.videoHeight * k);
+        g.drawImage(v, 0, 0, c.width, c.height);
+        const r = window.jsQR(g.getImageData(0, 0, c.width, c.height).data, c.width, c.height, { inversionAttempts: 'dontInvert' });
+        if (r && r.data) onQr(r.data);
+      }, 160);
+    } catch (_) { cam.say.textContent = t.camDenied; }
+  }
+  document.getElementById('btn-tap-camera').hidden = !realCard;
+  document.getElementById('btn-tap-camera').addEventListener('click', openCamera);
+  document.getElementById('cam-close').addEventListener('click', closeCamera);
 
   el.btnTapContinue.addEventListener('click', () => {
     if (root.dataset.face) { delete root.dataset.face; scratch.reset(); motion.peekNervous(); }

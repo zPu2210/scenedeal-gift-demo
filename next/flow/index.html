@@ -218,6 +218,7 @@
             <button type="button" class="btn-demo-continue" id="btn-tap-continue">
               <span id="label-tap-continue">자동으로 긁기</span>
             </button>
+            <button type="button" class="btn-primary" id="btn-tap-camera" hidden><span class="btn-label" id="label-tap-camera">QR 찍기</span></button>
             <p class="demo-note" id="demo-note-tap">손가락이나 마우스로 은박을 문질러 주세요. 시연용 QR이에요.</p>
           </div>
         </div>
@@ -458,6 +459,15 @@
 
   <div class="flood" id="flood" aria-hidden="true"></div>
 
+  <!-- A real card in hand: the guest scratches it and the page's camera reads the QR. -->
+  <div class="cam" id="cam" hidden role="dialog" aria-modal="true" aria-labelledby="cam-say">
+    <video id="cam-video" playsinline muted autoplay></video>
+    <div class="cam-frame" aria-hidden="true"><i></i></div>
+    <p class="cam-say" id="cam-say"></p>
+    <button type="button" class="btn-secondary cam-close" id="cam-close"></button>
+  </div>
+  <script src="../core/sha256.js" defer></script>
+  <script src="../core/pilot-cards.js" defer></script>
   <script src="../core/ledger.js" defer></script>
   <script src="./scratch.js" defer></script>
   <script src="./motion.js" defer></script>

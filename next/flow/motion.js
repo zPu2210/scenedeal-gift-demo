@@ -516,7 +516,7 @@ window.createMotion = ({ el, root, reduced, schedule }) => {
     if (late) play(card, [{ opacity: 0 }, { opacity: 0 }], { duration: late + 40 }); // not while the wallet itself is still rising
     // The friend ducks to let the card in, then comes up on top of it.
     const low = `translateY(${Math.round(el.peekCharWrap.offsetHeight * 0.95)}px)`;
-    play(el.peekCharWrap, [{ transform: seated ? 'rotate(3deg)' : low, easing: 'cubic-bezier(0.4, 0, 0.7, 0.4)' }, { transform: low, offset: 0.18 }, { transform: low, offset: 0.68, easing: POP }, { transform: 'rotate(3deg)' }], { duration: 1480, delay: late });
+    play(el.peekCharWrap, [{ transform: seated ? 'rotate(3deg)' : low, easing: 'cubic-bezier(0.4, 0, 0.7, 0.4)' }, { transform: low, offset: 0.17 }, { transform: low, offset: 0.63, easing: 'cubic-bezier(0.45, 1.35, 0.6, 1)' }, { transform: 'rotate(3deg)' }], { duration: 1600, delay: late }); // a softer start than POP: a lost frame must not look like a jump
     if (late) play(el.peekCharWrap, [{ opacity: 0 }, { opacity: 0 }], { duration: 480 }); // the wallet that hides it is still on its way
     schedule(() => {
       buzz(30); count(had, had + Number(root.dataset.usd) * 100);

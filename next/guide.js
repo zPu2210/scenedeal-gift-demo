@@ -71,7 +71,7 @@
       if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || matchMedia('(prefers-reduced-motion: reduce)').matches || leaving.length) return;
       e.preventDefault();
       const wide = innerWidth >= 960; const out = (q, to, ease) => { const n = document.querySelector(q); leaving.push(n.animate([{ transform: 'none', opacity: 1 }, to], { duration: 340, easing: ease, fill: 'forwards' })); };
-      out('.g-road', { transform: wide ? 'translateX(105%)' : 'translateY(105%)', opacity: 1 }, 'cubic-bezier(.32,.72,0,1)');
+      out('.g-road', { transform: wide ? 'translateX(105%)' : 'translateY(105%)', opacity: 1 }, 'cubic-bezier(.45,.05,.7,.75)');
       out('.g-object', { transform: 'translateY(-75vh) scale(.6) rotate(-8deg)', opacity: 1 }, 'cubic-bezier(.5,0,.9,.6)');
       out('.g-values', { transform: 'translateY(16px)', opacity: 0 }, 'ease-out');
       setTimeout(() => { location.href = $(id).href; }, 330);
