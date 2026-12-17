@@ -26,6 +26,8 @@
       // 0. Card check
       checking: '카드를 확인하고 있어요',
       checkRows: ['카드 번호', '개통 상태', '등록 여부'],
+      checkRowsValue: ['발행', '금액', '카드 번호'],
+      checkValue: { stamp: 'SceneDeal', rows: ['SceneDeal', (v, c) => `${v} · ${c} 크레딧`, 'QR을 찍으면 나와요'], h: (v) => `<em class="ep-highlight">${v}</em> 카드예요`, sub: () => '은박 아래 QR을 찍으면 정품 카드인지 확인돼요.', cta: '은박 긁고 QR 찍기' },
       checkWait: '확인 중',
       checkSkip: '확인하지 않음',
       checkNote: '시연 화면이에요. 실제 장부와는 연결되지 않아요.',
@@ -45,10 +47,13 @@
         `<span class="sentence-main"><em class="ep-highlight">QR 코드</em>를 스캔해 주세요</span>`,
       scratchLabel: '여기를\n긁어 주세요',
       realTapHtml: () => '<span class="sentence-lead">손에 든 카드 뒷면의</span> <span class="sentence-main">은박을 <em class="ep-highlight">동전으로 긁어</em> 주세요</span>',
-      realTapNote: 'QR이 보이면 아래 버튼을 눌러 찍어 주세요. 휴대폰 카메라 앱으로 찍어도 돼요.',
+      realTapNote: '손에 든 카드에서 QR이 보이면 위의 ‘QR 찍기’를 눌러 주세요.',
       camButton: 'QR 찍기',
-      realScratchLabel: '카드의\n이 자리',
-      camSay: 'QR을 네모 안에 맞춰 주세요',
+      noUntilQr: 'QR로 확인해요',
+      realPractice: '화면 속 카드는 연습용이에요. 손에 든 카드의 QR을 찍어 주세요.',
+      realFoundHtml: (no) => `<span class="sentence-lead">카드 번호를</span> <span class="sentence-main"><em class="ep-highlight">확인했어요</em></span><span class="found-no">${no}</span>`,
+      realScratchLabel: '연습용\n은박',
+      camSay: '카드 뒷면의 QR을 네모 안에 맞춰 주세요',
       camClose: '닫기',
       camWrong: '씬딜 카드의 QR이 아니에요. 다시 찍어 주세요',
       camDenied: '카메라를 열 수 없어요. 휴대폰 카메라 앱으로 QR을 찍어 주세요',
@@ -155,6 +160,8 @@
       // 0. Card check
       checking: 'Checking your card',
       checkRows: ['Card number', 'Activation', 'Registration'],
+      checkRowsValue: ['Issued by', 'Value', 'Card number'],
+      checkValue: { stamp: 'SceneDeal', rows: ['SceneDeal', (v, c) => `${v} · ${c} credits`, 'After the QR scan'], h: (v) => `A <em class="ep-highlight">${v}</em> card`, sub: () => 'Scan the QR under the silver panel to confirm the card is genuine.', cta: 'Scratch and scan the QR' },
       checkWait: 'Checking',
       checkSkip: 'Not checked',
       checkNote: 'Demo only. Not connected to a real ledger.',
@@ -172,11 +179,14 @@
       tapHeadlineHtml: () =>
         `Scratch the silver panel on the back and <em class="ep-highlight">scan the QR</em>.`,
       scratchLabel: 'Scratch\nhere',
-      realTapHtml: () => 'Scratch the silver panel on <em class="ep-highlight">the card in your hand</em>.',
-      realTapNote: 'When the QR shows, press the button and point the camera at it. Your phone’s camera app works too.',
+      realTapHtml: () => 'Scratch the silver panel on <em class="ep-highlight">the card in your hand</em> with a coin.',
+      realTapNote: 'When the QR shows on the card in your hand, press ‘Scan the QR’ above.',
       camButton: 'Scan the QR',
-      realScratchLabel: 'This spot\non your card',
-      camSay: 'Fit the QR inside the square',
+      noUntilQr: 'Read from the QR',
+      realPractice: 'The card on screen is only for practice. Scan the QR of the card in your hand.',
+      realFoundHtml: (no) => `Card number <em class="ep-highlight">confirmed</em>.<span class="found-no">${no}</span>`,
+      realScratchLabel: 'Practice\npanel',
+      camSay: 'Fit the QR on the back of your card inside the square',
       camClose: 'Close',
       camWrong: 'This is not a SceneDeal card QR. Please try again.',
       camDenied: 'The camera could not open. Use your phone’s camera app to scan the QR.',
@@ -288,7 +298,10 @@
   // The one demo ledger shared with the shop and HQ (core/ledger.js).
   const gift = window.GiftLedger;
   const serial = gift.heroSerial(usd);
-  const shownSerial = scannedCard ? scannedCard[0] : serial;
+  // A chip that holds only the value says nothing about which card it is: the number waits for the QR.
+  const chipValue = !scannedCard && initialParams.get('chip') === 'value';
+  let shownSerial = scannedCard ? scannedCard[0] : chipValue ? '' : serial;
+  if (chipValue) document.documentElement.classList.add('is-chip-value');
   if (scannedCard) {
     // The demo ledger plays every real card as the sample card of its value: a different card starts fresh.
     const KEY = `scenedeal-gift-demo-scanned-${usd}`; // one remembered card per value
@@ -303,8 +316,8 @@
   const hasPaid = () => gift.card(serial).spent > 0;
   const creditsNow = () => (hasPaid() ? balanceAfter : credits);
   // Came by tapping a printed card's chip: the card is in the guest's hand, so it is scratched for real.
-  const realCard = !!scannedCard && initialParams.get('via') === 'tap';
-  if (realCard) document.documentElement.classList.add('is-card-in-hand');
+  const realCard = (!!scannedCard || chipValue) && initialParams.get('via') === 'tap';
+  if (realCard) document.documentElement.classList.add('is-card-in-hand', 'is-real-card');
   const isMine = initialParams.get('for') === 'me'; // bought for oneself, not received
   const cameByCard = !!scannedCard || initialParams.has('via') || initialParams.get('screen') === 'check';
   const isCold = initialParams.get('cold') === '1'; // the episode was already seen on cold.html
@@ -584,7 +597,7 @@
     // Kept decoded, so a change of mood never shows an empty frame.
     el.poseImages = [...Object.values(el.poses), '../assets/cast/tv-love.webp', '../assets/cast/tv-watch.webp'].map((src) => { const im = new Image(); im.src = src; if (im.decode) im.decode().catch(() => {}); return im; });
     el.cardBackValue.textContent = `$${usd.toLocaleString('en-US')} · ${creditsFmt} CREDITS`;
-    el.cardBackNo.textContent = shownSerial;
+    el.cardBackNo.textContent = shownSerial || COPY[lang].noUntilQr;
     el.nextCardArt.src = el.cardArt.src;
     el.heroCount.textContent = creditsFmt;
     updateSerialPlate();
@@ -592,7 +605,7 @@
 
   function updateSerialPlate() {
     const t = COPY[lang];
-    el.cardSerial.textContent = shownSerial;
+    el.cardSerial.textContent = shownSerial || COPY[lang].noUntilQr;
     el.cardSerial.setAttribute('aria-label', t.serialAria);
   }
 
@@ -986,8 +999,16 @@
     flakes: document.getElementById('scratch-flakes'),
     onStart: holdCardFlat,
     onProgress: (ratio) => motion.scratchProgress(ratio),
-    onReveal: scanRevealedQr,
+    onReveal: () => (realCard && !qrOk ? practiceRevealed() : scanRevealedQr()),
   });
+
+  // A card in hand: scratching the picture is practice and leads nowhere; only the real QR opens the card.
+  let qrOk = false;
+  function practiceRevealed() {
+    el.demoNoteTap.textContent = COPY[lang].realPractice; root.classList.add('is-practised');
+    const b = document.getElementById('btn-tap-camera');
+    if (!prefersReducedMotion() && b.animate) b.animate([{ transform: 'none' }, { transform: 'scale(1.05)', offset: 0.4 }, { transform: 'none' }], { duration: 520, easing: 'cubic-bezier(0.34, 1.4, 0.64, 1)', iterations: 2 });
+  }
 
   // The card lies still under the finger while it is being scratched.
   function holdCardFlat() {
@@ -1004,10 +1025,14 @@
     holdCardFlat();
     el.btnTapContinue.disabled = true;
     tapLine = 'scanningHtml'; root.classList.add('is-found');
-    const say = (line) => { tapLine = line; el.tapHeadline.innerHTML = COPY[lang][line](); motion.readIn(el.panelTap, 0, 0); };
+    const say = (line) => { tapLine = line; el.tapHeadline.innerHTML = COPY[lang][line](shownSerial); if (!qrOk) motion.readIn(el.panelTap, 0, 0); };
     el.scanPill.textContent = COPY[lang].scanned;
     const next = () => showScreen(isRegistered() ? 'used' : 'recognised', { push: true, moveFocus: true, flooded: true });
-    if (prefersReducedMotion()) {
+    if (qrOk) { // a real QR was just read by the camera: no second scan on screen, the card's number instead
+      el.scratchPanel.classList.add('is-scanning', 'is-matched');
+      say('realFoundHtml');
+      schedule(() => (prefersReducedMotion() ? next() : motion.through(next)), 1700);
+    } else if (prefersReducedMotion()) {
       el.scratchPanel.classList.add('is-scanning', 'is-matched');
       say('foundHtml');
       schedule(next, 1800);
@@ -1020,23 +1045,29 @@
   function checkStatus() {
     const forced = new URLSearchParams(window.location.search).get('status');
     if (forced && COPY.ko.check[forced]) return forced;
+    if (chipValue) return 'ready'; // which card it is, and whether it was used, only its QR can tell
     const state = cardState();
     if (['registered', 'spent'].includes(state)) return 'used';
     return ['hold', 'void'].includes(state) ? 'hold' : 'ready'; // a card the shop has not sold yet plays as sold
   }
   const checkVia = () => (new URLSearchParams(window.location.search).get('via') === 'qr' ? 'qr' : 'tap');
   function renderCheck() {
-    const t = COPY[lang]; const r = t.check[check.status]; if (!r) return;
+    const t = COPY[lang]; const v$ = `$${usd.toLocaleString('en-US')}`; const c$ = credits.toLocaleString('en-US');
+    const base = t.check[check.status]; if (!base) return;
+    // A chip that holds only the value: say the value, and leave the card's identity to its QR.
+    const r = chipValue && check.status === 'ready' ? { ...t.checkValue, rows: t.checkValue.rows.map((x) => (typeof x === 'function' ? x(v$, c$) : x)), h: t.checkValue.h(v$) } : base;
+    const names = r === base ? t.checkRows : t.checkRowsValue;
     const stopAt = r.rows.findIndex((v) => !v); const last = (stopAt < 0 ? 3 : stopAt) - 1;
-    el.checkRows.innerHTML = t.checkRows.map((name, i) => {
+    el.checkRows.innerHTML = names.map((name, i) => {
       const seen = i < check.done; const bad = seen && i === last && check.status !== 'ready';
-      const state = seen ? (r.rows[i] ? (bad ? 'bad' : 'ok') : 'skip') : (i === check.done && !check.finished ? 'now' : 'wait');
-      return `<li class="is-${state}"><i aria-hidden="true"></i><span>${name}</span><b>${seen ? r.rows[i] || t.checkSkip : state === 'now' ? t.checkWait : ''}</b></li>`;
+      const later = r !== base && i === names.length - 1; // the card's number is still to come, from its QR
+      const state = later ? 'later' : seen ? (r.rows[i] ? (bad ? 'bad' : 'ok') : 'skip') : (i === check.done && !check.finished ? 'now' : 'wait');
+      return `<li class="is-${state}"><i aria-hidden="true"></i><span>${name}</span><b>${later ? r.rows[i] : seen ? r.rows[i] || t.checkSkip : state === 'now' ? t.checkWait : ''}</b></li>`;
     }).join('');
     el.checkHeadline.innerHTML = check.finished ? r.h : t.checking;
     el.checkSubline.textContent = check.finished ? r.sub(`$${usd.toLocaleString('en-US')}`, credits.toLocaleString('en-US'), episodes.toLocaleString('en-US')) : shownFor(check.status);
     el.checkStamp.textContent = r.stamp;
-    el.labelCheckNext.textContent = r.cta;
+    el.labelCheckNext.textContent = realCard && check.status === 'ready' ? t.checkValue.cta : r.cta;
     el.checkActions.hidden = !check.finished || (check.status === 'ready' && checkVia() === 'qr');
     el.btnCheckRestart.hidden = check.status !== 'used';
     el.checkBar.style.transform = `scaleX(${check.finished ? 1 : 0.06 + check.done * 0.31})`;
@@ -1078,10 +1109,10 @@
   function playTurnOver(sheetFrom, tops) {
     scratch.reset(); motion.resetEnvelope(); motion.pose('wait');
     el.scanPill.textContent = ''; el.btnTapContinue.disabled = false;
-    if (prefersReducedMotion()) { scratch.hintStill(); return; }
+    if (prefersReducedMotion()) { if (!realCard) scratch.hintStill(); return; }
     root.dataset.face = 'front'; root.classList.add('is-open', 'is-turning');
     motion.glideSheet(sheetFrom); motion.settle(tops);
-    turnCard(() => { delete root.dataset.face; scratch.reset(); motion.peekNervous(); }, () => scratch.hint());
+    turnCard(() => { delete root.dataset.face; scratch.reset(); motion.peekNervous(); }, () => { if (!realCard) scratch.hint(); });
     motion.readIn(el.panelTap, 0);
   }
   function playTapEntrance() {
@@ -1120,7 +1151,7 @@
 
   // Princess Maker: episode 1 stops on the stranger's offer; the paid clip shows what she becomes.
   const SERIES = '6abb21e2841625896d605686';
-  el.linkTontv.href = `https://app.tontv.app/play/${SERIES}?episode=2`;
+  el.linkTontv.href = `https://t.me/tontv_official_bot/app?startapp=play_${SERIES}_e2`; // TonTV's own mini app, on episode 2
 
   function stopPlayers() {
     [el.videoLocked, el.videoOpen].forEach((vid) => {
@@ -1516,11 +1547,20 @@
     const hit = cardOfQr(text);
     if (!hit) { cam.say.textContent = COPY[lang].camWrong; return; }
     closeCamera();
-    if (hit.card !== shownSerial) { window.location.href = `../r/#${hit.code}`; return; } // another card: it is checked from the start
+    if (hit.card.split('-')[3] !== String(usd).padStart(4, '0')) { window.location.href = `../r/#${hit.code}`; return; } // a card of another value
+    // The QR names the card: from here on it is this card, with no second check.
+    qrOk = true;
+    if (hit.card !== shownSerial) {
+      shownSerial = hit.card;
+      const KEY = `scenedeal-gift-demo-scanned-${usd}`;
+      try { if (localStorage.getItem(KEY) !== shownSerial) gift.resetCard(serial); localStorage.setItem(KEY, shownSerial); } catch (_) { /* private browsing */ }
+      el.cardBackNo.textContent = shownSerial; updateSerialPlate();
+      const u = new URL(window.location.href); u.searchParams.set('card', shownSerial); u.searchParams.delete('chip'); window.history.replaceState(window.history.state, '', u);
+    }
     if (root.dataset.face) { delete root.dataset.face; scratch.reset(); }
     clearScheduled(); el.cardScene.getAnimations().forEach((a) => a.cancel());
     el.btnTapContinue.disabled = true; holdCardFlat();
-    if (prefersReducedMotion()) scratch.finish(); else scratch.auto();
+    if (scratch.isDone && scratch.isDone()) scanRevealedQr(); else scratch.finish();
   }
   async function openCamera() {
     const t = COPY[lang];

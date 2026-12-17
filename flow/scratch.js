@@ -190,5 +190,6 @@ window.createScratchPanel = ({ panel, foil, flakes, onStart, onProgress, onRevea
       travel([{ x: 0.06, y: 0.12 }, { x: 0.94, y: 0.08 }, { x: 0.06, y: 0.34 }, { x: 0.94, y: 0.36 }, { x: 0.06, y: 0.58 }, { x: 0.94, y: 0.62 }, { x: 0.06, y: 0.84 }, { x: 0.94, y: 0.92 }], 1300);
     },
     finish,
+    isDone: () => done,
   };
 };

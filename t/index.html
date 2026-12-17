@@ -8,8 +8,9 @@
 <script>
   var card = location.hash.slice(1).toUpperCase();
   // A chip may carry only the value (.../t/#100), so one link serves every card of that value: a card of it is picked.
-  if (/^(10|30|50|100|500|1000)$/.test(card)) { var mine = Object.values(window.PILOT_CARDS).filter(function (n) { return n.split('-')[3] === ('000' + card).slice(-4); }); card = mine[Math.floor(Math.random() * mine.length)]; }
+  // A chip may carry only the value (.../t/#100): the card's own number is learnt from its QR, never guessed.
+  var value = /^(10|30|50|100|500|1000)$/.test(card);
   var ok = Object.values(window.PILOT_CARDS).indexOf(card) >= 0; // a number that was never issued is not found
   var lang = /^ko/i.test(navigator.language) ? 'ko' : 'en';
-  location.replace('../flow/index.html?' + 'screen=check&via=tap&from=card&' + (ok ? 'card=' + card : 'status=unknown') + '&lang=' + lang);
+  location.replace('../flow/index.html?' + 'screen=check&via=tap&from=card&' + (value ? 'chip=value&usd=' + card : ok ? 'card=' + card : 'status=unknown') + '&lang=' + lang);
 </script></head><body></body></html>
